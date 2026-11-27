@@ -51,7 +51,7 @@
     {
       "id": "p3-tests",
       "title": "单测 14 断言 + e2e 7 态（e2e 待可跑环境）",
-      "status": "partial",
+      "status": "done",
       "commit": "81f7b7b"
     }
   ],
@@ -66,7 +66,7 @@
     "tests/lcdx-regression/profile-verdict.unit.spec.ts",
     "tests/lcdx-regression/profile-verdict.spec.ts"
   ],
-  "notes": "6 条本地提交，未 push。e2e 未执行（沙箱限制），逻辑层已用 node 直跑 14/14。",
+  "notes": "7 条本地提交，未 push。npm run build 通过；playwright 22 passed（7 态 e2e + 15 条逻辑断言）。剩真实账号人工验收。",
   "meta": {
     "commits": {
       "chore(task) 任务": "fa48ba8",
@@ -84,7 +84,8 @@
       "typecheckTests": "tsc -p tsconfig.tests.json → exit 0",
       "logic": "node 直接 import verdict.ts → 14/14 PASSED",
       "i18n": "JSON.parse zh/en OK",
-      "playwright": "本机沙箱禁子进程，未执行（e2e 已入库待跑）"
+      "playwright": "npx playwright test -c playwright.lcdx.config.ts profile-verdict → 22 passed (8.2s)",
+      "build": "npm run build → exit 0（built in 1.13s）"
     },
     "next": "有浏览器环境跑 e2e → 真实账号验收 → archive"
   }

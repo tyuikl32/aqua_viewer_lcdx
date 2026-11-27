@@ -23,11 +23,12 @@
 | 类型检查（tests） | `tsc -p tsconfig.tests.json` | exit 0 |
 | 判定逻辑 | node 直接 import `verdict.ts` 跑 14 条 | 14/14 PASSED |
 | i18n JSON | node `JSON.parse` zh/en | OK |
-| 完整构建 / e2e | `npm run build` / playwright | 本机沙箱禁子进程，跑不起来 |
+| 完整构建 | `npm run build` | **exit 0**（✓ built in 1.13s） |
+| e2e + 单测 | `npx playwright test -c playwright.lcdx.config.ts profile-verdict` | **22 passed (8.2s)** |
 
 ## 待办
 
-- [ ] 有浏览器的环境跑 `npm run test:lcdx-regression`
-- [ ] 真实账号手工验收
+- [x] e2e + 单测已跑通（22 passed）
+- [ ] 真实账号手工验收（首页应出现「已绑定，但还没有 maimai DX 游戏数据」+【管理卡片】+【解绑】）
 - [x] 已删除工作区根误放的同名任务目录；研究材料归档到 `research/`
 - [ ] 归档任务（`task.py archive`）等 e2e 跑过再做
