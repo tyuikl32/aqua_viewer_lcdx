@@ -179,8 +179,12 @@ frontend (2026-09). Scope: `aqua_viewer_lcdx` and its integration with `LCDXNetA
 
 - **Type/build gate**: `npm run build` (`tsc -b && vite build`) must be green before every commit.
   This is the only automated check that reliably runs in this environment.
-- **`npm run lint` is not usable** — there is no ESLint config in the repo and `eslint` is not a
-  declared dependency. Do not claim lint coverage.
+- **Lint gate**: `npm run lint` runs **oxlint** over `src` + `tests` (~0.1 s). It is usable again
+  since 2026-11-28 (previously the script existed but had neither config nor dependency).
+  Current state is **0 error / 7 warning**; several noisy rule families are intentionally off and
+  tracked for ratchet. Why oxlint instead of ESLint, and which rules are off: see
+  [tooling.md](./tooling.md). Do not re-claim "no lint coverage", and do not silence a finding with
+  `oxlint-disable` — downgrade the rule in `.oxlintrc.json` and register the reason there.
 - **Offline LCDX regression suite**: `npm run test:lcdx-regression` starts an isolated HTTP Vite
   server at `127.0.0.1:5187` with no live proxy. Requires installed dependencies and Chrome
   (`channel: 'chrome'`). `tests/lcdx-regression/fixture.ts` intercepts all API/LCDX traffic and

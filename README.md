@@ -93,12 +93,17 @@ LCDX 业务接口不走这两个代理 —— `.env.development` 里 `VITE_LCDX_
 |---|---|
 | `npm run dev` | 开发服务器（HTTPS，443 端口） |
 | `npm run build` | `tsc -b` 类型检查 + `vite build` 打包 |
+| `npm run typecheck` | 只跑类型检查（`src` + `tests`） |
+| `npm run lint` | **oxlint** 静态检查（`src` + `tests`，192 文件约 0.1 秒） |
 | `npm run preview` | 预览构建产物（继承 dev 的 HTTPS 配置） |
 | `npm run test:lcdx-regression` | **本 fork 真正在用的**离线浏览器回归套件（见「测试」） |
 | `node scripts/audit-i18n.mjs` | i18n 资源审计（四份 catalog + 插值变量 + 字面量 key） |
 | `npm run gen:cert` | 生成本地自签证书 |
 
-⚠️ **`npm run lint` 不可用** —— 仓库里没有 ESLint 配置，`eslint` 也不是声明依赖。
+> **`lint` 为什么是 oxlint 不是 ESLint**：本仓用 `typescript@7`，而 `typescript-eslint` 至今明确不支持
+> TS 7（运行即报 `typescript-eslint does not support TS 7.0`）。oxlint 不依赖 TS 编译器 API，可直接解析 TS/TSX。
+> 完整取舍、当前关闭了哪些规则、如何逐类 ratchet 回来：见
+> [`.trellis/spec/frontend/tooling.md`](.trellis/spec/frontend/tooling.md)。
 
 ---
 

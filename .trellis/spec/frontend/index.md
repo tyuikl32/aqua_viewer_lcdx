@@ -17,6 +17,7 @@
 | i18n | `i18next` + `react-i18next`, resources in `src/i18n/{zh,en}.json` |
 | Global state | Hand-rolled `createStore` / `useStore` (`src/lib/store.ts`) — no Redux/Zustand |
 | Server state | Plain `fetch` via `src/lib/api/client.ts`; `@tanstack/react-query` is mounted in `src/app.tsx` but is **not** used by feature pages |
+| Lint | **oxlint** over `src` + `tests` (~0.1 s). Not ESLint: `typescript-eslint` rejects this repo's TS 7. See [Tooling](./tooling.md) |
 | Tests | Offline LCDX browser regressions (`npm run test:lcdx-regression`) — the suite that actually runs in this fork. The upstream UI-parity suite (`npm run test:ui-parity`) is **non-functional here** and kept only for upstream alignment |
 
 ---
@@ -31,6 +32,7 @@
 | [State Management](./state-management.md) | `createStore`, local state, permission/theme stores |
 | [Quality Guidelines](./quality-guidelines.md) | Forbidden patterns, i18n rule, CSS scoping, verification steps |
 | [Type Safety](./type-safety.md) | tsconfig strictness, DTO modelling, `verbatimModuleSyntax` |
+| [Tooling](./tooling.md) | build / typecheck / lint / tests 各管什么；为什么用 oxlint；当前关闭的规则与 ratchet |
 | [Arcade Login QR](./card-qr-entry.md) | NCBT login-QR entry: card eligibility, forced black-on-white, 10s cooldown, payload handling |
 
 ---

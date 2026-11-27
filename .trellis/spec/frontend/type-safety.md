@@ -113,7 +113,8 @@ and one circle-info fallback — do not add new ones in feature code.
 ## Verification
 
 `npm run build` (`tsc -b && vite build`) is the type gate and must be green before every commit.
-`npm run lint` is **not** usable — there is no ESLint config in the repo and `eslint` is not a
-declared dependency. Do not rely on it; use the build plus `npm run test:lcdx-regression` for
-verification. (The upstream `tests/ui-parity/` suite is **non-functional in this fork** — do not cite
+`npm run lint` (oxlint) and `npm run typecheck` (`src` + `tests`) are both usable since 2026-11-28 —
+but note lint is **not** a type checker: it catches patterns tsc cannot express (refs during render,
+impure calls in render, duplicate enum values). See [tooling.md](./tooling.md) for the split of
+responsibilities and the rules currently disabled. (The upstream `tests/ui-parity/` suite is **non-functional in this fork** — do not cite
 it as a verification path; see [quality-guidelines.md](./quality-guidelines.md).)

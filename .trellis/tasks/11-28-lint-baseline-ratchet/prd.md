@@ -12,6 +12,8 @@
 - 全量开启（correctness + suspicious）时的实测基线：**4380 warnings / 159 errors**，其中 `no-unused-vars` 54、`react/set-state-in-effect` 52、`react-hooks/exhaustive-deps` 43。
 - 当前配置（`.oxlintrc.json`）：0 errors / 7 warnings，7 条全部是 React Compiler 建议项（`react/refs` ×4、`react/preserve-manual-memoization` ×2、`react/purity` ×1）。
 
+> 工具链取舍的权威说明：`.trellis/spec/frontend/tooling.md`（第 3 节列出每条被关闭的规则与理由）。
+
 ## Requirements
 
 1. 先开 `no-unused-vars`（预计 54 处），逐文件清理或加 `_` 前缀，直到 0。
