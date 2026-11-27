@@ -267,7 +267,7 @@ test.describe('Ongeki song detail Sheet lifecycle', () => {
         newPage.reload({ waitUntil: 'domcontentloaded' }),
       ]);
 
-      const [oldRoot, newRoot] = await Promise.all([
+      const [_oldRoot, newRoot] = await Promise.all([
         openSongDetail(oldPage, LEGACY_ORIGIN, true),
         openSongDetail(newPage, REACT_ORIGIN, false),
       ]);
