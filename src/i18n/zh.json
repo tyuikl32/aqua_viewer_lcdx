@@ -551,6 +551,15 @@
     "NoCardMessage": "你尚未绑定游戏账户。",
     "NoKeychipMessage": "没有任何可用机台，你的账号无法在非白名单机台登录。",
     "NoProfileMessage": "你还没有 maimai DX 档案",
+    "Verdict": {
+      "NoCard": { "Title": "还没绑定卡片", "Action": "去绑卡" },
+      "NoDefaultCard": { "Title": "你有多张卡，但没有设定默认卡", "Action": "去卡片页设默认卡" },
+      "Unknown": { "Title": "暂时无法获取账号状态，请稍后重试", "Action": "重试" },
+      "Unusable": { "Title": "这张卡还不能接收游戏数据，请联系管理员" },
+      "Ok": { "Title": "maimai DX" },
+      "NoData": { "Title": "已绑定，但还没有 maimai DX 游戏数据（打一局后自动创建）", "Action": "管理卡片" },
+      "OtherGameOnly": { "Title": "这张卡只有 {{games}} 的档案，没有 maimai DX", "Action": "管理卡片" }
+    },
     "NotStarted": "暂未开始",
     "OperationFailed": "操作失败",
     "OverPower": "完成度",
@@ -1408,6 +1417,9 @@
   },
   "PlayerQrPage": {
     "CardLabel": "主卡",
+    "CardLabelPrimary": "主卡",
+    "CardLabelSecondary": "副卡",
+    "ScopeNote": "此二维码仅用于机台免密登录，与游戏档案是否存在无关。",
     "Expired": "二维码已失效",
     "Generate": "生成二维码",
     "Hint": "把手机屏幕对准机台上的扫码区，倒计时结束前有效。",

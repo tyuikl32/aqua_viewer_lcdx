@@ -551,6 +551,15 @@
     "NoCardMessage": "You have not bound a game account yet.",
     "NoKeychipMessage": "No available keychips. Your account cannot login on non-whitelisted keychips. ",
     "NoProfileMessage": "You have no maimai DX profile",
+    "Verdict": {
+      "NoCard": { "Title": "No card bound yet", "Action": "Bind a card" },
+      "NoDefaultCard": { "Title": "You have multiple cards but no default card is set", "Action": "Set a default card" },
+      "Unknown": { "Title": "Unable to load account status right now. Please try again.", "Action": "Retry" },
+      "Unusable": { "Title": "This card cannot receive game data yet. Please contact an admin." },
+      "Ok": { "Title": "maimai DX" },
+      "NoData": { "Title": "Bound, but there is no maimai DX game data yet (it is created after your first play)", "Action": "Manage cards" },
+      "OtherGameOnly": { "Title": "This card only has {{games}} profiles, not maimai DX", "Action": "Manage cards" }
+    },
     "NotStarted": "Not started",
     "OperationFailed": "Operation failed",
     "OverPower": "OverPower",
@@ -1408,6 +1417,9 @@
   },
   "PlayerQrPage": {
     "CardLabel": "Primary card",
+    "CardLabelPrimary": "Primary card",
+    "CardLabelSecondary": "Secondary card",
+    "ScopeNote": "This code is only for card-less sign-in at a cabinet. It says nothing about whether a game profile exists.",
     "Expired": "QR code expired",
     "Generate": "Generate QR",
     "Hint": "Aim your screen at the cabinet scanner before the countdown ends.",

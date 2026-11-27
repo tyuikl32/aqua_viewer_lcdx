@@ -19,7 +19,13 @@ import { enableImages, maiAssetsHost } from '@/lib/utils';
 import { fullWidth, padDigits } from '@/lib/format';
 import { preloadStates, checkingUpdate, dbVersionStore, reload, checkDbUpdate } from '@/lib/db/preload';
 import { getAccount } from '@/lib/auth/account';
-import { loadUser } from '@/lib/user';
+import { loadUser, userStore } from '@/lib/user';
+import {
+  resolveVerdict,
+  otherGameNames,
+  pickUnbindAccessCode,
+  type Verdict,
+} from '@/lib/profile/verdict';
 import { Announcement } from '@/features/announcements/announcement';
 import { AnnouncementContent } from '@/features/announcements/AnnouncementContent';
 import '@/features/announcements/AnnouncementDialog.css';
@@ -55,6 +61,27 @@ function maskedLuid(full: string): string {
   return result;
 }
 
+/** verdict → 标题 i18n key（判定本身在 lib/profile/verdict.ts，这里只做映射） */
+const VERDICT_TITLE: Record<Verdict, string> = {
+  NO_CARD: 'DashboardPage.Verdict.NoCard.Title',
+  NO_DEFAULT_CARD: 'DashboardPage.Verdict.NoDefaultCard.Title',
+  UNKNOWN: 'DashboardPage.Verdict.Unknown.Title',
+  CARD_UNUSABLE: 'DashboardPage.Verdict.Unusable.Title',
+  OK: 'DashboardPage.Verdict.Ok.Title',
+  OTHER_GAME_ONLY: 'DashboardPage.Verdict.OtherGameOnly.Title',
+  NO_MAI2_DATA: 'DashboardPage.Verdict.NoData.Title',
+};
+
+/** verdict → 主操作（UNKNOWN 用按钮重试，不在此表） */
+const VERDICT_ACTION: Partial<Record<Verdict, { to: string; label: string }>> = {
+  NO_CARD: { to: '/netcode-bind', label: 'DashboardPage.Verdict.NoCard.Action' },
+  NO_DEFAULT_CARD: { to: '/cards', label: 'DashboardPage.Verdict.NoDefaultCard.Action' },
+  // 没有档案时 /mai2/profile 是空页 + 一个报错 toast，指向它等于把用户送进死页面；
+  // 这里给的是出口：去看卡、解绑、设默认卡。
+  NO_MAI2_DATA: { to: '/cards', label: 'DashboardPage.Verdict.NoData.Action' },
+  OTHER_GAME_ONLY: { to: '/cards', label: 'DashboardPage.Verdict.OtherGameOnly.Action' },
+};
+
 /** 快速导航色块（等价旧版 dashboard.component.html 的 quick-navigate 区） */
 const QUICK_NAV = [
   { to: '/mai2/recent', label: 'PlayRecord', className: 'mai2-playlog' },
@@ -70,6 +97,9 @@ export function DashboardPage() {
   const states = useStore(preloadStates);
   const checking = useStore(checkingUpdate);
   const dbVersion = useStore(dbVersionStore);
+  // 卡列表用于判定「有没有卡 / 有没有默认卡」，与档案无关（profile 只认默认卡）
+  const user = useStore(userStore);
+  const defaultCard = user?.cards?.find((c) => c.default) ?? user?.cards?.[0];
 
   const [announcement, setAnnouncement] = useState<Announcement | null>(null);
   const [announcement2, setAnnouncement2] = useState<Announcement | null>(null);
@@ -77,11 +107,16 @@ export function DashboardPage() {
   const [detail, setDetail] = useState<Announcement | null>(null);
 
   const [loadingProfiles, setLoadingProfiles] = useState(true);
-  const [profilesError, setProfilesError] = useState(false);
+  // profiles 原始 data（5 个游戏的 map）与「这次请求是否成功」，供 verdict 判定
+  const [profiles, setProfiles] = useState<Record<string, unknown> | null>(null);
+  const [profilesOk, setProfilesOk] = useState(false);
   const [noCard, setNoCard] = useState(false);
   const [currentCard, setCurrentCard] = useState<string | undefined>();
   const [mai2Profile, setMai2Profile] = useState<GameProfile | null>(null);
   const [unbinding, setUnbinding] = useState(false);
+  // 「加载过一次」门控：解绑成功后 clearUser() 会让 user 短暂为 null，
+  // 若用 !!user 判定，页面会闪一下「未知」。这里只置真不置假。
+  const [userLoaded, setUserLoaded] = useState(() => userStore.get() !== null);
   // 解除绑定需要未脱敏的完整卡号，仅用于请求，不参与渲染
   const currentCardAccessCode = useRef<string | undefined>(undefined);
 
@@ -123,10 +158,25 @@ export function DashboardPage() {
     if (checkingUpdate.get() === null) void checkDbUpdate();
   }, []);
 
+  // 首页判定要用卡列表（有没有卡 / 有没有默认卡）；App 初始化通常已加载，这里只兜底。
+  useEffect(() => {
+    if (!getAccount()) return;
+    if (userStore.get()) {
+      setUserLoaded(true);
+      return;
+    }
+    void loadUser()
+      .then(() => setUserLoaded(true))
+      .catch(() => {
+        /* 保持未就绪：页面不下结论，而不是显示「没有」 */
+      });
+  }, []);
+
   const loadProfiles = useCallback(async () => {
     setLoadingProfiles(true);
-    setProfilesError(false);
     setNoCard(false);
+    setProfiles(null);
+    setProfilesOk(false);
     setMai2Profile(null);
     setCurrentCard(undefined);
     currentCardAccessCode.current = undefined;
@@ -134,6 +184,9 @@ export function DashboardPage() {
       const resp = await api.get('api/user/profiles');
       if (resp?.status) {
         if (resp.status.code === StatusCode.OK && resp.data) {
+          // 整个 map 都要留着：后端查 5 个游戏，前端此前只读了其中 3 个
+          setProfiles(resp.data as Record<string, unknown>);
+          setProfilesOk(true);
           setMai2Profile(resp.data.maimai2 ?? null);
           const accessCode =
             resp.data.maimai2?.accessCode || resp.data.chusan?.accessCode || resp.data.ongeki?.accessCode;
@@ -142,15 +195,16 @@ export function DashboardPage() {
             setCurrentCard(maskedLuid(accessCode));
           }
         } else if (resp.status.code === StatusCode.NOT_FOUND) {
+          // 无默认卡：仍是「请求成功」，只是没有卡，不能算失败
+          setProfiles({});
+          setProfilesOk(true);
           setNoCard(true);
         } else {
           notice(translate('DashboardPage.OperationFailed'));
-          setProfilesError(true);
         }
       }
     } catch {
       notice(translate('Common.OperationFailed'));
-      setProfilesError(true);
     } finally {
       setLoadingProfiles(false);
     }
@@ -184,7 +238,9 @@ export function DashboardPage() {
   }, []);
 
   const onUnbindCard = async () => {
-    const accessCode = currentCardAccessCode.current;
+    // 回退链：档案里带回的 accessCode → 默认卡 → 第一张卡。
+    // 只依赖 currentCardAccessCode 的话，「有卡无档案」的人按钮能点但会静默 return。
+    const accessCode = pickUnbindAccessCode(currentCardAccessCode.current, user?.cards);
     if (!accessCode || unbinding) return;
     const confirmed = await confirm({
       title: t('DashboardPage.UnbindGameAccount'),
@@ -252,6 +308,19 @@ export function DashboardPage() {
     </div>
   );
 
+  // 卡号展示与解绑入口：只要求「有卡」，不再要求「有档案」
+  const maskedCard = defaultCard?.luid ? maskedLuid(defaultCard.luid) : currentCard;
+  const hasUnbindTarget = userLoaded && (user?.cards?.length ?? 0) > 0;
+
+  // 单一判定入口：证据不全一律 UNKNOWN，绝不把「拿不到」说成「没有」
+  const verdict = resolveVerdict({
+    userLoaded,
+    profilesOk,
+    isNoCard: noCard,
+    profiles,
+    cards: user?.cards,
+  });
+
   return (
     <div className="content dashboard-page">
       <h1 className="page-heading">{t('DashboardPage.Title')}</h1>
@@ -293,9 +362,9 @@ export function DashboardPage() {
           <div className="mb-3 d-flex justify-content-between align-items-center gap-3">
             <div className="d-flex align-items-center gap-2 flex-wrap">
               <h3 className="m-0">{t('DashboardPage.Profiles')}</h3>
-              {!loadingProfiles && currentCard && <code className="small">({currentCard})</code>}
+              {!loadingProfiles && maskedCard && <code className="small">({maskedCard})</code>}
             </div>
-            {!loadingProfiles && currentCard && (
+            {!loadingProfiles && hasUnbindTarget && (
               <button
                 type="button"
                 className="btn btn-outline-danger btn-sm flex-shrink-0"
@@ -353,30 +422,28 @@ export function DashboardPage() {
             </div>
           )}
 
-          {noCard && (
+          {!loadingProfiles && verdict !== 'OK' && (
             <div
               className="alert alert-warning d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3"
               role="alert"
             >
               <div className="d-flex align-items-center">
                 <ExclamationTriangleFill className="me-2 flex-shrink-0" />
-                <span>{t('DashboardPage.NoCardMessage')}</span>
+                <span>{t(VERDICT_TITLE[verdict], { games: otherGameNames(profiles) })}</span>
               </div>
-              <Link className="btn btn-warning flex-shrink-0" to="/netcode-bind">
-                {t('DashboardPage.BindGameAccount')}
-              </Link>
-            </div>
-          )}
-
-          {profilesError && (
-            <div className="alert alert-danger" role="alert">
-              {t('DashboardPage.ProfileLoadFailed')}
-            </div>
-          )}
-
-          {!loadingProfiles && !noCard && !profilesError && !mai2Profile && (
-            <div className="card mb-3">
-              <div className="card-body">{t('DashboardPage.NoProfileMessage')}</div>
+              {verdict === 'UNKNOWN' ? (
+                <button
+                  type="button"
+                  className="btn btn-warning flex-shrink-0"
+                  onClick={() => void loadProfiles()}
+                >
+                  {t('DashboardPage.Verdict.Unknown.Action')}
+                </button>
+              ) : VERDICT_ACTION[verdict] ? (
+                <Link className="btn btn-warning flex-shrink-0" to={VERDICT_ACTION[verdict]!.to}>
+                  {t(VERDICT_ACTION[verdict]!.label)}
+                </Link>
+              ) : null}
             </div>
           )}
 
