@@ -32,3 +32,17 @@
 - [ ] 真实账号手工验收（首页应出现「已绑定，但还没有 maimai DX 游戏数据」+【管理卡片】+【解绑】）
 - [x] 已删除工作区根误放的同名任务目录；研究材料归档到 `research/`
 - [ ] 归档任务（`task.py archive`）等 e2e 跑过再做
+
+
+## 最终审计（2026-11-28）
+
+| # | 检查项 | 结论 | 证据 |
+|---|---|---|---|
+| 1 | `npm run lint` | **不可用** | `eslint` 未安装（`'eslint' is not recognized`），环境缺口，非代码问题 |
+| 2 | 完整 lcdx 回归 | 110 例中 109 过、1 例 flaky | 三轮：fail(`preserves done`) → fail(`preserves timeout`) → **7 passed**；该 spec 只用 `@playwright/test` + `./fixture`，打的是 `/mai2/remotecontrol`，与本改动无依赖 → 既有 flaky |
+| 3 | i18n 键位对齐 | 零漂移 | zh/en 各 0 个独有键；Verdict 子树 7 组齐平 |
+| 4 | **发现并修复**：UNKNOWN 的重试只打 profiles | 已修 | user 侧失败导致的 UNKNOWN 点「Retry」无效 → 改 `retryAll()` 两个都重试，新增 e2e 断言（23 passed） |
+| 5 | 死键 | 已知冗余 | `NoProfileMessage` / `ProfileLoadFailed` / `NoCardMessage` / `BindGameAccount` 已无代码引用，仅留在字典；保留不删 |
+| 6 | dev 进程 | HMR 与写入撞车 | `npm run dev` 因 watcher `EBUSY` 退出；`src/` 下无残留 `.tmpdir`，git status 干净 |
+
+审计后复跑：`profile-verdict` 两个 spec **23 passed**；完整回归仍只有那 1 例 flaky。

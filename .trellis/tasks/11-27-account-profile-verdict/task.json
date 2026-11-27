@@ -87,6 +87,18 @@
       "playwright": "npx playwright test -c playwright.lcdx.config.ts profile-verdict → 22 passed (8.2s)",
       "build": "npm run build → exit 0（built in 1.13s）"
     },
-    "next": "有浏览器环境跑 e2e → 真实账号验收 → archive"
+    "next": "有浏览器环境跑 e2e → 真实账号验收 → archive",
+    "audit": {
+      "date": "2026-11-28",
+      "findings": [
+        "eslint 未安装，lint 无法执行",
+        "cabinets.spec.ts 有既有 flaky（三轮结果不一致，与本改动无依赖）",
+        "修复：UNKNOWN 重试同时重试 user 与 profiles",
+        "i18n 键位零漂移",
+        "4 个旧文案键成为死键（保留）"
+      ],
+      "regression": "110 例：109 pass + 1 flaky（非回归）",
+      "profileVerdictSpecs": "23 passed"
+    }
   }
 }
