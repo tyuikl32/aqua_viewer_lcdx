@@ -1,0 +1,29 @@
+{
+  "id": "lint-baseline-ratchet",
+  "name": "lint-baseline-ratchet",
+  "title": "lint 基线 ratchet：逐类开启被关闭的规则",
+  "description": "仓库历史上的 lint 脚本是空转的（无配置无依赖）。11-28 接入 oxlint 后为拿到绿色基线，关闭了若干存量高噪声规则，需要逐步开启。",
+  "status": "todo",
+  "dev_type": "chore",
+  "scope": "frontend",
+  "package": "infra",
+  "priority": "P3",
+  "creator": "Xavior",
+  "assignee": "Xavior",
+  "createdAt": "2026-11-28",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "master",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    ".oxlintrc.json",
+    "package.json"
+  ],
+  "notes": "初始基线：全量 correctness+suspicious 时为 4380 warnings / 159 errors；调优后 0 errors / 7 warnings。",
+  "meta": {}
+}

@@ -1,0 +1,28 @@
+{
+  "id": "cabinets-poll-flaky",
+  "name": "cabinets-poll-flaky",
+  "title": "修复 cabinets.spec.ts 远程轮询用例的时序 flaky",
+  "description": "同一份代码三轮运行结果不一致（fail done / fail timeout / 全绿），需要让两条 for 用例确定性。",
+  "status": "todo",
+  "dev_type": "fix",
+  "scope": "frontend",
+  "package": "mai2",
+  "priority": "P2",
+  "creator": "Xavior",
+  "assignee": "Xavior",
+  "createdAt": "2026-11-28",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "master",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "tests/lcdx-regression/cabinets.spec.ts"
+  ],
+  "notes": "审计（11-28）发现：与 7 态判定改动无依赖。",
+  "meta": {}
+}
