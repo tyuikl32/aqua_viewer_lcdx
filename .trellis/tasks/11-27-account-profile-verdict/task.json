@@ -1,0 +1,71 @@
+{
+  "id": "account-profile-verdict",
+  "name": "account-profile-verdict",
+  "title": "账号/卡片/档案 7 态判定与解绑入口修复",
+  "description": "已绑卡但首页提示「没有 maimai DX 档案」且无解绑入口。根因：profiles 只查默认卡；解绑按钮与解绑取码都被档案的 accessCode 门控。本任务在前端落地 7 态判定与解绑入口修复，不改后端。",
+  "status": "in_progress",
+  "dev_type": "fix",
+  "scope": "frontend",
+  "package": "mai2",
+  "priority": "P0",
+  "creator": "Xavior",
+  "assignee": "Xavior",
+  "createdAt": "2026-11-27",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "master",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [
+    {
+      "id": "p0-unbind-entry",
+      "title": "解绑按钮条件 currentCard → hasUnbindTarget",
+      "status": "done",
+      "commit": null
+    },
+    {
+      "id": "p0-unbind-accesscode",
+      "title": "解绑取码回退（pickUnbindAccessCode）",
+      "status": "done",
+      "commit": null
+    },
+    {
+      "id": "p1-verdict",
+      "title": "verdict 纯函数（7 态）+ 插值工具",
+      "status": "done",
+      "commit": null
+    },
+    {
+      "id": "p1-dashboard",
+      "title": "Dashboard 渲染合并 + zh/en i18n",
+      "status": "done",
+      "commit": null
+    },
+    {
+      "id": "p2-qrpage",
+      "title": "PlayerQrPage 范围声明 + 主/副卡标注",
+      "status": "done",
+      "commit": null
+    },
+    {
+      "id": "p3-tests",
+      "title": "单测 14 断言 + e2e 7 态（e2e 待可跑环境）",
+      "status": "partial",
+      "commit": null
+    }
+  ],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "src/lib/profile/verdict.ts",
+    "src/pages/DashboardPage.tsx",
+    "src/pages/PlayerQrPage.tsx",
+    "src/i18n/zh.json",
+    "src/i18n/en.json",
+    "tests/lcdx-regression/profile-verdict.unit.spec.ts",
+    "tests/lcdx-regression/profile-verdict.spec.ts"
+  ],
+  "notes": "",
+  "meta": {}
+}
