@@ -50,15 +50,19 @@ Please see https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#
 | 规则 | 状态 | 理由 |
 |---|---|---|
 | `react/react-in-jsx-scope` | off | React 17+ 自动 JSX runtime，不需要 `React` 在作用域 |
-| `no-unused-vars` | off（54 处存量） | 存量太多；ratchet 第一步 |
-| `react-hooks/exhaustive-deps` | off（43 处） | 同上；需逐个判断依赖是否真缺 |
-| `react/set-state-in-effect` | off（52 处） | 涉渲染期副作用，React 19 下要逐个看 |
+| `no-unused-vars` | **error**（`argsIgnorePattern/varsIgnorePattern: ^_`、`caughtErrors: none`） | 实测 54 处里 **53 处是未使用的 catch 参数**（`catch (error) {}`），豁免后只剩 1 处真未使用变量，已修；规则因此可以真正开启 |
+| `react-hooks/exhaustive-deps` | off（**实测 43 处 / 34 文件**） | 需逐个判断依赖是否真缺，改动面 34 个文件，不适合发布前批量动 |
+| `react/set-state-in-effect` | off（**实测 52 处 / 31 文件**） | React Compiler 建议项，涉渲染期副作用，需逐个结合业务判断 |
 | `typescript/no-duplicate-enum-values` | off | 别名枚举是刻意写法（如 `LOGIN_FAILED` / `AUTH_INVALID_CREDENTIALS` 同为 34011） |
 | `react/no-children-prop` | off | 仅 UI-parity 测试里刻意构造 |
 | `no-useless-escape` | off | 正则字符类误报 |
 | `react/refs` / `react/purity` / `react/preserve-manual-memoization` | **warn**（7 条） | React Compiler 建议项，需逐组件判断，先留痕不拦 |
 
 当前结果：**0 error / 7 warning**。
+
+> `no-unused-vars` 已于 2026-11-28 真正开启（不是"off 了事"）：先量化到 54 处、识别出其中 53 处只是 catch 参数，
+> 用 `caughtErrors: none` 豁免，再修掉唯一的真问题。这类"看起来很多、实际只差一条配置"的规则，先测再决定，
+> 不要直接 off。
 
 > ratchet 计划：`.trellis/tasks/11-28-lint-baseline-ratchet/`（顺序：no-unused-vars → exhaustive-deps → set-state-in-effect）。
 
@@ -75,6 +79,8 @@ npm run test:lcdx-regression
 
 - `tsconfig.tests.json` 是**独立**配置：`tsc -b` 只覆盖 `src`，`tests/` 不在其中，没有它 spec 里的类型错误没人发现。
 - 加新规则：改 `.oxlintrc.json` 的 `rules`，并在本文件第 3 节登记理由。
+- **CI 会跑** `npm run lint` 与 `node scripts/audit-i18n.mjs`（`.github/workflows/deploy-test-server.yml` 的
+  "Static checks" 步骤，位于 build 之前）。所以新增报错会被 PR/push 挡住。
 - **不要**为了消警告加 `// oxlint-disable`：先把规则降级为 `warn` 并在此登记，再排期修。
 
 ---

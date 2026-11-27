@@ -94,6 +94,6 @@
 ### 残余风险（发布前需人工确认）
 
 1. 真实后端联调未做：所有页面验证均为 route 打桩，解绑是否真能成功需用 `LCDXCJwvVW` 实测一次。
-2. `react-hooks/exhaustive-deps` 等三类规则仍关闭（存量），lint 不覆盖该类问题，见 `11-28-lint-baseline-ratchet`。
+2. `react-hooks/exhaustive-deps`（43 处）与 `set-state-in-effect`（52 处）仍关闭（存量）；`no-unused-vars` 已于同日开启到 0 error。见 `11-28-lint-baseline-ratchet`。
 3. 跨卡判定（档案在另一张卡上）仍未实现，多卡用户会看到「没有游戏数据」，属已知语义边界。
-4. `audit-i18n` 未进 CI，靠手工跑；建议后续接入。
+4. ~~`audit-i18n` 未进 CI~~ —— 已接入：`.github/workflows/deploy-test-server.yml` 在 build 之前跑 `npm run lint` + `node scripts/audit-i18n.mjs`。

@@ -16,18 +16,29 @@
 
 ## Requirements
 
-1. 先开 `no-unused-vars`（预计 54 处），逐文件清理或加 `_` 前缀，直到 0。
-2. 再开 `react-hooks/exhaustive-deps`（43 处），逐个确认依赖是否真的缺失，禁止无脑加 eslint-disable。
-3. `react/set-state-in-effect`（52 处）最后处理：涉及渲染期副作用，需结合 React 19 行为判断，可能部分需要配置豁免。
+1. ~~先开 `no-unused-vars`~~ —— **已完成（2026-11-28）**：实测 54 处中 53 处是未使用的 catch 参数，用 `caughtErrors: none` 豁免，再修掉唯一的真未使用变量（`tests/ui-parity/ongeki-song-modal.spec.ts:270` 的 `oldRoot`），规则已以 `error` 开启。
+2. 再开 `react-hooks/exhaustive-deps`：实测 **43 处 / 34 个文件**，逐个确认依赖是否真的缺失，禁止无脑加 disable。
+3. `react/set-state-in-effect`：实测 **52 处 / 31 个文件**，涉及渲染期副作用，需结合 React 19 行为逐个判断，可能部分需要配置豁免。
 4. 每开一类，在 `.oxlintrc.json` 注释里记录原因与进度；每次提交只开一类，保证回归可定位。
 
 ## Acceptance Criteria
 
-- [ ] `npm run lint` 在上述三类规则全开时 0 errors。
+- [x] `no-unused-vars` 已开启且 0 errors（2026-11-28）。
+- [ ] `exhaustive-deps` + `set-state-in-effect` 全开后 0 errors。
 - [ ] `react/refs` 等 7 条警告全部消除或给出明确豁免理由。
-- [ ] 关闭的规则清单里只剩有书面理由的项。
+- [x] lint 与 `audit-i18n` 已接入 CI（build 之前），不再靠人记。
 
 ## Out of Scope
 
 - 引入 eslint（TS 7 不兼容）。
 - 全仓格式化 / prettier。
+
+
+## 2026-11-28 进展
+
+| 项 | 结果 |
+|---|---|
+| `no-unused-vars` | **已开启**（`caughtErrors: none` + `^_` 前缀），修掉 1 处真问题 |
+| `exhaustive-deps` | 已量化：43 处 / 34 文件，未开 |
+| `set-state-in-effect` | 已量化：52 处 / 31 文件，未开 |
+| CI | `.github/workflows/deploy-test-server.yml` 已加 "Static checks" 步骤（`npm run lint` + `node scripts/audit-i18n.mjs`） |
