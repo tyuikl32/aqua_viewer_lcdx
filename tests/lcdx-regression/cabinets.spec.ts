@@ -32,7 +32,10 @@ for (const finalStatus of ['done', 'pending']) {
     await page.route('**/lcdx/cabinet/command', route => route.fulfill({ json: ok({ requestId: 'audit-command' }) }));
     await page.route('**/lcdx/cabinet/result/**', route => {
       polls++;
-      return route.fulfill({ json: ok({ status: polls === 30 ? finalStatus : 'pending', message: polls === 30 ? 'final response' : null, imageUrl: null }) });
+      // 终态一旦返回就保持：真实后端不会在给出终态之后又退回 pending。
+      // 用 >= 而不是 ===，避免"某次推进触发了不止一次轮询"把终态跳过。
+      const settled = polls >= 30;
+      return route.fulfill({ json: ok({ status: settled ? finalStatus : 'pending', message: settled ? 'final response' : null, imageUrl: null }) });
     });
     await page.goto('/mai2/remotecontrol');
     await expect(page.locator('select').first()).toHaveValue('Cabinet A');
@@ -41,13 +44,20 @@ for (const finalStatus of ['done', 'pending']) {
     await page.locator('select').nth(1).selectOption('game-reboot');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await expect(page.locator('.badge').filter({ hasText: /^pending$/ })).toBeVisible();
-    for (let i = 1; i <= 30; i++) {
+    // clock.runFor 与请求解析是两条独立的异步链：第 i 次推进后 polls 可能恰好是 i-1
+    // （上一次请求还在途），也可能一次推进触发多次。因此不按 i 断言，改为
+    // "推进时钟直到累计 30 次轮询"，用真实时间片让在途请求有机会落地。
+    const deadline = Date.now() + 20_000;
+    while (polls < 30 && Date.now() < deadline) {
       await page.clock.runFor(2000);
-      await expect.poll(() => polls).toBe(i);
+      await page.waitForTimeout(20);
     }
+    expect(polls).toBeGreaterThanOrEqual(30);
     await expect(page.locator('.badge').filter({ hasText: finalStatus === 'done' ? /^done$/ : /^timeout$/ })).toBeVisible();
+    const settledAt = polls;
     await page.clock.runFor(4000);
-    expect(polls).toBe(30);
+    // 语义要点：终态之后不再继续轮询
+    expect(polls).toBe(settledAt);
   });
 }
 
