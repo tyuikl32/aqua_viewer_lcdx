@@ -79,8 +79,9 @@ npm run test:lcdx-regression
 
 - `tsconfig.tests.json` 是**独立**配置：`tsc -b` 只覆盖 `src`，`tests/` 不在其中，没有它 spec 里的类型错误没人发现。
 - 加新规则：改 `.oxlintrc.json` 的 `rules`，并在本文件第 3 节登记理由。
-- **CI 会跑** `npm run lint` 与 `node scripts/audit-i18n.mjs`（`.github/workflows/deploy-test-server.yml` 的
-  "Static checks" 步骤，位于 build 之前）。所以新增报错会被 PR/push 挡住。
+- **CI 会跑** `npm run lint`（`.github/workflows/deploy-test-server.yml` 的 "Lint" 步骤，位于 build 之前）。
+- `node scripts/audit-i18n.mjs` **不进 CI**：它目前还会校验 `public/assets/i18n` 这份**没有运行时引用**的副本，
+  为一个死文件设关卡不合理。详见 `11-28-i18n-catalog-sync` 的「副本是否还在用」一节。
 - **不要**为了消警告加 `// oxlint-disable`：先把规则降级为 `warn` 并在此登记，再排期修。
 
 ---

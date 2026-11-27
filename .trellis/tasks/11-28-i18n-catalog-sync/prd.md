@@ -23,10 +23,33 @@
 - [x] `node scripts/audit-i18n.mjs` exit 0，`errors: []`。
 - [x] `npm run build` 通过，`dist` 内的 PWA 副本同步更新。
 
+## 副本是否还在用（2026-11-28 追查）
+
+有人问「CI 为什么要跑 audit-i18n」，查完后发现这条门禁站不住：
+
+| 检查 | 结果 |
+|---|---|
+| 运行时代码引用 `/assets/i18n` | **0 处**（全仓只有 README 与审计脚本提到） |
+| 构建产物 | `dist/assets/i18n/{zh,en}.json` 存在（public/ 原样拷贝） |
+| PWA 预缓存清单（sw.js） | **0 条** —— 离线也不依赖它 |
+| 引入来源 | `5e7056b chore: bootstrap React + shadcn workspace (revived)`，随脚手架带进来，从未接线 |
+
+结论：这是**没人读的静态副本**。为它设 CI 关卡不合理（会为一份死文件阻塞部署）。因此：
+
+- **CI 只跑 `npm run lint`**，`audit-i18n` 回到"发布前手工跑"。
+- 真正值得守的两条（`missing-source-key`：代码里 `t('X')` 但字典没有 → 界面直接显示 key；`interpolation-drift`：中文/英文 `{{var}}` 不一致 → 某语言下变量丢失）目前**没有独立门禁**，因为脚本把死文件检查耦合在一起了。
+
+### 两个待定选项（需要拍板）
+
+| 选项 | 做法 | 收益 | 代价 |
+|---|---|---|---|
+| **A（推荐）** | 删掉 `public/assets/i18n/`，把脚本的 `files` 缩到两份 src catalog，再把它接进 CI | 少 130 KB 死文件；门禁只守真问题 | 若仓库外有人直接拉这个 URL 会 404 |
+| B | 保留副本，继续手工同步 | 零改动 | 长期靠人记，会再漂移 |
+
 ## Out of Scope
 
 - 补翻译 / 改文案（本次只同步已有内容）。
-- 把 `audit-i18n.mjs` 接进 CI —— 建议后续单独做（当前 `.github/workflows` 只跑 `npm ci` + `npm run build`）。
+- 删除 `public/assets/i18n`（等确认 A 方案）。
 
 ## Notes
 

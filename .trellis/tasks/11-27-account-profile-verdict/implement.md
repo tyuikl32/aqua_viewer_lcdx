@@ -96,4 +96,5 @@
 1. 真实后端联调未做：所有页面验证均为 route 打桩，解绑是否真能成功需用 `LCDXCJwvVW` 实测一次。
 2. `react-hooks/exhaustive-deps`（43 处）与 `set-state-in-effect`（52 处）仍关闭（存量）；`no-unused-vars` 已于同日开启到 0 error。见 `11-28-lint-baseline-ratchet`。
 3. 跨卡判定（档案在另一张卡上）仍未实现，多卡用户会看到「没有游戏数据」，属已知语义边界。
-4. ~~`audit-i18n` 未进 CI~~ —— 已接入：`.github/workflows/deploy-test-server.yml` 在 build 之前跑 `npm run lint` + `node scripts/audit-i18n.mjs`。
+4. `audit-i18n` **不进 CI**（只进 lint）。原因：该脚本还会校验一份没有运行时引用的 `public/assets/i18n` 副本，
+   为死文件设关卡不合理；发布前手工跑一次即可，细节见 `11-28-i18n-catalog-sync`。

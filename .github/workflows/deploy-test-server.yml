@@ -32,12 +32,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # 这两步以前只在有人想起来时手工跑：lint 是空转脚本，词条审计要靠人记。
-      # 放进 CI 后，catalog 漂移或 lint 真错会在构建前就拦住。
-      - name: Static checks (lint + i18n catalogs)
-        run: |
-          npm run lint
-          node scripts/audit-i18n.mjs
+      # lint 以前是空转脚本（有 script 无依赖），2026-11-28 接入 oxlint 后才真正可跑。
+      # 只挡 0 error 这一档；warning 不阻塞。
+      - name: Lint
+        run: npm run lint
 
       - name: Build the React app
         run: npm run build
