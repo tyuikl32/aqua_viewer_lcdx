@@ -39,6 +39,6 @@
 
 ## Notes
 
-- `docs/LCDX-账号档案状态判定-完整方案.md`：完整方案（含判定矩阵、i18n 文案、边界与风险）。
-- `docs/RINNET-账号档案状态判定-前后端方案.md`：给主站维护方的提案，**本仓不实施**。
+- `research/LCDX-账号档案状态判定-完整方案.md`：完整方案（含判定矩阵、i18n 文案、边界与风险）。
+- `research/RINNET-账号档案状态判定-前后端方案.md`：给主站维护方的提案，**本仓不实施**。
 - 首页的主操作里，`NO_MAI2_DATA` 指向 `/cards` 而不是 `/mai2/profile`：后者在无档案时只渲染标题 + 一个报错 toast（`Maimai2ProfilePage.tsx:29`）。

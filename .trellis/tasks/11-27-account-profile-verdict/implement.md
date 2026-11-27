@@ -20,7 +20,7 @@
 | 项 | 命令 | 结果 |
 |---|---|---|
 | 类型检查（src） | `tsc -p tsconfig.app.json` | exit 0 |
-| 类型检查（tests） | `tsc -p tsconfig.tests.tmp.json` | exit 0 |
+| 类型检查（tests） | `tsc -p tsconfig.tests.json` | exit 0 |
 | 判定逻辑 | node 直接 import `verdict.ts` 跑 14 条 | 14/14 PASSED |
 | i18n JSON | node `JSON.parse` zh/en | OK |
 | 完整构建 / e2e | `npm run build` / playwright | 本机沙箱禁子进程，跑不起来 |
@@ -29,4 +29,5 @@
 
 - [ ] 有浏览器的环境跑 `npm run test:lcdx-regression`
 - [ ] 真实账号手工验收
-- [ ] `.trellis` 之外那份同名任务（工作区根 `.trellis/tasks/11-27-account-profile-verdict`）是误放，可删
+- [x] 已删除工作区根误放的同名任务目录；研究材料归档到 `research/`
+- [ ] 归档任务（`task.py archive`）等 e2e 跑过再做

@@ -22,37 +22,37 @@
       "id": "p0-unbind-entry",
       "title": "解绑按钮条件 currentCard → hasUnbindTarget",
       "status": "done",
-      "commit": null
+      "commit": "aff2613"
     },
     {
       "id": "p0-unbind-accesscode",
       "title": "解绑取码回退（pickUnbindAccessCode）",
       "status": "done",
-      "commit": null
+      "commit": "aff2613"
     },
     {
       "id": "p1-verdict",
       "title": "verdict 纯函数（7 态）+ 插值工具",
       "status": "done",
-      "commit": null
+      "commit": "a140617"
     },
     {
       "id": "p1-dashboard",
       "title": "Dashboard 渲染合并 + zh/en i18n",
       "status": "done",
-      "commit": null
+      "commit": "aff2613"
     },
     {
       "id": "p2-qrpage",
       "title": "PlayerQrPage 范围声明 + 主/副卡标注",
       "status": "done",
-      "commit": null
+      "commit": "95f3dc4"
     },
     {
       "id": "p3-tests",
       "title": "单测 14 断言 + e2e 7 态（e2e 待可跑环境）",
       "status": "partial",
-      "commit": null
+      "commit": "81f7b7b"
     }
   ],
   "children": [],
@@ -66,6 +66,26 @@
     "tests/lcdx-regression/profile-verdict.unit.spec.ts",
     "tests/lcdx-regression/profile-verdict.spec.ts"
   ],
-  "notes": "",
-  "meta": {}
+  "notes": "6 条本地提交，未 push。e2e 未执行（沙箱限制），逻辑层已用 node 直跑 14/14。",
+  "meta": {
+    "commits": {
+      "chore(task) 任务": "fa48ba8",
+      "feat 判定+单测": "a140617",
+      "fix 首页": "aff2613",
+      "fix 二维码页": "95f3dc4",
+      "test e2e": "81f7b7b",
+      "chore(test) tsconfig": "72c5a4b"
+    },
+    "head": "72c5a4b",
+    "base": "aed995a",
+    "pushed": false,
+    "evidence": {
+      "typecheckSrc": "tsc -p tsconfig.app.json → exit 0",
+      "typecheckTests": "tsc -p tsconfig.tests.json → exit 0",
+      "logic": "node 直接 import verdict.ts → 14/14 PASSED",
+      "i18n": "JSON.parse zh/en OK",
+      "playwright": "本机沙箱禁子进程，未执行（e2e 已入库待跑）"
+    },
+    "next": "有浏览器环境跑 e2e → 真实账号验收 → archive"
+  }
 }
