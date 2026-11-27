@@ -46,3 +46,18 @@
 | 6 | dev 进程 | HMR 与写入撞车 | `npm run dev` 因 watcher `EBUSY` 退出；`src/` 下无残留 `.tmpdir`，git status 干净 |
 
 审计后复跑：`profile-verdict` 两个 spec **23 passed**；完整回归仍只有那 1 例 flaky。
+
+
+## 生产构建审计（2026-11-28，针对 aed995a..HEAD 的 12 条提交）
+
+| 检查 | 方法 | 结果 |
+|---|---|---|
+| 工作区状态 | `git status` | 干净，无未提交残留 |
+| 从零编译 | `rm -rf dist && npm run build` | **exit 0**，JS 1.49 MB，PWA precache 47 项 |
+| 产物含新代码 | 在 `dist/assets/*.js` 里搜新文案 | 三条新文案各命中 1 次 |
+| 产物功能 | 起 `vite preview` 打桩跑 4 态 + 二维码页 | **13/13 PASS**，含「无 JS 异常」断言 |
+| 锁文件漂移 | 对比 `aed995a` 与 HEAD 的 packages | **+20 / −0 / 变化 0**，全部是 oxlint 及其平台二进制 |
+| lint 工具是否进产物 | dist JS 搜 `oxlint` | 0 命中（devDependency，不进 bundle） |
+| 生产依赖漏洞 | `npm audit --omit=dev` | 仅 1 个 low（`dompurify`，存依赖，与本次无关） |
+
+结论：编译通过、产物行为与源码一致、新增依赖只有 `oxlint`（可选，仅用于 `npm run lint`）。
