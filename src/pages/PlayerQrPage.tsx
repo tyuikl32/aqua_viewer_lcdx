@@ -44,7 +44,11 @@ export function PlayerQrPage() {
 
       <div className="hstack alert alert-info" role="alert">
         <InfoCircleFill className="me-2" />
-        <div>{t('PlayerQrPage.Intro')}</div>
+        <div>
+          {t('PlayerQrPage.Intro')}
+          {/* 说清这个码能证明什么：只证明卡归属，不证明有游戏档案 */}
+          <div className="small mt-1">{t('PlayerQrPage.ScopeNote')}</div>
+        </div>
       </div>
 
       {loaded && eligible.length === 0 && (
@@ -57,7 +61,7 @@ export function PlayerQrPage() {
       {eligible.map((card) => (
         <div className="mb-4" key={card.id}>
           <div className="small text-secondary mb-2">
-            {t('PlayerQrPage.CardLabel')}
+            {t(card.default ? 'PlayerQrPage.CardLabelPrimary' : 'PlayerQrPage.CardLabelSecondary')}
             {t('Common.Colon')}
             <code className="ms-1">({maskLuid(card.luid)})</code>
           </div>
