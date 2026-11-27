@@ -321,6 +321,13 @@ export function DashboardPage() {
     cards: user?.cards,
   });
 
+  // UNKNOWN 可能来自 user 或 profiles 任一失败：重试必须两个都再试一次。
+  // 只重试 profiles 的话，userStore 拉取失败导致的 UNKNOWN 永远点不动。
+  const retryAll = useCallback(async () => {
+    await loadUser().catch(() => null);
+    await loadProfiles();
+  }, [loadProfiles]);
+
   return (
     <div className="content dashboard-page">
       <h1 className="page-heading">{t('DashboardPage.Title')}</h1>
@@ -435,7 +442,7 @@ export function DashboardPage() {
                 <button
                   type="button"
                   className="btn btn-warning flex-shrink-0"
-                  onClick={() => void loadProfiles()}
+                  onClick={() => void retryAll()}
                 >
                   {t('DashboardPage.Verdict.Unknown.Action')}
                 </button>

@@ -73,6 +73,27 @@ test('profiles 请求失败 → 报"暂时无法获取"，绝不出现"没有档
   await expect(page.getByText('Bound, but there is no maimai DX game data yet')).toHaveCount(0);
 });
 
+test('UNKNOWN 的重试必须同时重试 user 与 profiles', async ({ page }) => {
+  await setup(page);
+  const hits = { me: 0, profiles: 0 };
+  await page.route('**/api/user/me', (r) => {
+    hits.me += 1;
+    return r.fulfill({ json: ok({ username: '123456', roles: [], cards: [cardOf()] }) });
+  });
+  await page.route('**/api/user/profiles', (r) => {
+    hits.profiles += 1;
+    return r.fulfill({ status: 500, body: 'boom' });
+  });
+  await page.goto('/dashboard');
+  await expect(page.getByText('Unable to load account status right now. Please try again.')).toBeVisible();
+
+  const before = { ...hits };
+  await page.getByRole('button', { name: 'Retry' }).click();
+  // 只重试 profiles 是修复前的行为；这里要求两个端点都被再打一次
+  await expect.poll(() => hits.profiles, { timeout: 5000 }).toBeGreaterThan(before.profiles);
+  await expect.poll(() => hits.me, { timeout: 5000 }).toBeGreaterThan(before.me);
+});
+
 test('有 maimai2 档案 → 正常展示，不出现任何告警条', async ({ page }) => {
   await openDashboard(page, [cardOf()], {
     data: {
