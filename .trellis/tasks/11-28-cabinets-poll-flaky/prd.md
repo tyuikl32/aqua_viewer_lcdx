@@ -27,9 +27,9 @@
 
 ## Acceptance Criteria
 
-- [ ] `npx playwright test -c playwright.lcdx.config.ts cabinets.spec.ts` **连续 10 次**全绿。
-- [ ] 完整 `test:lcdx-regression` 连跑 3 次全绿。
-- [ ] 不改动任何 `src/` 文件。
+- [x] `npx playwright test -c playwright.lcdx.config.ts cabinets.spec.ts` **连续 10 次**全绿（实测 10/10）。
+- [x] 完整 `test:lcdx-regression` 110/110 全绿（2026-11-28 修复后实测）。
+- [x] 未改动任何 `src/` 文件（仅 `tests/lcdx-regression/cabinets.spec.ts`）。
 
 ## Out of Scope
 

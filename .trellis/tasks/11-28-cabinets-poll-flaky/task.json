@@ -3,7 +3,7 @@
   "name": "cabinets-poll-flaky",
   "title": "修复 cabinets.spec.ts 远程轮询用例的时序 flaky",
   "description": "同一份代码三轮运行结果不一致（fail done / fail timeout / 全绿），需要让两条 for 用例确定性。",
-  "status": "todo",
+  "status": "done",
   "dev_type": "fix",
   "scope": "frontend",
   "package": "mai2",
@@ -11,18 +11,45 @@
   "creator": "Xavior",
   "assignee": "Xavior",
   "createdAt": "2026-11-28",
-  "completedAt": null,
+  "completedAt": "2026-11-28",
   "branch": null,
   "base_branch": "master",
   "worktree_path": null,
-  "commit": null,
+  "commit": "b74f87f",
   "pr_url": null,
-  "subtasks": [],
+  "subtasks": [
+    {
+      "id": "reproduce",
+      "title": "三轮复现，确认与账号判定改动无关",
+      "status": "done",
+      "commit": null
+    },
+    {
+      "id": "fix-assertion",
+      "title": "改为「推进至 30 次轮询」+ 终态后不再轮询",
+      "status": "done",
+      "commit": "b74f87f"
+    },
+    {
+      "id": "verify-10x",
+      "title": "单文件连跑 10 次 + 完整回归",
+      "status": "done",
+      "commit": null
+    }
+  ],
   "children": [],
   "parent": null,
   "relatedFiles": [
     "tests/lcdx-regression/cabinets.spec.ts"
   ],
-  "notes": "审计（11-28）发现：与 7 态判定改动无依赖。",
-  "meta": {}
+  "notes": "根因：断言「第 i 次推进后恰好 i 次轮询」与 clock.runFor/请求解析的异步性冲突（滞后或跳号）。修复：mock 终态改为 polls>=30（真实后端终态不退回），用例改为推进时钟直到累计 30 次，再断言终态后不再轮询。证据：单文件连跑 10/10 绿；完整回归 110/110 绿。",
+  "meta": {
+    "kind": "fix",
+    "phase": "done",
+    "evidence": {
+      "before": "三轮结果：fail(done) / fail(timeout) / 7 passed",
+      "after": "10/10 单文件 + 110/110 全量"
+    },
+    "pushed": false
+  }
 }

@@ -61,3 +61,39 @@
 | 生产依赖漏洞 | `npm audit --omit=dev` | 仅 1 个 low（`dompurify`，存依赖，与本次无关） |
 
 结论：编译通过、产物行为与源码一致、新增依赖只有 `oxlint`（可选，仅用于 `npm run lint`）。
+
+
+## 发布前审计（2026-11-28）
+
+### 质量门（一次性全绿）
+
+| 门 | 命令 | 结果 |
+|---|---|---|
+| 类型 | `npm run typecheck`（src + tests） | exit 0 |
+| 静态检查 | `npm run lint`（oxlint） | exit 0，0 error / 7 warning |
+| 构建 | `npm run build`（tsc -b + vite） | exit 0，✓ built in 950ms |
+| 词条审计 | `node scripts/audit-i18n.mjs` | **exit 0**，4×1380 键，errors: [] |
+| 回归 | `npm run test:lcdx-regression` | **110 / 110 passed** |
+
+### 产物冒烟（dist + vite preview，20 项）
+
+| 组合 | 检查 |
+|---|---|
+| zh / 1280 / legacy / 有卡无档案 | 文案 + 解绑入口 + 无横向溢出 + 主题生效 + 无 JS 异常 |
+| en / 375 / liquefy-dark / 请求失败 | 同上 |
+| zh / 1280 / animal-island / 只有旧版档案 | 同上（含 `{{games}}` 插值为「maimai」） |
+| zh / 768 / legacy / 无卡 | 同上，解绑入口必须为 0 |
+
+### 审计中发现并修掉的两个问题
+
+| 问题 | 影响 | 处理 |
+|---|---|---|
+| `public/assets/i18n` 与 `src/i18n` 缺 38 键（存量）+ 13 键（本次），`audit-i18n` 红 | PWA 静态副本缺词条；发布门禁红 | 全量同步，见 `11-28-i18n-catalog-sync`（83c3441） |
+| `cabinets.spec.ts` 远程轮询用例时序 flaky | 全量回归随机 1 例红 | 改为「推进时钟直到 30 次轮询」+ 终态后不再轮询，见 `11-28-cabinets-poll-flaky`（b74f87f） |
+
+### 残余风险（发布前需人工确认）
+
+1. 真实后端联调未做：所有页面验证均为 route 打桩，解绑是否真能成功需用 `LCDXCJwvVW` 实测一次。
+2. `react-hooks/exhaustive-deps` 等三类规则仍关闭（存量），lint 不覆盖该类问题，见 `11-28-lint-baseline-ratchet`。
+3. 跨卡判定（档案在另一张卡上）仍未实现，多卡用户会看到「没有游戏数据」，属已知语义边界。
+4. `audit-i18n` 未进 CI，靠手工跑；建议后续接入。

@@ -1,0 +1,47 @@
+{
+  "id": "i18n-catalog-sync",
+  "name": "i18n-catalog-sync",
+  "title": "i18n 静态副本与词条源同步（修复 catalog 审计红灯）",
+  "description": "public/assets/i18n 是 PWA 静态副本，规则要求与 src/i18n 逐键一致；发布前审计发现已缺 38 键（存量）+ 13 键（本次新增），scripts/audit-i18n.mjs 退出码 1。",
+  "status": "done",
+  "dev_type": "fix",
+  "scope": "frontend",
+  "package": "i18n",
+  "priority": "P1",
+  "creator": "Xavior",
+  "assignee": "Xavior",
+  "createdAt": "2026-11-28",
+  "completedAt": "2026-11-28",
+  "branch": null,
+  "base_branch": "master",
+  "worktree_path": null,
+  "commit": "83c3441",
+  "pr_url": null,
+  "subtasks": [
+    {
+      "id": "sync",
+      "title": "src → public 全量同步两份 catalog",
+      "status": "done",
+      "commit": "83c3441"
+    }
+  ],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "src/i18n/zh.json",
+    "src/i18n/en.json",
+    "public/assets/i18n/zh.json",
+    "public/assets/i18n/en.json",
+    "scripts/audit-i18n.mjs"
+  ],
+  "notes": "同步后四份 catalog 均为 1380 键，audit 退出码 0。存量 38 键缺口说明副本长期未随 src 更新；建议把 node scripts/audit-i18n.mjs 接进 CI（见 prd Out of Scope 的后续项）。",
+  "meta": {
+    "kind": "fix",
+    "phase": "done",
+    "pushed": false,
+    "evidence": {
+      "before": "zh/en 各缺 38 键，audit exit=1",
+      "after": "4×1380 键，audit exit=0"
+    }
+  }
+}
