@@ -429,6 +429,9 @@ export function DashboardPage() {
             </div>
           )}
 
+          {/* 动作按钮用主题默认样式（btn），不要用 btn-warning：
+              液化主题暗色下 btn-warning 只有前景色、没有背景色，深底深字实测对比度 1.01；
+              主题默认按钮在 legacy/liquefy/animal-island × 明/暗 六种组合下都 ≥6.0。 */}
           {!loadingProfiles && verdict !== 'OK' && (
             <div
               className="alert alert-warning d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3"
@@ -441,13 +444,13 @@ export function DashboardPage() {
               {verdict === 'UNKNOWN' ? (
                 <button
                   type="button"
-                  className="btn btn-warning flex-shrink-0"
+                  className="btn btn-sm flex-shrink-0"
                   onClick={() => void retryAll()}
                 >
                   {t('DashboardPage.Verdict.Unknown.Action')}
                 </button>
               ) : VERDICT_ACTION[verdict] ? (
-                <Link className="btn btn-warning flex-shrink-0" to={VERDICT_ACTION[verdict]!.to}>
+                <Link className="btn btn-sm flex-shrink-0" to={VERDICT_ACTION[verdict]!.to}>
                   {t(VERDICT_ACTION[verdict]!.label)}
                 </Link>
               ) : null}
