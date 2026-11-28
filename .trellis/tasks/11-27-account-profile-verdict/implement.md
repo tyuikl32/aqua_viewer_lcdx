@@ -72,7 +72,7 @@
 | 类型 | `npm run typecheck`（src + tests） | exit 0 |
 | 静态检查 | `npm run lint`（oxlint） | exit 0，0 error / 7 warning |
 | 构建 | `npm run build`（tsc -b + vite） | exit 0，✓ built in 950ms |
-| 词条审计 | `node scripts/audit-i18n.mjs` | **exit 0**，4×1380 键，errors: [] |
+| 词条审计 | `node scripts/audit-i18n.mjs` | exit 0，4×1380 键，errors: []（**信息性**：该脚本自 bootstrap 起从未接入任何流程，红/绿都不代表回归；见 `11-28-i18n-catalog-sync` 改判） |
 | 回归 | `npm run test:lcdx-regression` | **110 / 110 passed** |
 
 ### 产物冒烟（dist + vite preview，20 项）
@@ -96,5 +96,5 @@
 1. 真实后端联调未做：所有页面验证均为 route 打桩，解绑是否真能成功需用 `LCDXCJwvVW` 实测一次。
 2. `react-hooks/exhaustive-deps`（43 处）与 `set-state-in-effect`（52 处）仍关闭（存量）；`no-unused-vars` 已于同日开启到 0 error。见 `11-28-lint-baseline-ratchet`。
 3. 跨卡判定（档案在另一张卡上）仍未实现，多卡用户会看到「没有游戏数据」，属已知语义边界。
-4. `audit-i18n` **不进 CI**（只进 lint）。原因：该脚本还会校验一份没有运行时引用的 `public/assets/i18n` 副本，
-   为死文件设关卡不合理；发布前手工跑一次即可，细节见 `11-28-i18n-catalog-sync`。
+4. `audit-i18n` **不进 CI**，且**不应被视为门禁**：脚本自 bootstrap 起从未被任何流程调用，校验对象里还包含一份
+   没有运行时引用的 `public/assets/i18n` 副本。本次曾据此修改并已回退，见 `11-28-i18n-catalog-sync`（判定 non-defect）。

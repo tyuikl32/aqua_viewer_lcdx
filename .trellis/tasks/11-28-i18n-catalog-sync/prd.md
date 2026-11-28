@@ -1,5 +1,9 @@
 # i18n 静态副本与词条源同步
 
+> **结论变更（2026-11-29）**：本任务判定为**非缺陷**。`scripts/audit-i18n.mjs` 自 bootstrap 起从未接入任何流程
+> （CI 与 npm scripts 都没有它，README 只是提了一句），它的红不是回归信号。下面的同步提交（83c3441）属过度处理，
+> 已 revert（ab34ee7），仓库回到原样。死副本是否删除另行决定。
+
 ## Goal
 
 让 `public/assets/i18n/{zh,en}.json`（PWA 静态副本）与 `src/i18n/{zh,en}.json`（运行时源）逐键一致，使 `node scripts/audit-i18n.mjs` 通过。

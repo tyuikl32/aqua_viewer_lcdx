@@ -11,18 +11,18 @@
   "creator": "Xavior",
   "assignee": "Xavior",
   "createdAt": "2026-11-28",
-  "completedAt": "2026-11-28",
+  "completedAt": "2026-11-29",
   "branch": null,
   "base_branch": "master",
   "worktree_path": null,
-  "commit": "83c3441",
+  "commit": "ab34ee7",
   "pr_url": null,
   "subtasks": [
     {
-      "id": "sync",
-      "title": "src → public 全量同步两份 catalog",
+      "id": "judged",
+      "title": "复核：脚本从未被使用，红≠缺陷",
       "status": "done",
-      "commit": "83c3441"
+      "commit": "ab34ee7"
     }
   ],
   "children": [],
@@ -34,14 +34,13 @@
     "public/assets/i18n/en.json",
     "scripts/audit-i18n.mjs"
   ],
-  "notes": "同步后四份 catalog 均为 1380 键，audit 退出码 0。存量 38 键缺口说明副本长期未随 src 更新；建议把 node scripts/audit-i18n.mjs 接进 CI（见 prd Out of Scope 的后续项）。",
+  "notes": "复核结论（2026-11-29）：scripts/audit-i18n.mjs 自 bootstrap（5e7056b）起就带进来，但从未接入 CI、也没有任何 npm script 调用，README 只是提了一句。它的「红」不是回归信号，而是从第一天就没维护过。因此 83c3441 里把 public/assets/i18n 同步上去属于过度处理，已 revert（ab34ee7）。死副本是否删除另行决定，本任务不再推进。",
   "meta": {
-    "kind": "fix",
-    "phase": "done",
-    "pushed": false,
+    "verdict": "not-a-defect",
+    "reverted": "83c3441 ← ab34ee7",
     "evidence": {
-      "before": "zh/en 各缺 38 键，audit exit=1",
-      "after": "4×1380 键，audit exit=0"
+      "scriptRefs": "仅 README 提一句，CI 与 npm scripts 均无调用",
+      "publicCopyHistory": "仅 221ebb6 同步过一次，之后长期落后 38 键"
     }
   }
 }
