@@ -1,98 +1,89 @@
-# 部署：真实的 CI 与服务器目录（2026-11-29 实测）
+# 部署：真实链路（2026-11-29 复核）
 
-> 这份文档替代"看 workflow 猜部署"的做法。所有结论都来自仓库文件 + 服务器实测。
+> 前两版本文档写错过两次（一次说"没有部署步骤"、一次说"人工覆盖部署"），根因都是**只读了 workflow 的前
+> 3500 字符**——文件共 214 行，\`deploy\` job 从第 151 行才开始。读 CI 配置请读完整文件。
 
 ---
 
-## 1. CI 只做构建，不做部署
+## 1. 前端是自动部署
 
-\`.github/workflows/deploy-test-server.yml\`（push 到 \`master\` 或手动触发）：
+\`.github/workflows/deploy-test-server.yml\`（trigger: push master / 手动）三个 job：
 
 ```
-checkout → node 22 → npm ci → npm run build → tar dist.tar.gz
-        → 删除失败的旧 run → upload artifact（保留 3 份）→ prune 旧 artifact
+build   : npm ci → npm run build → tar -czf dist.tar.gz dist/ → upload-artifact
+prune   : 只保留最近 3 次构建的 artifact
+deploy  : needs: build
+          ├─ actions/download-artifact (dist)
+          ├─ appleboy/scp-action  → 把 dist.tar.gz 传到 服务器:/tmp/lcdx-portal
+          └─ appleboy/ssh-action  → 解包 + rsync 到站点目录
 ```
 
-**没有部署步骤，也没有 self-hosted runner。**
-
-服务器侧实测（\`CLL.Net\` = 110.42.61.140）：
-
-| 检查 | 结果 |
-|---|---|
-| \`/home/*/actions-runner\`、\`/opt/actions-runner\` | 不存在 |
-| \`systemctl | grep runner\` | 无 |
-| 站点目录 \`.git\` | 无 |
-| \`crontab -l\` 里的部署任务 | 无（全是宝塔的日志切割 / 备份） |
-
-⇒ **上线是人工的**：把 \`dist/\` 上传（覆盖）到 \`/www/wwwroot/<站点>/\`。
-所以 CI 红只会导致"产物不归档"，**不影响站点**；"CI 绿灯 = 可以部署"靠人守。
-
----
-
-## 2. 服务器目录结构
-
-| 站点 | 路径 |
-|---|---|
-| 生产 | \`/www/wwwroot/lcdxnet.am-allnet.com\` |
-| 测试 | \`/www/wwwroot/test-lcdxnet.am-allnet.com\` |
-
-宝塔面板管理，nginx 1.30.8，vhost 在 \`/www/server/panel/vhost/nginx/*.conf\`，站点的 \`root\` 直指上述目录。
-
-### 生产目录实测（体积与来源）
-
-| 条目 | 体积 | 来源 |
-|---|---|---|
-| \`announcement/\` | **37 MB** | 运行时上传的公告图（2024-12 起），**不在 dist 里** |
-| \`SEGA_Humming v2-B*.ttf\` ×2 | 8.4 MB | 2024-10 遗留字体，**不在 dist 里** |
-| \`assets/\` | 5.9 MB | dist |
-| \`index.html\` / \`sw.js\` / \`manifest.webmanifest\` / \`workbox-*.js\` / \`favicon.ico\` | 小 | dist |
-| \`web_config/\`、\`web.config\`、\`.htaccess\`、\`404.html\` | 20 KB | IIS/Apache 时代的遗留 |
-| \`assets/i18n/{zh,en}.json\` | 120 KB | 来自 \`public/\`，**全站无人引用**（见第 4 节） |
-
-**结论：生产目录 = dist 内容 + 运行时数据 + 历史垃圾，混在一起，人工覆盖部署从不清理。**
-
-由此产生两个方向的风险：
-1. 遗留文件长期累积（已 45 MB+ 与本项目无关）；
-2. 将来若在源码里**删掉**某个文件，覆盖式部署**不会**把它从线上删掉。
-
----
-
-## 3. 安全部署配方（如果要做自动化）
+deploy 的实际脚本（第 182-213 行）：
 
 \`\`\`bash
-# 关键：--delete 会清掉 exclude 之外的所有东西，announcement/ 与 media/ 必须先排除
-rsync -av --delete \
-  --exclude 'announcement/' \
-  --exclude 'media/' \
-  --exclude 'web_config/' \
-  --exclude 'web.config' \
-  --exclude '.htaccess' \
-  --exclude '.user.ini' \
-  /local/dist/ /www/wwwroot/lcdxnet.am-allnet.com/
+STAGE=/tmp/lcdx-portal
+DOC=/www/wwwroot/lcdxnet.am-allnet.com
+
+cd "$STAGE" && rm -rf dist && tar -xzf dist.tar.gz
+
+rsync -a --delete \
+  --exclude=announcement --exclude=media --exclude=web_config \
+  --exclude='*.ttf' --exclude=404.html --exclude=web.config \
+  --exclude=.user.ini --exclude=.htaccess \
+  "$STAGE/dist/" "$DOC/"
+
+chown -R www:www "$DOC" || true
+find "$DOC" -type d -exec chmod 755 {} +
+find "$DOC" -type f -exec chmod 644 {} +
 \`\`\`
 
-- **不要**图省事直接 \`rm -rf\` 站点目录：\`announcement/\` 是用户上传的公告图，删了不可恢复。
-- 首次使用前先在 \`test-lcdxnet\` 上跑一遍，并核对 \`announcement/\` 数量不变。
+**注意 \`HAS_DEPLOY_SECRETS\` 开关**：deploy 两步都带
+\`if: env.HAS_DEPLOY_SECRETS == 'true'\`，条件来自 \`REMOTE_HOST\` / \`REMOTE_USER\` / \`SSH_PRIVATE_KEY\`。
+secrets 缺失时**表现为"只构建不部署"**——这也是最容易误判成"人工部署"的现象。
+
+---
+
+## 2. 三个直接推论（写代码前必须知道）
+
+1. **CI 红 = 不上线。** deploy \`needs: build\`，build job 里任何一步失败（含 \`npm run lint\`）都会让 deploy
+   不执行。所以"往 build job 加检查"就是"往自动上线加门槛"——只加真正该拦的东西。
+2. **\`rsync --delete\` 会自动清理线上残留。** 从 \`dist\` 消失的文件，线上也会被删（除非命中 exclude）。
+   所以删掉 \`public/assets/i18n/\` 是**安全且自净**的，不需要人工上服务器删。
+3. **exclude 列表就是"线上保留但不在仓库里"的清单。** 目前是：
+   \`announcement\`（用户上传的公告图，37 MB）、\`media\`、\`web_config\`、\`*.ttf\`（2024 遗留字体 8.4 MB）、
+   \`404.html\`、\`web.config\`、\`.user.ini\`、\`.htaccess\`。
+   **改 exclude 之前先想清楚**：删掉某个 exclude，下次部署就会把那个文件从线上删掉。
+
+---
+
+## 3. 服务器现状（SSH 实测，110.42.61.140）
+
+| 项 | 值 |
+|---|---|
+| 面板 | 宝塔，nginx 1.30.8，vhost 在 \`/www/server/panel/vhost/nginx/\` |
+| 生产 root | \`/www/wwwroot/lcdxnet.am-allnet.com\` |
+| 测试站 | \`/www/wwwroot/test-lcdxnet.am-allnet.com\`（**workflow 不部署它**，名字里的 test 是历史命名） |
+| 目录体积 | \`announcement/\` 37 MB（exclude，用户数据）· \`*.ttf\` 8.4 MB（exclude）· \`assets/\` 5.9 MB |
+| \`.user.ini\` | 宝塔设了 \`chattr +i\`，deploy 里已用 \`|| true\` 容错 |
 
 ---
 
 ## 4. 死文件：\`assets/i18n\`
 
-线上实测：
-
-\`\`\`
-curl -H 'Host: lcdxnet.am-allnet.com' http://127.0.0.1/assets/i18n/zh.json
-→ 200 (60965 bytes)        # 文件确实部署了、能被访问
-\`\`\`
-
-但：
-
 | 检查 | 结果 |
 |---|---|
-| 站点 \`assets/*.js\` 里是否出现 \`assets/i18n\` | **0 处** |
-| \`sw.js\` 预缓存清单里是否有它 | **0 条** |
-| 仓库源码里是否引用 | **0 处**（只有 README 与审计脚本提到） |
+| 线上 \`curl /assets/i18n/zh.json\` | 200（60965 bytes）——**部署了、可访问** |
+| 站点 \`assets/*.js\` 引用 \`assets/i18n\` | 0 处 |
+| \`sw.js\` 预缓存条目 | 0 条 |
+| 仓库源码引用 | 0 处（仅 README 与审计脚本提到） |
 
-⇒ 它"存在、可访问、但没有任何消费者"。这是随脚手架（\`5e7056b\`）带进来的副本，从来没人接线。
-**不要为它设 CI 门禁**——那会用一份死文件去拦构建。真要守，守的是 \`missing-source-key\` 与
-\`interpolation-drift\`（代码用了但字典缺 key / 中英插值变量不一致）。
+结论不变：**存在、可访问、无消费者**。它来自 \`public/\`（脚手架 \`5e7056b\` 带入），
+配合推论 2，删掉后下次自动部署会把它从线上清掉。
+
+---
+
+## 5. 读 CI 的正确姿势
+
+- 直接看行数：\`wc -l .github/workflows/*.yml\`，本文件 **214 行**。
+- 搜关键动作：\`rg -n 'deploy|rsync|scp|ssh-action|appleboy' .github/workflows/\`。
+- 不要假设"没看到就是没有"——workflow 的 job 顺序里，部署往往在最后。
