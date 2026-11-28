@@ -553,7 +553,7 @@
     "NoProfileMessage": "You have no maimai DX profile",
     "Verdict": {
       "NoCard": { "Title": "No card bound yet", "Action": "Bind a card" },
-      "NoDefaultCard": { "Title": "You have multiple cards but no default card is set", "Action": "Set a default card" },
+      "NoDefaultCard": { "Title": "No default card is set yet (game profiles can only be created on the default card)", "Action": "Set a default card" },
       "Unknown": { "Title": "Unable to load account status right now. Please try again.", "Action": "Retry" },
       "Unusable": { "Title": "This card cannot receive game data yet. Please contact an admin." },
       "Ok": { "Title": "maimai DX" },

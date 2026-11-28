@@ -553,7 +553,7 @@
     "NoProfileMessage": "你还没有 maimai DX 档案",
     "Verdict": {
       "NoCard": { "Title": "还没绑定卡片", "Action": "去绑卡" },
-      "NoDefaultCard": { "Title": "你有多张卡，但没有设定默认卡", "Action": "去卡片页设默认卡" },
+      "NoDefaultCard": { "Title": "还没有设定默认卡（游戏档案只会建在默认卡上）", "Action": "去卡片页设默认卡" },
       "Unknown": { "Title": "暂时无法获取账号状态，请稍后重试", "Action": "重试" },
       "Unusable": { "Title": "这张卡还不能接收游戏数据，请联系管理员" },
       "Ok": { "Title": "maimai DX" },

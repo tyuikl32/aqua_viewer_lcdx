@@ -46,7 +46,7 @@ test('无卡 → 提示去绑卡，且没有解绑按钮', async ({ page }) => {
 
 test('有卡但没设默认卡 → 引导去设默认卡（不再说"没绑卡"）', async ({ page }) => {
   await openDashboard(page, [cardOf({ default: false })], { code: 94041 });
-  await expect(page.getByText('You have multiple cards but no default card is set')).toBeVisible();
+  await expect(page.getByText('No default card is set yet')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Unbind' })).toBeVisible();
 });
 
