@@ -33,6 +33,7 @@
 | [Quality Guidelines](./quality-guidelines.md) | Forbidden patterns, i18n rule, CSS scoping, verification steps |
 | [Type Safety](./type-safety.md) | tsconfig strictness, DTO modelling, `verbatimModuleSyntax` |
 | [Tooling](./tooling.md) | build / typecheck / lint / tests 各管什么；为什么用 oxlint；当前关闭的规则与 ratchet |
+| [Deployment](./deployment.md) | **真实 CI 只 build 不 deploy**；服务器目录实测；安全部署配方；死文件清单 |
 | [Arcade Login QR](./card-qr-entry.md) | NCBT login-QR entry: card eligibility, forced black-on-white, 10s cooldown, payload handling |
 
 ---

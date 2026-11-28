@@ -234,7 +234,7 @@ frontend (2026-09). Scope: `aqua_viewer_lcdx` and its integration with `LCDXNetA
     `Legacy parity prerequisite is missing` at startup and the suite can never boot. It is kept
     deliberately: upstream owns these files and deleting them would only have to be redone on every
     upstream sync (see the standing "align with upstream" rule). It is inert — not in the build chain,
-    not in CI (`.github/workflows/deploy-test-server.yml` runs only `npm ci` + `npm run build`), not in
+    not in CI (`.github/workflows/deploy-test-server.yml` runs `npm ci` + `npm run lint` + `npm run build`, but **no deploy** — see [deployment.md](./deployment.md)), not in
     `dist/`. Treat the LCDX regression suite below as this fork's actual browser test. Also note the
     specs are dominated by `chuni-*` / `ongeki-*` pages that are **frozen** in this fork, so even a
     working run would not yield actionable work.
