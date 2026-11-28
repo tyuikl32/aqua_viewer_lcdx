@@ -48,10 +48,17 @@
   "meta": {
     "kind": "fix",
     "phase": "done",
-    "pushed": false,
+    "pushed": true,
     "evidence": {
       "before": "liquefy/dark 对比度 1.01",
       "after": "6 组合 6.01~14.19"
+    },
+    "deploy": {
+      "run": "46195777223",
+      "head": "2f4e41b",
+      "bundle": "index-q4ksQtc5.js",
+      "deployedAt": "2026-11-29 06:16:19 +08:00",
+      "liveContrast": "liquefy/dark 13.74 · legacy/light 13.92"
     }
   }
 }
