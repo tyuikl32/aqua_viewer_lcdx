@@ -1,0 +1,57 @@
+{
+  "id": "liquefy-warning-button",
+  "name": "liquefy-warning-button",
+  "title": "修复暗色主题下状态提示动作按钮不可读（对比度 1.01）",
+  "description": "上线后用户截图反馈：仪表板状态提示里的「管理卡片」按钮在液化暗色主题下是深底深字，几乎看不见。",
+  "status": "done",
+  "dev_type": "fix",
+  "scope": "frontend",
+  "package": "theme",
+  "priority": "P1",
+  "creator": "Xavior",
+  "assignee": "Xavior",
+  "createdAt": "2026-11-29",
+  "completedAt": "2026-11-29",
+  "branch": null,
+  "base_branch": "master",
+  "worktree_path": null,
+  "commit": "d4beba5",
+  "pr_url": null,
+  "subtasks": [
+    {
+      "id": "reproduce",
+      "title": "在 6 种主题/配色组合下量对比度，定位只有 liquefy-dark 为 1.01",
+      "status": "done",
+      "commit": null
+    },
+    {
+      "id": "fix",
+      "title": "动作按钮改用主题默认 .btn.btn-sm",
+      "status": "done",
+      "commit": "d4beba5"
+    },
+    {
+      "id": "verify",
+      "title": "六组合复测 ≥6.01 + e2e 23 passed",
+      "status": "done",
+      "commit": null
+    }
+  ],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "src/pages/DashboardPage.tsx",
+    "src/styles/theme/liquefy.css",
+    "src/styles/theme/bootstrap-adapter.css"
+  ],
+  "notes": "根因：液化主题的 .btn-warning 完整 token 只写在 .admin-dialog-content 作用域内；作用域外只有前景色，背景回退成 --ui-control-background（暗色下是深色半透明）。已在组件层规避，主题 token 层的配对问题另记。",
+  "meta": {
+    "kind": "fix",
+    "phase": "done",
+    "pushed": false,
+    "evidence": {
+      "before": "liquefy/dark 对比度 1.01",
+      "after": "6 组合 6.01~14.19"
+    }
+  }
+}
