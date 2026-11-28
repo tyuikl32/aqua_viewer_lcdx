@@ -96,7 +96,7 @@ LCDX 业务接口不走这两个代理 —— `.env.development` 里 `VITE_LCDX_
 | `npm run lint` | **oxlint** 静态检查（`src` + `tests`，192 文件约 0.1 秒） |
 | `npm run preview` | 预览构建产物（继承 dev 的 HTTPS 配置） |
 | `npm run test:lcdx-regression` | **本 fork 真正在用的**离线浏览器回归套件（见「测试」） |
-| `node scripts/audit-i18n.mjs` | i18n 资源审计（四份 catalog + 插值变量 + 字面量 key） |
+| `node scripts/audit-i18n.mjs` | i18n 资源审计（四份 catalog + 插值变量 + 字面量 key）。**未接入任何流程**，且会校验一份无运行时引用的 `public/assets/i18n` 副本；仅供排查时手动跑，不要当门禁 |
 | `npm run gen:cert` | 生成本地自签证书 |
 
 > **`lint` 为什么是 oxlint 不是 ESLint**：本仓用 `typescript@7`，而 `typescript-eslint` 至今明确不支持
@@ -229,8 +229,10 @@ notice(t('Key'));                              // 成功
 notice(t('Common.OperationFailed'), 'warning'); // 通用失败
 ```
 
-新增 key 时 `zh.json` / `en.json` **两份都要加**，且 `src/i18n/` 与 `public/assets/i18n/`
-两份副本**必须同步**。用 `node scripts/audit-i18n.mjs` 校验。
+新增 key 时 `src/i18n/zh.json` 与 `src/i18n/en.json` **两份都要加**（运行时只加载这两份，由 `src/lib/i18n.ts` 静态 import）。
+
+`public/assets/i18n/` 是脚手架时代留下的静态副本，**当前没有任何运行时引用**（线上实测：站点 JS 与 `sw.js` 均不引用），
+也已经落后 src 若干键。不要指望它、也不要因为它去改业务代码——真要清理应当先立任务。
 
 ---
 
