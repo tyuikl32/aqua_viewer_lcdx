@@ -1,6 +1,6 @@
 # 未推送改动 · 逐文件审计（2026-11-29）
 
-> 范围：`aed995a..HEAD` + 工作区。共 29 个文件、+2399/−40。
+> 范围：`aed995a..HEAD` + 工作区。清理后共 **30 个文件**：产品代码/测试 9、工具链 4、Trellis 文档与任务 17。
 > 判定口径只有两条：**能不能追溯到用户的原话**、**是不是修这个 bug 必需**。
 
 ## A. 必要（直接修「已绑卡却报没有档案、且无解绑入口」）
@@ -43,12 +43,39 @@
 | `src/pages/PlayerQrPage.tsx`（+6/−2） | 二维码页加范围声明 + 主卡/副卡标注。不是修 bug 必需，但直接对应「出得了码 ≠ 有档案」这个误读源头 |
 | `11-27-.../research/*.md`（773 行） | 两份方案存档，与工作区 `docs/` 重复。Trellis 任务自包含的惯例，代价是仓库多 773 行文档 |
 
-## E. 本次清理后的验证
+## E. 三个悬而未决项的决策（2026-11-29，不再挂着）
+
+| 项 | 决策 | 理由 |
+|---|---|---|
+| oxlint 是否保留 | **保留** | 你在「补上 eslint 依赖」时明确同意；且已要求把它的用途写进 spec。它是唯一能覆盖「渲染期读写 ref / 纯函数副作用 / 重复枚举」这一层的工具，tsc 与 e2e 都不管 |
+| `PlayerQrPage` 范围声明 + 主/副卡 | **保留** | 它不修 bug，但直接治**这次误读的源头**：二维码出得来 ≠ 有档案。用户与服主都卡在这一点上 |
+| `.trellis` 里的 research 副本（773 行） | **保留** | 两份方案文档在工作区 `docs/`，但那里**不在仓库内**；删掉副本会让任务对任何 clone 仓库的人不可自洽。Trellis 的 self-contained 约定优先 |
+
+## F. 顺带用真实数据库校验了原始诊断
+
+在服务器上只读查询（`cll.net` 库），验证之前对那条记录的**字段解码**不是推测：
+
+| 字段 | 实测值 | 之前的判断 |
+|---|---|---|
+| `QQNumber` | 1976759913 | ✓ |
+| `UserName` | LCDXCJwvVW | ✓ |
+| `Email` | LCDXCJwvVW@NoReply.com | ✓ 注册时伪造的占位邮箱 |
+| `CurrentToken` | `disabled` | ✓ 一次性令牌槽默认值，**不是封禁** |
+| `TokenTime` | 0001-01-01 00:00:00 | ✓ `DateTime.MinValue`，同一含义 |
+| `char_length(Password)` | 8 | ✓ `TokenGenerate(8)` 的内口令 |
+| `char_length(OuterPassword)` | 8 | ✓ 用户自设密码（明文） |
+
+**没能验证的部分**：该账号在 RinNET 库里的 `sega_card` / `maimai2_user_detail` 行查不到——服务器本地只有
+`aqua_beta`（2026-10-20 的镜像），而这个账号是 11 月注册的，生产 RinNET 库不在本机。所以「没有 maimai2 档案」
+这一点仍然只有页面现象与代码路径支撑，没有库内实证。
+
+## G. 本次清理后的验证
 
 | 项 | 结果 |
 |---|---|
 | `npm run lint` | 0 error / 7 warning |
 | `npm run build` | exit 0（✓ built in 1.94s） |
+| 完整回归 | **110 / 110 passed** |
 | `profile-verdict` 两个 spec | **23 passed** |
 | workflow 相对基线 | **净差异 0** |
 | 被删项的悬空引用 | 0（grep `tsconfig.tests` / `npm run typecheck` 均无命中） |
