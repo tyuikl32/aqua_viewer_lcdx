@@ -32,11 +32,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # lint 以前是空转脚本（有 script 无依赖），2026-11-28 接入 oxlint 后才真正可跑。
-      # 只挡 0 error 这一档；warning 不阻塞。
-      - name: Lint
-        run: npm run lint
-
       - name: Build the React app
         run: npm run build
 

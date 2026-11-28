@@ -93,7 +93,6 @@ LCDX 业务接口不走这两个代理 —— `.env.development` 里 `VITE_LCDX_
 |---|---|
 | `npm run dev` | 开发服务器（HTTPS，443 端口） |
 | `npm run build` | `tsc -b` 类型检查 + `vite build` 打包 |
-| `npm run typecheck` | 只跑类型检查（`src` + `tests`） |
 | `npm run lint` | **oxlint** 静态检查（`src` + `tests`，192 文件约 0.1 秒） |
 | `npm run preview` | 预览构建产物（继承 dev 的 HTTPS 配置） |
 | `npm run test:lcdx-regression` | **本 fork 真正在用的**离线浏览器回归套件（见「测试」） |

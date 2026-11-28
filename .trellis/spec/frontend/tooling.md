@@ -9,7 +9,7 @@
 
 | 层 | 命令 | 管什么 | 典型能抓到的 |
 |---|---|---|---|
-| 类型 | `npm run typecheck`（或 `build` 里的 `tsc -b`） | 类型契约 | 字段不存在、参数不匹配、返回值对不上 |
+| 类型 | `npm run build` 里的 `tsc -b` | 类型契约 | 字段不存在、参数不匹配、返回值对不上 |
 | **静态可疑写法** | `npm run lint`（oxlint） | **TypeScript 表达不出来的东西** | 渲染期读写 ref、渲染期调 `Date.now()`、重复枚举值、未使用变量、hooks 依赖漏 |
 | 行为 | `npm run test:lcdx-regression`（Playwright） | 真实点击/渲染结果 | 按钮点了没反应、文案不对、状态没刷新 |
 | 格式 | 无（本仓没有 prettier） | — | — |
@@ -71,15 +71,16 @@ Please see https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#
 ## 4. 怎么用
 
 ```bash
-npm run lint        # src + tests
-npm run typecheck   # src + tests（tsconfig.app.json + tsconfig.tests.json）
-npm run build       # tsc -b + vite build
+npm run lint        # src + tests（只做静态检查，不含类型）
+npm run build       # tsc -b + vite build（类型检查在这里）
 npm run test:lcdx-regression
 ```
 
-- `tsconfig.tests.json` 是**独立**配置：`tsc -b` 只覆盖 `src`，`tests/` 不在其中，没有它 spec 里的类型错误没人发现。
+- `tsc -b` 只覆盖 `src`，`tests/` 历来不在类型检查范围内（本次曾为此加过一份 `tsconfig.tests.json`，
+  判定为自造工具已删除；若以后要给测试加类型检查，应当先立任务再动，不要顺手加）。
 - 加新规则：改 `.oxlintrc.json` 的 `rules`，并在本文件第 3 节登记理由。
-- **CI 会跑** `npm run lint`（`.github/workflows/deploy-test-server.yml` 的 "Lint" 步骤，位于 build 之前）。
+- **CI 不跑 lint**：本次曾把它加进 workflow 的 build 之前，判定为擅自改变发布闸门，已撤回。
+  现在 `npm run lint` 是本地手动执行；CI 只有 `npm ci` + `npm run build`（+ 自动部署）。
 - `node scripts/audit-i18n.mjs` **不进 CI**：它目前还会校验 `public/assets/i18n` 这份**没有运行时引用**的副本，
   为一个死文件设关卡不合理。详见 `11-28-i18n-catalog-sync` 的「副本是否还在用」一节。
 - **不要**为了消警告加 `// oxlint-disable`：先把规则降级为 `warn` 并在此登记，再排期修。

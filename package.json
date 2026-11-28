@@ -13,8 +13,7 @@
     "test:ui-parity": "playwright test -c playwright.parity.config.ts",
     "test:ui-parity:auth": "playwright test -c playwright.parity.config.ts authenticated-pages.spec.ts",
     "parity:legacy-server": "node scripts/serve-legacy-baseline.mjs",
-    "gen:cert": "node scripts/gen-cert.mjs",
-    "typecheck": "tsc -p tsconfig.app.json && tsc -p tsconfig.tests.json"
+    "gen:cert": "node scripts/gen-cert.mjs"
   },
   "dependencies": {
     "@liquefy-ui/core": "^0.1.3",
