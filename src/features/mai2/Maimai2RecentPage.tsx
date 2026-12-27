@@ -9,6 +9,8 @@ import { useStore } from '@/lib/store';
 import { getCurrentUser, loadUser } from '@/lib/user';
 import { assetsHost, enableImages } from '@/lib/utils';
 import { Maimai2Pagination } from './Maimai2Pagination';
+import { Maimai2PlaylogPreview } from './Maimai2PlaylogPreview';
+import { dxStars, isUtage, jacketUrl, judgments, scoreRanks } from './playlog';
 import { Maimai2SongDetail } from './Maimai2SongDetail';
 import type { Maimai2Music, Maimai2Playlog } from './models';
 import './Maimai2RecentPage.css';
@@ -28,12 +30,8 @@ const difficultyClasses = [
   'difficulty-remaster',
 ] as const;
 
-function jacketId(input: number): string {
-  return input.toString().slice(-4).padStart(6, '0');
-}
-
 function imageFallback(event: React.SyntheticEvent<HTMLImageElement>) {
-  const fallback = `${assetsHost}assets/mai2/jacket/UI_Jacket_000000.webp`;
+  const fallback = jacketUrl(0);
   if (event.currentTarget.src !== fallback) event.currentTarget.src = fallback;
 }
 
@@ -46,26 +44,13 @@ function syncIcon(status: number): string {
 }
 
 function rankIcon(rank: number): string {
-  return [
-    'music_icon_d', 'music_icon_c', 'music_icon_b', 'music_icon_bb', 'music_icon_bbb',
-    'music_icon_a', 'music_icon_aa', 'music_icon_aaa', 'music_icon_s', 'music_icon_sp',
-    'music_icon_ss', 'music_icon_ssp', 'music_icon_sss', 'music_icon_sssp',
-  ][rank] ?? '';
-}
-
-function dxScoreStar(item: Maimai2Playlog): string {
-  const theoryDeluxe = item.totalCombo * 3;
-  if (item.deluxscore >= theoryDeluxe * 0.97) return '⭐⭐⭐⭐⭐';
-  if (item.deluxscore >= theoryDeluxe * 0.95) return '⭐⭐⭐⭐';
-  if (item.deluxscore >= theoryDeluxe * 0.93) return '⭐⭐⭐';
-  if (item.deluxscore >= theoryDeluxe * 0.9) return '⭐⭐';
-  if (item.deluxscore >= theoryDeluxe * 0.85) return '⭐';
-  return 'DXScore';
+  const label = scoreRanks[rank];
+  return label ? `music_icon_${label.toLowerCase().replace('+', 'p')}` : '';
 }
 
 function DifficultyBadge({ item }: { item: Maimai2Playlog }) {
   if (!item.songInfo) return null;
-  if (item.level === 9) {
+  if (isUtage(item.level, item.musicId)) {
     return <span className="difficulty difficulty-utage tag rounded-full">U﹒TA﹒GE</span>;
   }
   const label = difficultyLabels[item.level];
@@ -103,16 +88,7 @@ function DetailValue({ label, color, children }: { label: string; color?: string
 }
 
 function JudgmentRows({ item }: { item: Maimai2Playlog }) {
-  const rows: Array<[string, number, number, number, number, number]> = [
-    ['TAP', item.tapCriticalPerfect, item.tapPerfect, item.tapGreat, item.tapGood, item.tapMiss],
-    ['HOLD', item.holdCriticalPerfect, item.holdPerfect, item.holdGreat, item.holdGood, item.holdMiss],
-    ['SLIDE', item.slideCriticalPerfect, item.slidePerfect, item.slideGreat, item.slideGood, item.slideMiss],
-  ];
-  if (item.isTouch) {
-    rows.push(['TOUCH', item.touchCriticalPerfect, item.touchPerfect, item.touchGreat, item.touchGood, item.touchMiss]);
-  }
-  rows.push(['BREAK', item.breakCriticalPerfect, item.breakPerfect, item.breakGreat, item.breakGood, item.breakMiss]);
-  return rows.map(([label, ...values]) => (
+  return judgments(item).map(([label, present, ...values]) => label === 'TOUCH' && !present ? null : (
     <tr key={label}>
       <td>{label}</td>
       {values.map((value, index) => <td key={index}>{value}</td>)}
@@ -185,7 +161,7 @@ export function Maimai2RecentPage() {
                     {enableImages && (
                       <img
                         className="song-jacket cover-full"
-                        src={`${assetsHost}assets/mai2/jacket/UI_Jacket_${jacketId(item.musicId)}.webp`}
+                        src={jacketUrl(item.musicId)}
                         onError={imageFallback}
                         alt=""
                       />
@@ -251,7 +227,7 @@ export function Maimai2RecentPage() {
                         <span className="text-end mx-1">
                           {item.deluxscore}/<span style={{ fontSize: '0.75rem' }}>{item.totalCombo * 3}</span>
                         </span>
-                        <span className="text-end tiny-text mx-1">{dxScoreStar(item)}</span>
+                        <span className="text-end tiny-text mx-1">{'⭐'.repeat(dxStars(item)) || 'DXScore'}</span>
                       </div>
                     </div>
                   </div>
@@ -292,11 +268,12 @@ export function Maimai2RecentPage() {
               </div>
 
               <div className="panel-footer">
-                <div className="flex justify-between">
-                  <div className="items-center flex">{new Date(item.userPlayDate).toLocaleString()}</div>
-                  <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>{new Date(item.userPlayDate).toLocaleString()}</div>
+                  <div className="ms-auto flex flex-wrap justify-end gap-2">
+                    <Maimai2PlaylogPreview item={item} />
                     {item.songInfo && (
-                      <ActionButton variant="secondary" size="sm" className="me-2" type="button" onClick={() => setDetailMusic(item.songInfo ?? null)}>
+                      <ActionButton variant="secondary" size="sm" type="button" onClick={() => setDetailMusic(item.songInfo ?? null)}>
                         {t('Maimai2.RecentPage.ShowData')}
                       </ActionButton>
                     )}
