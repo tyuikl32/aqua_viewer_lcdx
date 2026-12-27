@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BoxArrowUpRight, Clipboard } from 'react-bootstrap-icons';
+import { ExternalLink, Clipboard } from 'lucide-react';
 import { customChartsApi, resolveLcdxAssetUrl } from '@/lib/customCharts/api';
 import { handleMai2JacketError, resolveMai2Jacket } from '@/lib/customCharts/customMusic';
 import {
@@ -218,28 +218,28 @@ export function CustomChartDetailPage() {
   }
 
   if (loading) {
-    return <div className="py-5 text-center text-muted">Loading...</div>;
+    return <div className="py-5 text-center text-muted-foreground">Loading...</div>;
   }
 
   if (!detail && songDetail) {
     return (
       <div className="container-fluid px-0">
-        <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
           <h1 className="page-heading mb-0">
             {t('customCharts:DetailPage.SongDetailTitle')} #{songDetail.musicId}
           </h1>
-          <div className="d-flex gap-2">
-            <Link to="/mai2/songlist" className="btn btn-outline-secondary btn-sm">
+          <div className="flex gap-2">
+            <Link to="/mai2/songlist" className="action action-outline-secondary action-compact">
               {t('customCharts:DetailPage.BackToSongList')}
             </Link>
-            <Link to="/mai2/custom-charts" className="btn btn-outline-secondary btn-sm">
+            <Link to="/mai2/custom-charts" className="action action-outline-secondary action-compact">
               {t('customCharts:DetailPage.BackToList')}
             </Link>
           </div>
         </div>
 
-        <div className="card mb-3">
-          <div className="card-body d-flex flex-column flex-md-row gap-4">
+        <div className="panel mb-3">
+          <div className="panel-body flex flex-col flex-md-row gap-4">
             <img
               src={resolveMai2Jacket(songDetail.musicId)}
               onError={(e) =>
@@ -249,57 +249,57 @@ export function CustomChartDetailPage() {
               alt={songDetail.name}
             />
 
-            <div className="flex-grow-1 min-w-0">
-              <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
-                <h3 className="mb-0 fw-bold">{songDetail.name || `Music #${songDetail.musicId}`}</h3>
-                <span className="badge bg-secondary">
+            <div className="grow min-w-0">
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <h3 className="mb-0 font-bold">{songDetail.name || `Music #${songDetail.musicId}`}</h3>
+                <span className="tag tone-secondary">
                   {t('customCharts:DetailPage.LegacyArchiveBadge')}
                 </span>
-                <span className="badge bg-info text-dark">
+                <span className="tag tone-info text-dark">
                   {songDetail.versionName}
                 </span>
-                <span className="badge bg-dark-subtle text-body border">
+                <span className="tag bg-dark-subtle text-body border">
                   {t(`customCharts:ChartType.${songDetail.chartType}`)}
                 </span>
               </div>
 
-              <div className="row g-2 small mb-3">
-                <div className="col-sm-6 col-lg-4">
+              <div className="flow-row gap-2 fine-print mb-3">
+                <div className="sm:w-1/2 min-[62rem]:w-1/3">
                   <strong>Artist: </strong>{songDetail.artistName || '-'}
                 </div>
-                <div className="col-sm-6 col-lg-4">
+                <div className="sm:w-1/2 min-[62rem]:w-1/3">
                   <strong>{t('customCharts:ListPage.Designer')}: </strong>{songDetail.designer || '-'}
                 </div>
-                <div className="col-sm-6 col-lg-4">
+                <div className="sm:w-1/2 min-[62rem]:w-1/3">
                   <strong>{t('customCharts:DetailPage.MusicIdLabel')}: </strong>
-                  <span className="badge bg-primary">{songDetail.musicId}</span>
+                  <span className="tag tone-primary">{songDetail.musicId}</span>
                 </div>
-                <div className="col-sm-6 col-lg-4">
+                <div className="sm:w-1/2 min-[62rem]:w-1/3">
                   <strong>{t('customCharts:DetailPage.AddVersionLabel')}: </strong>
-                  <span className="badge bg-info text-dark">
+                  <span className="tag tone-info text-dark">
                     {songDetail.addVersion}: {songDetail.versionName}
                   </span>
                 </div>
                 {songDetail.bpm > 0 && (
-                  <div className="col-sm-6 col-lg-4">
+                  <div className="sm:w-1/2 min-[62rem]:w-1/3">
                     <strong>BPM: </strong>{songDetail.bpm}
                   </div>
                 )}
-                <div className="col-sm-12 col-lg-8">
+                <div className="w-full min-[62rem]:w-2/3">
                   <strong>{t('customCharts:DetailPage.OwnerLabel')}: </strong>
                   {songDetail.ownerQQ != null ? (
                     <>
-                      <span className="badge bg-success-subtle text-success-emphasis border">
+                      <span className="tag bg-[var(--ui-success-subtle)] text-success-emphasis border">
                         {songDetail.ownerUserName || songDetail.ownerQQ} ({songDetail.ownerQQ})
                       </span>
                       {!songDetail.ownerHasEmail && (
-                        <span className="text-warning-emphasis ms-2">
+                        <span className="text-[var(--ui-warning)] ms-2">
                           {t('customCharts:DetailPage.OwnerNoEmailHint')}
                         </span>
                       )}
                     </>
                   ) : (
-                    <span className="badge bg-secondary-subtle text-secondary-emphasis">
+                    <span className="tag bg-[var(--ui-muted-surface)] text-secondary-emphasis">
                       {t('customCharts:DetailPage.Unclaimed')}
                     </span>
                   )}
@@ -307,11 +307,11 @@ export function CustomChartDetailPage() {
               </div>
 
               {songDetail.levels.some((lv) => Boolean(lv) && lv !== '-') && (
-                <div className="d-flex flex-wrap align-items-center gap-1 mb-3">
-                  <strong className="small me-1">{t('customCharts:DetailPage.Levels')}:</strong>
+                <div className="flex flex-wrap items-center gap-1 mb-3">
+                  <strong className="fine-print me-1">{t('customCharts:DetailPage.Levels')}:</strong>
                   {songDetail.levels.map((lv, idx) =>
                     lv && lv !== '-' ? (
-                      <span key={`${idx}-${lv}`} className="badge bg-secondary-subtle text-body custom-chart-level-pill">
+                      <span key={`${idx}-${lv}`} className="tag bg-[var(--ui-muted-surface)] text-body custom-chart-level-pill">
                         {lv}
                       </span>
                     ) : null,
@@ -319,22 +319,22 @@ export function CustomChartDetailPage() {
                 </div>
               )}
 
-              <div className="small p-2 rounded bg-body-tertiary text-muted">
+              <div className="fine-print p-2 rounded-md bg-[var(--ui-muted-surface)] text-muted-foreground">
                 {t('customCharts:DetailPage.SourceLegacy')}
               </div>
 
               {songDetail.canEdit && (
-                <div className="mt-3 d-flex flex-wrap gap-2">
+                <div className="mt-3 flex flex-wrap gap-2">
                   <button
                     type="button"
-                    className="btn btn-outline-primary btn-sm"
+                    className="action action-outline-primary action-compact"
                     onClick={() => void openSongEditor(songDetail.musicId)}
                   >
                     {t('customCharts:DetailPage.EditCustomSong')}
                   </button>
                   <button
                     type="button"
-                    className="btn btn-outline-success btn-sm"
+                    className="action action-outline-success action-compact"
                     onClick={() => setClaimOwnerOpen(true)}
                   >
                     {t('customCharts:DetailPage.ClaimSongOwner')}
@@ -367,8 +367,8 @@ export function CustomChartDetailPage() {
   if (!detail) {
     return (
       <div className="py-5 text-center">
-        <p className="text-muted">{t('customCharts:Common.LoadFailed')}</p>
-        <Link to="/mai2/custom-charts" className="btn btn-outline-primary btn-sm">
+        <p className="text-muted-foreground">{t('customCharts:Common.LoadFailed')}</p>
+        <Link to="/mai2/custom-charts" className="action action-outline-primary action-compact">
           {t('customCharts:DetailPage.BackToList')}
         </Link>
       </div>
@@ -380,16 +380,16 @@ export function CustomChartDetailPage() {
 
   return (
     <div className="container-fluid px-0">
-      <div className="d-flex justify-content-between align-items-center mb-3">
+      <div className="flex justify-between items-center mb-3">
         <h1 className="page-heading mb-0">{t('customCharts:DetailPage.Title')} #{detail.id}</h1>
-        <Link to="/mai2/custom-charts" className="btn btn-outline-secondary btn-sm">
+        <Link to="/mai2/custom-charts" className="action action-outline-secondary action-compact">
           {t('customCharts:DetailPage.BackToList')}
         </Link>
       </div>
 
       {/* 顶部主信息卡片 */}
-      <div className="card mb-3">
-        <div className="card-body d-flex flex-column flex-md-row gap-4">
+      <div className="panel mb-3">
+        <div className="panel-body flex flex-col flex-md-row gap-4">
           <img
             src={
               detail.musicId != null
@@ -407,58 +407,58 @@ export function CustomChartDetailPage() {
             alt={detail.title}
           />
 
-          <div className="flex-grow-1 min-w-0">
-            <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
-              <h3 className="mb-0 fw-bold">{detail.title || detail.majdataId}</h3>
-              <span className={`badge ${reviewStatusBadgeClass(detail.reviewStatus)}`}>
+          <div className="grow min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <h3 className="mb-0 font-bold">{detail.title || detail.majdataId}</h3>
+              <span className={`tag ${reviewStatusBadgeClass(detail.reviewStatus)}`}>
                 {t(`customCharts:ReviewStatus.${detail.reviewStatus}`)}
               </span>
-              <span className={`badge ${packageStatusBadgeClass(detail.packageStatus)}`}>
+              <span className={`tag ${packageStatusBadgeClass(detail.packageStatus)}`}>
                 {t(`customCharts:PackageStatus.${detail.packageStatus}`)}
               </span>
               {resolvedVersionName && (
-                <span className="badge bg-info text-dark">
+                <span className="tag tone-info text-dark">
                   {resolvedVersionName}
                 </span>
               )}
-              <span className="badge bg-dark-subtle text-body border">
+              <span className="tag bg-dark-subtle text-body border">
                 {t(`customCharts:ChartType.${detail.chartType}`)}
               </span>
             </div>
 
-            <div className="row g-2 small mb-3">
-              <div className="col-sm-6 col-lg-4">
+            <div className="flow-row gap-2 fine-print mb-3">
+              <div className="sm:w-1/2 min-[62rem]:w-1/3">
                 <strong>Artist: </strong>{detail.artist || '-'}
               </div>
-              <div className="col-sm-6 col-lg-4">
+              <div className="sm:w-1/2 min-[62rem]:w-1/3">
                 <strong>{t('customCharts:ListPage.Designer')}: </strong>{detail.designer || '-'}
               </div>
-              <div className="col-sm-6 col-lg-4">
+              <div className="sm:w-1/2 min-[62rem]:w-1/3">
                 <strong>{t('customCharts:ListPage.Submitter')}: </strong>{detail.submitterUserName}
               </div>
-              <div className="col-sm-6 col-lg-4">
+              <div className="sm:w-1/2 min-[62rem]:w-1/3">
                 <strong>{t('customCharts:ListPage.Duration')}: </strong>{formatDuration(detail.durationSeconds)}
               </div>
-              <div className="col-sm-6 col-lg-4">
+              <div className="sm:w-1/2 min-[62rem]:w-1/3">
                 <strong>BGA/MV: </strong>
                 {t(detail.hasVideo ? 'customCharts:DetailPage.HasVideo' : 'customCharts:DetailPage.NoVideo')}
               </div>
               {detail.musicId != null && (
-                <div className="col-sm-6 col-lg-4">
+                <div className="sm:w-1/2 min-[62rem]:w-1/3">
                   <strong>{t('customCharts:DetailPage.MusicIdLabel')}: </strong>
-                  <span className="badge bg-primary">{detail.musicId}</span>
+                  <span className="tag tone-primary">{detail.musicId}</span>
                 </div>
               )}
               {resolvedAddVersion != null && resolvedVersionName && (
-                <div className="col-sm-6 col-lg-4">
+                <div className="sm:w-1/2 min-[62rem]:w-1/3">
                   <strong>{t('customCharts:DetailPage.AddVersionLabel')}: </strong>
-                  <span className="badge bg-info text-dark">
+                  <span className="tag tone-info text-dark">
                     {resolvedAddVersion}: {resolvedVersionName}
                   </span>
                 </div>
               )}
               {detail.chartHash && (
-                <div className="col-12 text-muted text-truncate">
+                <div className="w-full text-muted-foreground truncate">
                   <strong>{t('customCharts:DetailPage.HashLabel')}: </strong>
                   <code>{detail.chartHash}</code>
                 </div>
@@ -466,11 +466,11 @@ export function CustomChartDetailPage() {
             </div>
 
             {detail.levels.some((lv) => Boolean(lv)) && (
-              <div className="d-flex flex-wrap align-items-center gap-1 mb-3">
-                <strong className="small me-1">{t('customCharts:DetailPage.Levels')}:</strong>
+              <div className="flex flex-wrap items-center gap-1 mb-3">
+                <strong className="fine-print me-1">{t('customCharts:DetailPage.Levels')}:</strong>
                 {detail.levels.map((lv, idx) =>
                   lv ? (
-                    <span key={`${idx}-${lv}`} className="badge bg-secondary-subtle text-body custom-chart-level-pill">
+                    <span key={`${idx}-${lv}`} className="tag bg-[var(--ui-muted-surface)] text-body custom-chart-level-pill">
                       {lv}
                     </span>
                   ) : null,
@@ -478,7 +478,7 @@ export function CustomChartDetailPage() {
               </div>
             )}
 
-            <div className="small mb-3 p-2 rounded bg-body-tertiary">
+            <div className="fine-print mb-3 p-2 rounded-md bg-[var(--ui-muted-surface)]">
               <strong>{t('customCharts:DetailPage.SubmitterNote')}: </strong>
               <span style={{ whiteSpace: 'pre-wrap' }}>
                 {detail.submitterNote || t('customCharts:DetailPage.NoNote')}
@@ -486,25 +486,25 @@ export function CustomChartDetailPage() {
             </div>
 
             {detail.packageError && (
-              <div className="alert alert-danger py-2 small mb-3">
+              <div className="notice notice-danger py-2 fine-print mb-3">
                 <strong>{t('customCharts:DetailPage.PackageError')}: </strong>
                 {detail.packageError}
               </div>
             )}
 
-            <div className="d-flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2">
               <a
                 href={detail.majdataUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-primary btn-sm d-inline-flex align-items-center gap-1"
+                className="action action-primary action-compact inline-flex items-center gap-1"
               >
-                <BoxArrowUpRight size={13} />
+                <ExternalLink size={13} />
                 <span>{t('customCharts:DetailPage.OpenMajdata')}</span>
               </a>
               <button
                 type="button"
-                className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1"
+                className="action action-outline-secondary action-compact inline-flex items-center gap-1"
                 onClick={() => void handleCopyUrl()}
               >
                 <Clipboard size={13} />
@@ -513,7 +513,7 @@ export function CustomChartDetailPage() {
               {detail.canEdit && (
                 <button
                   type="button"
-                  className="btn btn-warning btn-sm"
+                  className="action action-warning action-compact"
                   onClick={() => setEditOpen(true)}
                 >
                   {t('customCharts:DetailPage.EditChart')}
@@ -522,7 +522,7 @@ export function CustomChartDetailPage() {
               {(detail.canEdit || detail.canReview) && (
                 <button
                   type="button"
-                  className="btn btn-outline-info btn-sm"
+                  className="action action-outline-primary action-compact"
                   disabled={refreshing}
                   onClick={() => void handleRefreshMetadata()}
                 >
@@ -532,7 +532,7 @@ export function CustomChartDetailPage() {
               {detail.canReview && (
                 <button
                   type="button"
-                  className="btn btn-outline-warning btn-sm"
+                  className="action action-outline-warning action-compact"
                   onClick={() => setReviewerEditOpen(true)}
                 >
                   {t('customCharts:DetailPage.ReviewerEditChart')}
@@ -541,7 +541,7 @@ export function CustomChartDetailPage() {
               {detail.canReview && detail.musicId != null && (
                 <button
                   type="button"
-                  className="btn btn-outline-primary btn-sm"
+                  className="action action-outline-primary action-compact"
                   disabled={loadingSongForEdit}
                   onClick={() => void openSongEditor(detail.musicId!)}
                 >
@@ -555,18 +555,18 @@ export function CustomChartDetailPage() {
 
       {/* 审核员工作区 */}
       {detail.canReview && (
-        <div className="card mb-3 border-info">
-          <div className="card-header fw-semibold">
+        <div className="panel mb-3 border-info">
+          <div className="panel-header font-semibold">
             {t('customCharts:DetailPage.ReviewSectionTitle')}
           </div>
-          <div className="card-body">
-            <form onSubmit={handleSubmitReview} className="row g-3">
-              <div className="col-md-4">
-                <label className="form-label small fw-semibold">
+          <div className="panel-body">
+            <form onSubmit={handleSubmitReview} className="flow-row gap-3">
+              <div className="md:w-1/3">
+                <label className="field-label fine-print font-semibold">
                   {t('customCharts:DetailPage.ReviewStatusSelect')}
                 </label>
                 <select
-                  className="form-select form-select-sm"
+                  className="field-select field-compact"
                   value={targetStatus}
                   onChange={(e) => setTargetStatus(e.target.value)}
                 >
@@ -578,12 +578,12 @@ export function CustomChartDetailPage() {
                   ))}
                 </select>
               </div>
-              <div className="col-md-8">
-                <label className="form-label small fw-semibold">
+              <div className="md:w-2/3">
+                <label className="field-label fine-print font-semibold">
                   {t('customCharts:MinePage.LatestAdvice')}
                 </label>
                 <textarea
-                  className="form-control form-control-sm"
+                  className="field field-compact"
                   rows={2}
                   maxLength={2000}
                   placeholder={t('customCharts:DetailPage.ReviewCommentPlaceholder')}
@@ -591,12 +591,12 @@ export function CustomChartDetailPage() {
                   onChange={(e) => setReviewComment(e.target.value)}
                 />
               </div>
-              <div className="col-12 d-flex flex-wrap gap-2 justify-content-between">
-                <div className="d-flex flex-wrap gap-2">
+              <div className="w-full flex flex-wrap gap-2 justify-between">
+                <div className="flex flex-wrap gap-2">
                   {detail.canQueuePackage && (
                     <button
                       type="button"
-                      className="btn btn-success btn-sm"
+                      className="action action-success action-compact"
                       onClick={() => void handleQueuePackage()}
                     >
                       {t('customCharts:DetailPage.QueuePackage')}
@@ -605,7 +605,7 @@ export function CustomChartDetailPage() {
                   {detail.canPackage && (
                     <button
                       type="button"
-                      className="btn btn-outline-success btn-sm"
+                      className="action action-outline-success action-compact"
                       onClick={() => setPackageOpen(true)}
                     >
                       {t('customCharts:DetailPage.MarkPackaged')}
@@ -614,7 +614,7 @@ export function CustomChartDetailPage() {
                 </div>
                 <button
                   type="submit"
-                  className="btn btn-primary btn-sm"
+                  className="action action-primary action-compact"
                   disabled={reviewSubmitting || (targetStatus === '' && !reviewComment.trim())}
                 >
                   {t('customCharts:DetailPage.SubmitReview')}
@@ -626,30 +626,30 @@ export function CustomChartDetailPage() {
       )}
 
       {/* 审核历史时间线 */}
-      <div className="card mb-3">
-        <div className="card-header fw-semibold">{t('customCharts:DetailPage.HistoryTitle')}</div>
-        <div className="card-body">
+      <div className="panel mb-3">
+        <div className="panel-header font-semibold">{t('customCharts:DetailPage.HistoryTitle')}</div>
+        <div className="panel-body">
           {reviews.length === 0 ? (
-            <div className="text-muted small">{t('customCharts:DetailPage.NoHistory')}</div>
+            <div className="text-muted-foreground fine-print">{t('customCharts:DetailPage.NoHistory')}</div>
           ) : (
-            <div className="custom-chart-timeline d-flex flex-column gap-3">
+            <div className="custom-chart-timeline flex flex-col gap-3">
               {reviews.map((rev) => (
-                <div key={rev.id} className="small">
-                  <div className="d-flex flex-wrap align-items-center gap-2">
+                <div key={rev.id} className="fine-print">
+                  <div className="flex flex-wrap items-center gap-2">
                     <strong>{rev.actorUserName || t('customCharts:DetailPage.UnknownUser')}</strong>
-                    <span className={`badge ${reviewStatusBadgeClass(rev.fromStatus)}`}>
+                    <span className={`tag ${reviewStatusBadgeClass(rev.fromStatus)}`}>
                       {t(`customCharts:ReviewStatus.${rev.fromStatus}`)}
                     </span>
                     <span>→</span>
-                    <span className={`badge ${reviewStatusBadgeClass(rev.toStatus)}`}>
+                    <span className={`tag ${reviewStatusBadgeClass(rev.toStatus)}`}>
                       {t(`customCharts:ReviewStatus.${rev.toStatus}`)}
                     </span>
-                    <span className="text-muted ms-auto">
+                    <span className="text-muted-foreground ms-auto">
                       {new Date(rev.createdAt).toLocaleString()}
                     </span>
                   </div>
                   {rev.comment && (
-                    <div className="mt-1 text-body-secondary" style={{ whiteSpace: 'pre-wrap' }}>
+                    <div className="mt-1 text-muted-foreground" style={{ whiteSpace: 'pre-wrap' }}>
                       {rev.comment}
                     </div>
                   )}

@@ -106,7 +106,7 @@ export function Maimai2DxnumPage() {
   };
 
   if (!hasBoundCard) {
-    return <div className="alert alert-warning">{t('Maimai2.DxnumPage.NoBindCard')}</div>;
+    return <div className="notice notice-warning">{t('Maimai2.DxnumPage.NoBindCard')}</div>;
   }
 
   const items = result?.items ?? [];
@@ -120,9 +120,9 @@ export function Maimai2DxnumPage() {
           此前误用 div.page-heading 包裹整页 + h2.card-title，导致标题与查询行只隔 8px、装饰条被推到页面底部 */}
       <h1 className="page-heading">{t('Maimai2.DxnumPage.Title')}</h1>
 
-      <div className="d-flex gap-2 mb-3 flex-wrap">
+      <div className="flex gap-2 mb-3 flex-wrap">
         <input
-          className="form-control"
+          className="field"
           style={{ maxWidth: '18rem' }}
           placeholder={t('Maimai2.DxnumPage.Placeholder')}
           value={keyword}
@@ -135,7 +135,7 @@ export function Maimai2DxnumPage() {
         />
         <button
           type="button"
-          className="btn btn-primary"
+          className="action action-primary"
           onClick={submit}
           disabled={keyword.trim() === '' || loading}
         >
@@ -143,7 +143,7 @@ export function Maimai2DxnumPage() {
         </button>
         <button
           type="button"
-          className="btn btn-outline-secondary"
+          className="action action-outline-secondary"
           onClick={refresh}
           disabled={query === '' || loading}
         >
@@ -151,16 +151,16 @@ export function Maimai2DxnumPage() {
         </button>
       </div>
 
-      {loading && <div className="text-muted mb-2">{t('Maimai2.Cabinets.Loading')}</div>}
+      {loading && <div className="text-muted-foreground mb-2">{t('Maimai2.Cabinets.Loading')}</div>}
 
-      {!loading && error && <div className="alert alert-warning">{t('Maimai2.DxnumPage.LoadFailed')}</div>}
+      {!loading && error && <div className="notice notice-warning">{t('Maimai2.DxnumPage.LoadFailed')}</div>}
 
       {!loading && !error && !searched && (
-        <div className="alert alert-info">{t('Maimai2.DxnumPage.Hint')}</div>
+        <div className="notice notice-info">{t('Maimai2.DxnumPage.Hint')}</div>
       )}
 
       {!loading && !error && searched && result !== null && result.matchedCount === 0 && (
-        <div className="alert alert-info">{t('Maimai2.DxnumPage.NoMatch')}</div>
+        <div className="notice notice-info">{t('Maimai2.DxnumPage.NoMatch')}</div>
       )}
 
       {!loading && single && <SingleCabinetCard item={single} />}
@@ -190,15 +190,15 @@ function SingleCabinetCard({ item }: { item: CabinetDxnumItem }) {
   const quiet = WINDOW_SPECS.every(({ key }) => item[key].players === 0 && item[key].plays === 0);
 
   return (
-    <div className="card">
-      <div className="card-body">
-        <h5 className="card-title mb-3">
+    <div className="panel">
+      <div className="panel-body">
+        <h5 className="panel-title mb-3">
           {t('Maimai2.DxnumPage.SingleTitle', { location })}{' '}
           {/* v5：有位置权限时补一个别名 badge，让「位置 + 别名」同时可见；低权限时标题本身就是别名 */}
           {item.locationVisible && item.nickName ? (
-            <span className="badge text-bg-secondary me-1">{item.nickName}</span>
+            <span className="tag tone-secondary me-1">{item.nickName}</span>
           ) : null}
-          <span className={`badge ${item.isSpecialMode > 0 ? 'text-bg-warning' : 'text-bg-secondary'}`}>LC</span>
+          <span className={`tag ${item.isSpecialMode > 0 ? 'tone-warning' : 'tone-secondary'}`}>LC</span>
         </h5>
         <div className="mb-2">
           {t('Maimai2.DxnumPage.LcMode', {
@@ -208,20 +208,20 @@ function SingleCabinetCard({ item }: { item: CabinetDxnumItem }) {
 
         <WindowTable values={WINDOW_SPECS.map((spec) => ({ ...spec, ...item[spec.key] }))} />
 
-        <div className="mt-3 fw-semibold">{t('Maimai2.DxnumPage.PlayingTitle')}</div>
+        <div className="mt-3 font-semibold">{t('Maimai2.DxnumPage.PlayingTitle')}</div>
         {playing.length > 0 ? (
-          <ul className="list-unstyled mb-0">
+          <ul className="list-plain mb-0">
             {playing.map((player) => (
               <li key={player.userId}>{player.userName}</li>
             ))}
           </ul>
         ) : (
-          <div className="text-muted">—</div>
+          <div className="text-muted-foreground">—</div>
         )}
 
-        <div className="mt-3 fw-semibold">{t('Maimai2.DxnumPage.RecentTitle')}</div>
+        <div className="mt-3 font-semibold">{t('Maimai2.DxnumPage.RecentTitle')}</div>
         {recent.length > 0 ? (
-          <ul className="list-unstyled mb-0">
+          <ul className="list-plain mb-0">
             {recent.map((player) => (
               <li key={player.userId}>
                 {player.userName}
@@ -230,10 +230,10 @@ function SingleCabinetCard({ item }: { item: CabinetDxnumItem }) {
             ))}
           </ul>
         ) : (
-          <div className="text-muted">—</div>
+          <div className="text-muted-foreground">—</div>
         )}
 
-        {quiet && <div className="text-muted mt-3">{t('Maimai2.DxnumPage.Nobody')}</div>}
+        {quiet && <div className="text-muted-foreground mt-3">{t('Maimai2.DxnumPage.Nobody')}</div>}
       </div>
     </div>
   );
@@ -248,16 +248,16 @@ function MultiCabinetCard({ items, matchedCount }: { items: CabinetDxnumItem[]; 
   const showLocation = items.some((i) => i.locationVisible);
 
   return (
-    <div className="card">
-      <div className="card-body">
-        <h5 className="card-title mb-3">
+    <div className="panel">
+      <div className="panel-body">
+        <h5 className="panel-title mb-3">
           {t('Maimai2.DxnumPage.MultiTitle', { location, count: matchedCount })}
         </h5>
 
         <WindowTable values={totals} pageOnlyLabel={t('Maimai2.DxnumPage.PageOnly')} />
 
-        <div className="table-responsive mt-3">
-          <table className="table table-sm align-middle">
+        <div className="table-scroll mt-3">
+          <table className="data-table dense-table align-middle">
             <thead>
               <tr>
                 <th>{t('Maimai2.DxnumPage.ColCabinet')}</th>
@@ -275,21 +275,21 @@ function MultiCabinetCard({ items, matchedCount }: { items: CabinetDxnumItem[]; 
                   {showLocation && <td>{item.locationName ?? '—'}</td>}
                   <td>
                     {item.isSpecialMode > 0 ? (
-                      <span className="badge text-bg-warning">LC</span>
+                      <span className="tag tone-warning">LC</span>
                     ) : (
-                      <span className="badge text-bg-secondary">—</span>
+                      <span className="tag tone-secondary">—</span>
                     )}
                   </td>
-                  <td className="text-center fw-bold">{item.halfHour.players}</td>
-                  <td className="text-center fw-bold">{item.oneHour.players}</td>
-                  <td className="text-center fw-bold">{item.twoHour.players}</td>
+                  <td className="text-center font-bold">{item.halfHour.players}</td>
+                  <td className="text-center font-bold">{item.oneHour.players}</td>
+                  <td className="text-center font-bold">{item.twoHour.players}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        {totals[0].plays === 0 && <div className="text-muted mt-2">{t('Maimai2.DxnumPage.FewPeople')}</div>}
+        {totals[0].plays === 0 && <div className="text-muted-foreground mt-2">{t('Maimai2.DxnumPage.FewPeople')}</div>}
       </div>
     </div>
   );
@@ -312,11 +312,11 @@ function sumWindows(items: CabinetDxnumItem[]): WindowValue[] {
 function WindowTable({ values, pageOnlyLabel }: { values: WindowValue[]; pageOnlyLabel?: string }) {
   const { t } = useTranslation();
   return (
-    <table className="table table-sm mb-0">
+    <table className="data-table dense-table mb-0">
       <tbody>
         {values.map((row) => (
           <tr key={row.key}>
-            <th scope="row" className="border-0 ps-0 fw-normal text-muted">
+            <th scope="row" className="border-0 ps-0 font-normal text-muted-foreground">
               {t(row.labelKey, { players: row.players, plays: row.plays })}
               {pageOnlyLabel && <span className="ms-1">{pageOnlyLabel}</span>}
             </th>

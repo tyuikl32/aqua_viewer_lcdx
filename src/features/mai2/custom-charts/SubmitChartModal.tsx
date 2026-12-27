@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BModal } from '@/components/shared/BModal';
+import { AppDialog } from '@/components/shared/AppDialog';
 import { customChartsApi } from '@/lib/customCharts/api';
 import {
   CHART_REVIEW_STATUS,
@@ -80,29 +80,29 @@ export function SubmitChartModal({
   }
 
   return (
-    <BModal
+    <AppDialog
       open={open}
       onClose={onClose}
       title={t(isEdit ? 'customCharts:SubmitModal.EditTitle' : 'customCharts:SubmitModal.CreateTitle')}
     >
-      <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <div>
-          <label className="form-label fw-semibold">{t('customCharts:SubmitModal.MajdataUrlLabel')}</label>
+          <label className="field-label font-semibold">{t('customCharts:SubmitModal.MajdataUrlLabel')}</label>
           <input
             type="url"
-            className="form-control"
+            className="field"
             required
             placeholder={t('customCharts:SubmitModal.MajdataUrlPlaceholder')}
             value={majdataUrl}
             onChange={(e) => setMajdataUrl(e.target.value)}
           />
-          <div className="form-text">{t('customCharts:SubmitModal.MajdataUrlHelp')}</div>
+          <div className="field-help">{t('customCharts:SubmitModal.MajdataUrlHelp')}</div>
         </div>
 
         <div>
-          <label className="form-label fw-semibold">{t('customCharts:SubmitModal.ChartTypeLabel')}</label>
+          <label className="field-label font-semibold">{t('customCharts:SubmitModal.ChartTypeLabel')}</label>
           <select
-            className="form-select"
+            className="field-select"
             value={chartType}
             onChange={(e) => setChartType(Number(e.target.value))}
           >
@@ -112,9 +112,9 @@ export function SubmitChartModal({
         </div>
 
         <div>
-          <label className="form-label fw-semibold">{t('customCharts:SubmitModal.NoteLabel')}</label>
+          <label className="field-label font-semibold">{t('customCharts:SubmitModal.NoteLabel')}</label>
           <textarea
-            className="form-control"
+            className="field"
             rows={3}
             maxLength={2000}
             placeholder={t('customCharts:SubmitModal.NotePlaceholder')}
@@ -124,20 +124,20 @@ export function SubmitChartModal({
         </div>
 
         {showResubmitHint && (
-          <div className="alert alert-info py-2 mb-0 small">
+          <div className="notice notice-info py-2 mb-0 fine-print">
             {t('customCharts:SubmitModal.ResubmitHint')}
           </div>
         )}
 
-        <div className="d-flex justify-content-end gap-2">
-          <button type="button" className="btn btn-outline-secondary" onClick={onClose} disabled={submitting}>
+        <div className="flex justify-end gap-2">
+          <button type="button" className="action action-outline-secondary" onClick={onClose} disabled={submitting}>
             {t('customCharts:SubmitModal.Cancel')}
           </button>
-          <button type="submit" className="btn btn-primary" disabled={submitting}>
+          <button type="submit" className="action action-primary" disabled={submitting}>
             {t(isEdit ? 'customCharts:SubmitModal.Save' : 'customCharts:SubmitModal.Submit')}
           </button>
         </div>
       </form>
-    </BModal>
+    </AppDialog>
   );
 }

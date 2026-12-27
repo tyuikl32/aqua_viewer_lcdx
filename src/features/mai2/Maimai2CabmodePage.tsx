@@ -297,13 +297,13 @@ export function Maimai2CabmodePage() {
       <h1 className="page-heading">{t('Maimai2.CabinetControlPage.Title')}</h1>
 
       {cabinets.length === 0 ? (
-        <div className="alert alert-info">{t('Maimai2.CabinetsPage.NoCabinets')}</div>
+        <div className="notice notice-info">{t('Maimai2.CabinetsPage.NoCabinets')}</div>
       ) : (
         <>
-          <div className="row mb-3">
-            <div className="col-md-5 cabinet-select-col">
+          <div className="flow-row mb-3">
+            <div className="w-full md:w-5/12 cabinet-select-col">
               <select
-                className="form-select cabinet-select"
+                className="field-select cabinet-select"
                 value={selectedNick}
                 onChange={(event) => setSelectedNick(event.target.value)}
               >
@@ -320,16 +320,16 @@ export function Maimai2CabmodePage() {
             </div>
           </div>
 
-          <div className="row">
+          <div className="flow-row">
             {/* LC 模式卡：PC 半宽（col-lg-6），长名按钮不再挤扁旁边功能卡 */}
-            <div className="col-12 col-lg-6 mb-4">
-              <div className="card shadow h-100">
-                <div className="card-header">
+            <div className="w-full min-[62rem]:w-1/2 mb-4">
+              <div className="panel shadow h-full">
+                <div className="panel-header">
                   <h5 className="mb-0">{t('Maimai2.CabinetControl.LCModeCard')}</h5>
                 </div>
-                <div className="card-body">
+                <div className="panel-body">
                   <div className="cab-mode-block">
-                    <div className="mb-3 text-muted small cab-mode-current">
+                    <div className="mb-3 text-muted-foreground fine-print cab-mode-current">
                       {t('Maimai2.CabinetControl.CurrentMode')}:{' '}
                       {cabModes.length > 0 ? (
                         <span className="cab-mode-current-name">{currentModeLabel}</span>
@@ -347,9 +347,7 @@ export function Maimai2CabmodePage() {
                         <button
                           type="button"
                           key={m.mode}
-                          className={`btn cab-mode-btn ${
-                            selectedMode === m.mode ? 'btn-primary' : 'btn-outline-primary'
-                          }`}
+                          className={`action cab-mode-btn ${ selectedMode === m.mode ? '' : '' }`}
                           onClick={() => setSelectedMode(m.mode)}
                         >
                           {m.label ? m.label : t(`Maimai2.Cabinets.Mode${m.mode}`)}
@@ -357,7 +355,7 @@ export function Maimai2CabmodePage() {
                       ))}
                     </div>
                     <button
-                      className="btn btn-success mt-3 cab-mode-submit"
+                      className="action action-success mt-3 cab-mode-submit"
                       disabled={!modeChanged}
                       onClick={() => void submitMode()}
                     >
@@ -369,19 +367,19 @@ export function Maimai2CabmodePage() {
             </div>
 
             {/* 传统重启卡：与模式卡同行（lg 6+6），不塞进 1/3 窄列 */}
-            <div className="col-12 col-md-6 col-lg-6 mb-4">
-              <div className="card shadow h-100">
-                <div className="card-header">
+            <div className="w-full md:w-1/2 min-[62rem]:w-1/2 mb-4">
+              <div className="panel shadow h-full">
+                <div className="panel-header">
                   <h5 className="mb-0">{t('Maimai2.CabinetControl.RebootCard')}</h5>
                 </div>
-                <div className="card-body">
-                  <p className="small text-muted">{t('Maimai2.CabinetControl.RebootHint')}</p>
+                <div className="panel-body">
+                  <p className="fine-print text-muted-foreground">{t('Maimai2.CabinetControl.RebootHint')}</p>
                   {rebooting ? (
-                    <button className="btn btn-warning" disabled={!info} onClick={() => void toggleReboot()}>
+                    <button className="action action-warning" disabled={!info} onClick={() => void toggleReboot()}>
                       {t('Maimai2.CabinetControl.CancelReboot')}
                     </button>
                   ) : (
-                    <button className="btn btn-danger" disabled={!info} onClick={() => void toggleReboot()}>
+                    <button className="action action-danger" disabled={!info} onClick={() => void toggleReboot()}>
                       {t('Maimai2.CabinetControl.SetReboot')}
                     </button>
                   )}
@@ -391,14 +389,14 @@ export function Maimai2CabmodePage() {
 
             {/* LC 功能卡：lg 起占半宽，自动换到下一行（与级别卡并排） */}
             {permission >= MANAGE_GRANTS && (
-              <div className="col-12 col-md-6 col-lg-6 mb-4">
-                <div className="card shadow h-100">
-                  <div className="card-header">
+              <div className="w-full md:w-1/2 min-[62rem]:w-1/2 mb-4">
+                <div className="panel shadow h-full">
+                  <div className="panel-header">
                     <h5 className="mb-0">{t('Maimai2.CabinetControl.LCSettingsCard')}</h5>
                   </div>
-                  <div className="card-body">
+                  <div className="panel-body">
                     <select
-                      className="form-select mb-2"
+                      className="field-select w-full max-w-full min-w-0 mb-2"
                       value={lcsetKey}
                       onChange={(event) => setLcsetKey(event.target.value)}
                     >
@@ -412,26 +410,26 @@ export function Maimai2CabmodePage() {
                       ))}
                     </select>
                     <input
-                      className="form-control mb-2"
+                      className="field mb-2"
                       value={lcsetVal}
                       onChange={(event) => setLcsetVal(event.target.value)}
                       placeholder={currentLcsetNote ?? t('Maimai2.CabinetControl.ValuePlaceholder')}
                     />
                     {currentLcsetNote && (
-                      <div className="form-text mb-2">
+                      <div className="field-help mb-2">
                         {t('Maimai2.CabinetControl.ValueFormatHint')}: {currentLcsetNote}
                       </div>
                     )}
-                    <div className="d-flex gap-2 flex-wrap">
+                    <div className="flex gap-2 flex-wrap">
                       <button
-                        className="btn btn-success"
+                        className="action action-success"
                         disabled={!lcsetKey}
                         onClick={() => void submitLcset()}
                       >
                         {t('Maimai2.CabinetControl.Submit')}
                       </button>
                       <button
-                        className="btn btn-outline-secondary"
+                        className="action action-outline-secondary"
                         disabled={!lcsetKey || currentLcsetDefault === undefined}
                         onClick={restoreDefault}
                       >
@@ -442,7 +440,7 @@ export function Maimai2CabmodePage() {
                       <>
                         <hr />
                         <h6>{t('Maimai2.Cabinets.EnabledSettings')}</h6>
-                        <ul className="list-unstyled small mb-0">
+                        <ul className="list-plain fine-print mb-0">
                           {info!.settings.map((s) => (
                             <li key={s.settingName}>
                               <code>{s.settingName}</code> = {s.settingValue}
@@ -458,17 +456,17 @@ export function Maimai2CabmodePage() {
 
             {/* 管理区：机台级别卡（v2 D13：P≥4 显示；P4-6 仅 2..5，P≥7 全档） */}
             {permission >= MANAGE_GRANTS && (
-              <div className="col-12 col-md-6 col-lg-6 mb-4">
-                <div className="card shadow h-100 border-warning">
-                  <div className="card-header bg-warning-subtle">
+              <div className="w-full md:w-1/2 min-[62rem]:w-1/2 mb-4">
+                <div className="panel shadow h-full border-warning">
+                  <div className="panel-header bg-[var(--ui-warning-subtle)]">
                     <h5 className="mb-0">⚙ {t('Maimai2.CabinetControl.LevelCard')}</h5>
                   </div>
-                  <div className="card-body">
-                    <div className="mb-2 small text-muted">
+                  <div className="panel-body">
+                    <div className="mb-2 fine-print text-muted-foreground">
                       {t('Maimai2.CabinetControl.CurrentLevel')}: {info?.level}
                     </div>
                     <select
-                      className="form-select mb-2"
+                      className="field-select w-full max-w-full min-w-0 mb-2"
                       value={selectedLevel}
                       onChange={(event) => setSelectedLevel(Number(event.target.value))}
                     >
@@ -478,10 +476,10 @@ export function Maimai2CabmodePage() {
                         </option>
                       ))}
                     </select>
-                    <div className="alert alert-warning py-2 small mb-2">
+                    <div className="notice notice-warning py-2 fine-print mb-2">
                       {t('Maimai2.CabinetControl.LevelWarning')}
                     </div>
-                    <button className="btn btn-success" disabled={!info} onClick={() => void submitLevel()}>
+                    <button className="action action-success" disabled={!info} onClick={() => void submitLevel()}>
                       {t('Maimai2.CabinetControl.Submit')}
                     </button>
                   </div>

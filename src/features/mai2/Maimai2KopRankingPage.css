@@ -7,7 +7,20 @@
 }
 
 .kop-ranking-page .rank {
+  position: static;
+  top: auto;
+  left: auto;
+  width: auto;
+  transform: none;
   white-space: nowrap;
+}
+
+.kop-ranking-page .name {
+  width: auto;
+  height: auto;
+  font-size: inherit;
+  color: inherit;
+  text-align: left;
 }
 
 .kop-ranking-page th,

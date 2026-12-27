@@ -1,3 +1,4 @@
+import { ActionButton, DismissButton } from '@/components/shared/Actions';
 import {
   useEffect,
   useMemo,
@@ -192,7 +193,7 @@ function Pagination({
 
   if (family === 'animal-island') {
     return (
-      <div className="admin-pagination-host user-select-none">
+      <div className="admin-pagination-host select-none">
         <ThemedPagination
           current={currentPage}
           pageSize={PAGE_SIZE}
@@ -204,18 +205,18 @@ function Pagination({
   }
 
   return (
-    <div className="admin-pagination-host user-select-none">
-      <ul className="pagination pagination-sm justify-content-center my-2 admin-pagination">
-        <li className={`page-item${currentPage === 1 ? ' disabled' : ''}`}>
-          <a className="page-link" onClick={() => currentPage > 1 && onChange(currentPage - 1)}>&nbsp;&lt;&nbsp;</a>
+    <div className="admin-pagination-host select-none">
+      <ul className="pager pager-compact justify-center my-2 admin-pagination">
+        <li className={`pager-item${currentPage === 1 ? ' disabled' : ''}`}>
+          <a className="pager-link" onClick={() => currentPage > 1 && onChange(currentPage - 1)}>&nbsp;&lt;&nbsp;</a>
         </li>
         {pages.map((page) => (
-          <li className={`page-item${currentPage === page ? ' active' : ''}`} key={page}>
-            <a className="page-link" onClick={() => currentPage !== page && onChange(page)}>{page}</a>
+          <li className={`pager-item${currentPage === page ? ' active' : ''}`} key={page}>
+            <a className="pager-link" onClick={() => currentPage !== page && onChange(page)}>{page}</a>
           </li>
         ))}
-        <li className={`page-item${currentPage === totalPages ? ' disabled' : ''}`}>
-          <a className="page-link" onClick={() => currentPage < totalPages && onChange(currentPage + 1)}>&nbsp;&gt;&nbsp;</a>
+        <li className={`pager-item${currentPage === totalPages ? ' disabled' : ''}`}>
+          <a className="pager-link" onClick={() => currentPage < totalPages && onChange(currentPage + 1)}>&nbsp;&gt;&nbsp;</a>
         </li>
       </ul>
     </div>
@@ -255,7 +256,7 @@ function AdminDialog({
 }) {
   const contentClass = [
     'admin-dialog-content',
-    'compat-modal',
+    'dialog-panel',
     'fixed',
     'grid',
     'w-full',
@@ -278,8 +279,8 @@ function AdminDialog({
             'sm:max-w-[500px]',
           ]
     ),
-    scrollable ? 'compat-scrollable' : '',
-    size === 'lg' ? 'compat-lg' : '',
+    scrollable ? 'max-h-[calc(100dvh-3.5rem)] overflow-hidden flex flex-col' : '',
+    size === 'lg' ? 'wide-frame' : '',
     nested ? 'admin-dialog-content-nested' : '',
     fullscreen ? 'admin-impersonation-dialog' : '',
   ].filter(Boolean).join(' ');
@@ -300,7 +301,7 @@ function AdminDialog({
           event.preventDefault();
           initialFocusRef?.current?.focus();
         }}
-        overlayClassName={`admin-dialog-overlay modal-backdrop fade show${nested ? ' admin-dialog-overlay-nested' : ''}`}
+        overlayClassName={`admin-dialog-overlay dialog-shade${nested ? ' admin-dialog-overlay-nested' : ''}`}
         overlayUnstyled
         showCloseButton={false}
         style={{ gap: 0, padding: 0 }}
@@ -310,15 +311,15 @@ function AdminDialog({
           className={`flex flex-col${fullscreen ? '' : ' space-y-4'}`}
           style={scrollable ? { display: 'block', overflow: 'auto' } : undefined}
         >
-          <div className={`modal-header${headerClassName ? ` ${headerClassName}` : ''}`}>
+          <div className={`dialog-heading${headerClassName ? ` ${headerClassName}` : ''}`}>
             <DialogTitle asChild unstyled>
-              <h5 className={`modal-title${titleClassName ? ` ${titleClassName}` : ''}`}>{title}</h5>
+              <h5 className={`dialog-caption${titleClassName ? ` ${titleClassName}` : ''}`}>{title}</h5>
             </DialogTitle>
             {headerAction ?? (
-              <button type="button" className="btn-close shadow-none" aria-label="Close" onClick={onClose} />
+              <DismissButton onClick={onClose} />
             )}
           </div>
-          <div className={`modal-body${bodyClassName ? ` ${bodyClassName}` : ''}`}>{children}</div>
+          <div className={`dialog-body${bodyClassName ? ` ${bodyClassName}` : ''}`}>{children}</div>
         </main>
       </DialogContent>
     </Dialog>
@@ -343,15 +344,15 @@ function GameBanRow({
   const { t } = useTranslation();
   const [status, setStatus] = useState(String(game === 'ONGEKI' ? data.banStatus ?? 0 : data.banState ?? 0));
   return (
-    <div className={`input-group input-group-sm${game === 'ONGEKI' ? '' : ' mb-1'}`}>
-      <span className="input-group-text">{label}</span>
-      <select className="form-select" value={status} onChange={(event) => setStatus(event.target.value)}>
+    <div className={`field-group field-group-compact${game === 'ONGEKI' ? '' : ' mb-1'}`}>
+      <span className="field-addon">{label}</span>
+      <select className="field-select" value={status} onChange={(event) => setStatus(event.target.value)}>
         <option value="0">0</option>
         <option value="1">1</option>
         <option value="2">2</option>
       </select>
-      <button type="button" className="btn btn-outline-primary" onClick={() => onSave(game, extId, status)}>{t('AdminPage.GameBan.Save')}</button>
-      <button type="button" className="btn btn-outline-danger" onClick={() => onDelete(game, extId)}>{t('AdminPage.GameBan.DeleteSave')}</button>
+      <ActionButton variant="outline-primary" onClick={() => onSave(game, extId, status)}>{t('AdminPage.GameBan.Save')}</ActionButton>
+      <ActionButton variant="outline-danger" onClick={() => onDelete(game, extId)}>{t('AdminPage.GameBan.DeleteSave')}</ActionButton>
     </div>
   );
 }
@@ -849,14 +850,14 @@ export function AdminPage() {
     <div className="admin-page">
       <h1 className="page-heading">{t('AdminPage.Title')}</h1>
 
-      <div className="row justify-content-start align-items-center g-1 mb-2">
-        <div className="col-auto">
+      <div className="flow-row justify-start items-center gap-1 mb-2">
+        <div className="w-auto">
           <button type="button" className={`tab-selector${tab === 'users' ? ' tab-selector-active' : ''}`} onClick={() => setTab('users')}>{t('AdminPage.Tab.Users')}</button>
         </div>
-        <div className="col-auto">
+        <div className="w-auto">
           <button type="button" className={`tab-selector${tab === 'keychips' ? ' tab-selector-active' : ''}`} onClick={() => setTab('keychips')}>Keychip</button>
         </div>
-        <div className="col-auto">
+        <div className="w-auto">
           <button type="button" className={`tab-selector${tab === 'playlogs' ? ' tab-selector-active' : ''}`} onClick={() => setTab('playlogs')}>{t('AdminPage.Tab.Playlogs')}</button>
         </div>
       </div>
@@ -865,10 +866,10 @@ export function AdminPage() {
 
       {tab === 'users' && (
         <div>
-          <div className="row mb-2 g-1">
-            <div className="col-12 p-0">
-              <div className="input-group input-group-sm">
-                <select className="form-select flex-grow-0 w-auto" value={field} onChange={(event) => setField(event.target.value)}>
+          <div className="flow-row mb-2 gap-1">
+            <div className="w-full p-0">
+              <div className="field-group field-group-compact">
+                <select className="field-select grow-0 w-auto" value={field} onChange={(event) => setField(event.target.value)}>
                   <option value="all">{t('AdminPage.Field.All')}</option>
                   <option value="username">{t('AdminPage.Field.Username')}</option>
                   <option value="name">{t('AdminPage.Field.Name')}</option>
@@ -880,7 +881,7 @@ export function AdminPage() {
                 </select>
                 <input
                   type="text"
-                  className="form-control"
+                  className="field"
                   placeholder={t('AdminPage.Placeholder.Search')}
                   value={pattern}
                   onChange={(event) => setPattern(event.target.value)}
@@ -889,26 +890,26 @@ export function AdminPage() {
               </div>
             </div>
           </div>
-          {field === 'keychipId' && <p className="small text-secondary">{t('AdminPage.KeychipSearchHint')}</p>}
-          <div className="row mb-2 g-1">
-            <div className="col-12 p-0">
-              <button type="button" className="btn btn-primary btn-sm w-100" onClick={() => void loadUsers(0, pattern, field)}>{t('AdminPage.Search')}</button>
+          {field === 'keychipId' && <p className="fine-print text-muted-foreground">{t('AdminPage.KeychipSearchHint')}</p>}
+          <div className="flow-row mb-2 gap-1">
+            <div className="w-full p-0">
+              <ActionButton variant="primary" size="sm" className="w-full" onClick={() => void loadUsers(0, pattern, field)}>{t('AdminPage.Search')}</ActionButton>
             </div>
           </div>
-          <div className="row mb-2 g-1">
-            <div className="col-12 p-0">
-              <button type="button" className="btn btn-outline-primary btn-sm w-100" onClick={() => setCreateUserOpen(true)}>{t('AdminPage.CreateUser')}</button>
+          <div className="flow-row mb-2 gap-1">
+            <div className="w-full p-0">
+              <ActionButton variant="outline-primary" size="sm" className="w-full" onClick={() => setCreateUserOpen(true)}>{t('AdminPage.CreateUser')}</ActionButton>
             </div>
           </div>
           {!loading && <Pagination currentPage={currentPage} totalElements={totalElements} onChange={(page) => void loadUsers(page - 1, pattern, field)} />}
           {users && (
-            <div className="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
               {users.map((item) => (
-                <div className="col" key={item.user.id}>
-                  <div className="card h-100 card-btn user-select-none" onClick={() => openUser(item)}>
-                    <div className="card-header fw-bold">{item.user.id}.{item.user.username}</div>
-                    <div className="card-body small">
-                      <span className={`badge mb-1 ${isBanned(item) ? 'bg-danger' : 'bg-success'}`}>
+                <div key={item.user.id}>
+                  <div className="panel h-full interactive-panel cursor-pointer select-none" onClick={() => openUser(item)}>
+                    <div className="panel-header font-bold">{item.user.id}.{item.user.username}</div>
+                    <div className="panel-body fine-print">
+                      <span className={`tag mb-1 ${isBanned(item) ? 'tone-danger' : 'tone-success'}`}>
                         {isBanned(item) ? t('AdminPage.Banned') : t('AdminPage.Normal')}
                       </span>
                       <div>{item.user.name}</div>
@@ -933,26 +934,26 @@ export function AdminPage() {
 
       {tab === 'keychips' && (
         <div>
-          <div className="input-group input-group-sm mb-2">
+          <div className="field-group field-group-compact mb-2">
             <input
               type="text"
-              className="form-control"
+              className="field"
               placeholder={t('AdminPage.Placeholder.KeychipSearch')}
               value={keychipPattern}
               onChange={(event) => setKeychipPattern(event.target.value)}
               onKeyUp={(event) => event.key === 'Enter' && void loadKeychips(0, keychipPattern)}
             />
-            <button type="button" className="btn btn-primary" onClick={() => void loadKeychips(0, keychipPattern)}>{t('AdminPage.Search')}</button>
+            <ActionButton variant="primary" onClick={() => void loadKeychips(0, keychipPattern)}>{t('AdminPage.Search')}</ActionButton>
           </div>
-          <div className="input-group input-group-sm mb-2">
-            <input type="text" className="form-control" placeholder="Keychip ID" value={newKeychipId} onChange={(event) => setNewKeychipId(event.target.value)} />
-            <input type="text" className="form-control" placeholder={t('AdminPage.Placeholder.PlaceName')} value={newKeychipPlace} onChange={(event) => setNewKeychipPlace(event.target.value)} />
-            <button type="button" className="btn btn-primary" onClick={() => void addKeychip()}>{t('AdminPage.Add')}</button>
+          <div className="field-group field-group-compact mb-2">
+            <input type="text" className="field" placeholder="Keychip ID" value={newKeychipId} onChange={(event) => setNewKeychipId(event.target.value)} />
+            <input type="text" className="field" placeholder={t('AdminPage.Placeholder.PlaceName')} value={newKeychipPlace} onChange={(event) => setNewKeychipPlace(event.target.value)} />
+            <ActionButton variant="primary" onClick={() => void addKeychip()}>{t('AdminPage.Add')}</ActionButton>
           </div>
           {keychips && (
-            <div className="card mb-4">
-              <div className="table-responsive">
-                <table className="table table-sm table-hover small mb-0 align-middle">
+            <div className="panel mb-6">
+              <div className="table-scroll">
+                <table className="data-table dense-table highlight-rows fine-print mb-0 align-middle">
                   <thead><tr><th>ID</th><th>Keychip</th><th>{t('AdminPage.KeychipTable.User')}</th><th>{t('AdminPage.KeychipTable.Place')}</th><th>{t('AdminPage.KeychipTable.WhiteList')}</th><th /></tr></thead>
                   <tbody>
                     {keychips.map((keychip) => (
@@ -962,17 +963,17 @@ export function AdminPage() {
                         <td>{keychip.user?.name ?? '-'}</td>
                         <td>{keychip.placeName}</td>
                         <td>
-                          <span className={`badge rounded-pill ${keychip.whiteListed ? 'bg-success' : 'bg-secondary'}`}>
+                          <span className={`tag rounded-full ${keychip.whiteListed ? 'tone-success' : 'tone-secondary'}`}>
                             {keychip.whiteListed ? t('AdminPage.WhiteListed') : t('AdminPage.NotWhiteListed')}
                           </span>
                         </td>
                         <td className="text-end">
-                          <button type="button" className="btn btn-outline-primary btn-sm me-1" onClick={() => void toggleWhiteList(keychip.keychipId)}>{t('AdminPage.ToggleWhiteList')}</button>
-                          <button type="button" className="btn btn-outline-danger btn-sm" onClick={() => void deleteKeychip(keychip.id)}>{t('AdminPage.Delete')}</button>
+                          <ActionButton variant="outline-primary" size="sm" className="me-1" onClick={() => void toggleWhiteList(keychip.keychipId)}>{t('AdminPage.ToggleWhiteList')}</ActionButton>
+                          <ActionButton variant="outline-danger" size="sm" onClick={() => void deleteKeychip(keychip.id)}>{t('AdminPage.Delete')}</ActionButton>
                         </td>
                       </tr>
                     ))}
-                    {keychips.length === 0 && <tr><td colSpan={6} className="text-center text-secondary">{t('AdminPage.NoData')}</td></tr>}
+                    {keychips.length === 0 && <tr><td colSpan={6} className="text-center text-muted-foreground">{t('AdminPage.NoData')}</td></tr>}
                   </tbody>
                 </table>
               </div>
@@ -983,96 +984,98 @@ export function AdminPage() {
       )}
 
       <AdminDialog open={createUserOpen} onClose={() => setCreateUserOpen(false)} title={t('AdminPage.CreateUser')}>
-        <div className="d-grid gap-2">
-          <input type="text" className="form-control form-control-sm" placeholder={t('AdminPage.Placeholder.Username')} value={createUsername} onChange={(event) => setCreateUsername(event.target.value)} />
-          <input type="text" className="form-control form-control-sm" placeholder={t('AdminPage.Placeholder.Name')} value={createName} onChange={(event) => setCreateName(event.target.value)} />
-          <input type="email" className="form-control form-control-sm" placeholder={t('AdminPage.Placeholder.Email')} value={createEmail} onChange={(event) => setCreateEmail(event.target.value)} />
-          <input type="password" className="form-control form-control-sm" placeholder={t('AdminPage.Placeholder.Password')} value={createPassword} onChange={(event) => setCreatePassword(event.target.value)} />
-          <button
-            type="button"
-            className={`btn btn-primary btn-sm${creatingUser ? ' disabled' : ''}`}
+        <div className="grid gap-2">
+          <input type="text" className="field field-compact" placeholder={t('AdminPage.Placeholder.Username')} value={createUsername} onChange={(event) => setCreateUsername(event.target.value)} />
+          <input type="text" className="field field-compact" placeholder={t('AdminPage.Placeholder.Name')} value={createName} onChange={(event) => setCreateName(event.target.value)} />
+          <input type="email" className="field field-compact" placeholder={t('AdminPage.Placeholder.Email')} value={createEmail} onChange={(event) => setCreateEmail(event.target.value)} />
+          <input type="password" className="field field-compact" placeholder={t('AdminPage.Placeholder.Password')} value={createPassword} onChange={(event) => setCreatePassword(event.target.value)} />
+          <ActionButton
+            variant="primary"
+            size="sm"
+            disabled={creatingUser}
             onClick={() => {
               void createUser();
               setCreateUserOpen(false);
             }}
-          >{t('AdminPage.Create')}</button>
+          >{t('AdminPage.Create')}</ActionButton>
         </div>
       </AdminDialog>
 
       <AdminDialog open={selectedItem !== null} onClose={closeUser} title={selectedUsername} scrollable>
         {selectedItem && (
           <>
-            <div className="table-responsive mb-3">
-              <table className="table table-sm small mb-0 align-middle"><tbody>
+            <div className="table-scroll mb-4">
+              <table className="data-table dense-table fine-print mb-0 align-middle"><tbody>
                 <tr>
-                  <th className="text-nowrap text-secondary fw-normal">ID</th><td>{selectedItem.user.id}</td>
-                  <th className="text-nowrap text-secondary fw-normal">{t('AdminPage.Field.Username')}</th><td>{selectedItem.user.username}</td>
+                  <th className="whitespace-nowrap text-muted-foreground font-normal">ID</th><td>{selectedItem.user.id}</td>
+                  <th className="whitespace-nowrap text-muted-foreground font-normal">{t('AdminPage.Field.Username')}</th><td>{selectedItem.user.username}</td>
                 </tr>
                 <tr>
-                  <th className="text-nowrap text-secondary fw-normal">{t('AdminPage.Field.Name')}</th><td>{selectedItem.user.name}</td>
-                  <th className="text-nowrap text-secondary fw-normal">{t('AdminPage.Field.Email')}</th><td className="text-break">{selectedItem.user.email}</td>
+                  <th className="whitespace-nowrap text-muted-foreground font-normal">{t('AdminPage.Field.Name')}</th><td>{selectedItem.user.name}</td>
+                  <th className="whitespace-nowrap text-muted-foreground font-normal">{t('AdminPage.Field.Email')}</th><td className="wrap-anywhere">{selectedItem.user.email}</td>
                 </tr>
                 <tr>
-                  <th className="text-nowrap text-secondary fw-normal">{t('AdminPage.RegisteredAt')}</th><td>{formatJoinedAt(selectedProfile?.joinedAt)}</td>
-                  <th className="text-nowrap text-secondary fw-normal">{t('AdminPage.TwoFactor')}</th>
-                  <td><span className={`badge rounded-pill ${selectedProfile?.totpEnabled ? 'bg-success' : 'bg-secondary'}`}>{selectedProfile?.totpEnabled ? t('AdminPage.Enabled') : t('AdminPage.Disabled')}</span></td>
+                  <th className="whitespace-nowrap text-muted-foreground font-normal">{t('AdminPage.RegisteredAt')}</th><td>{formatJoinedAt(selectedProfile?.joinedAt)}</td>
+                  <th className="whitespace-nowrap text-muted-foreground font-normal">{t('AdminPage.TwoFactor')}</th>
+                  <td><span className={`tag rounded-full ${selectedProfile?.totpEnabled ? 'tone-success' : 'tone-secondary'}`}>{selectedProfile?.totpEnabled ? t('AdminPage.Enabled') : t('AdminPage.Disabled')}</span></td>
                 </tr>
                 <tr>
-                  <th className="text-nowrap text-secondary fw-normal">{t('AdminPage.Roles')}</th>
+                  <th className="whitespace-nowrap text-muted-foreground font-normal">{t('AdminPage.Roles')}</th>
                   <td>{selectedItem.user.roles?.length ? selectedItem.user.roles.map((role) => role.name).join(t('Common.ListSeparator')) : '—'}</td>
-                  <th className="text-nowrap text-secondary fw-normal">{t('AdminPage.LinkedAccounts')}</th>
+                  <th className="whitespace-nowrap text-muted-foreground font-normal">{t('AdminPage.LinkedAccounts')}</th>
                   <td>
                     {selectedItem.user.oauth2s?.length
-                      ? selectedItem.user.oauth2s.map((oauth) => <div className="text-break" key={oauth.id}>{oauth.provider}{t('Common.Colon')}{oauth.email}</div>)
+                      ? selectedItem.user.oauth2s.map((oauth) => <div className="wrap-anywhere" key={oauth.id}>{oauth.provider}{t('Common.Colon')}{oauth.email}</div>)
                       : '—'}
                   </td>
                 </tr>
               </tbody></table>
             </div>
-            <div className="fw-bold small mb-1">{t('AdminPage.CardsAndProfiles')}</div>
-            <div className="table-responsive mb-3">
-              <table className="table table-sm small mb-0 align-middle">
-                <thead><tr><th className="text-nowrap">ExtId</th><th className="text-nowrap">Access Code</th><th className="text-nowrap">{t('AdminPage.LinkedAccessCode')}</th><th className="text-nowrap">{t('AdminPage.Default')}</th><th className="text-nowrap">CHUNITHM</th><th className="text-nowrap">O.N.G.E.K.I.</th><th className="text-nowrap">maimai DX</th></tr></thead>
+            <div className="font-bold fine-print mb-1">{t('AdminPage.CardsAndProfiles')}</div>
+            <div className="table-scroll mb-4">
+              <table className="data-table dense-table fine-print mb-0 align-middle">
+                <thead><tr><th className="whitespace-nowrap">ExtId</th><th className="whitespace-nowrap">Access Code</th><th className="whitespace-nowrap">{t('AdminPage.LinkedAccessCode')}</th><th className="whitespace-nowrap">{t('AdminPage.Default')}</th><th className="whitespace-nowrap">CHUNITHM</th><th className="whitespace-nowrap">O.N.G.E.K.I.</th><th className="whitespace-nowrap">maimai DX</th></tr></thead>
                 <tbody>
                   {selectedItem.gameProfiles.map((profile, index) => (
                     <tr key={`${profile.card?.extId ?? 'card'}-${index}`}>
-                      <td className="text-nowrap">{profile.card?.extId}</td>
-                      <td className="text-nowrap font-monospace">{profile.card?.luid}</td>
-                      <td className="font-monospace">
+                      <td className="whitespace-nowrap">{profile.card?.extId}</td>
+                      <td className="whitespace-nowrap font-mono">{profile.card?.luid}</td>
+                      <td className="font-mono">
                         {profile.card?.cardExternalList?.length
-                          ? profile.card.cardExternalList.map((external) => <div className="text-nowrap" key={external.id}>{external.luid}</div>)
-                          : <span className="text-secondary">—</span>}
+                          ? profile.card.cardExternalList.map((external) => <div className="whitespace-nowrap" key={external.id}>{external.luid}</div>)
+                          : <span className="text-muted-foreground">—</span>}
                       </td>
                       <td>{profile.card?.default ? '✓' : ''}</td>
-                      <td>{profile.chusan ? <>{profile.chusan.userName} <span className="text-secondary">({formatRating(profile.chusan.playerRating)})</span></> : <span className="text-secondary">—</span>}</td>
-                      <td>{profile.ongeki ? <>{profile.ongeki.userName} <span className="text-secondary">({formatRating(profile.ongeki.playerRating)})</span></> : <span className="text-secondary">—</span>}</td>
-                      <td>{profile.maimai2 ? <>{profile.maimai2.userName} <span className="text-secondary">({profile.maimai2.playerRating})</span></> : <span className="text-secondary">—</span>}</td>
+                      <td>{profile.chusan ? <>{profile.chusan.userName} <span className="text-muted-foreground">({formatRating(profile.chusan.playerRating)})</span></> : <span className="text-muted-foreground">—</span>}</td>
+                      <td>{profile.ongeki ? <>{profile.ongeki.userName} <span className="text-muted-foreground">({formatRating(profile.ongeki.playerRating)})</span></> : <span className="text-muted-foreground">—</span>}</td>
+                      <td>{profile.maimai2 ? <>{profile.maimai2.userName} <span className="text-muted-foreground">({profile.maimai2.playerRating})</span></> : <span className="text-muted-foreground">—</span>}</td>
                     </tr>
                   ))}
-                  {!selectedItem.gameProfiles.length && <tr><td colSpan={7} className="text-center text-secondary">{t('AdminPage.NoCards')}</td></tr>}
+                  {!selectedItem.gameProfiles.length && <tr><td colSpan={7} className="text-center text-muted-foreground">{t('AdminPage.NoCards')}</td></tr>}
                 </tbody>
               </table>
             </div>
-            <button
-              type="button"
-              className="btn btn-primary btn-sm mb-2 me-1"
+            <ActionButton
+              variant="primary"
+              size="sm"
+              className="mb-2 me-1"
               disabled={loginAsPending || impersonation !== null}
               aria-busy={loginAsPending}
               onClick={() => loginAs(selectedUsername)}
-            >{t('AdminPage.Impersonate')}</button>
+            >{t('AdminPage.Impersonate')}</ActionButton>
             {!isAdminTarget(selectedItem) && (
-              <button type="button" className={`btn btn-sm mb-2 me-1 ${isBanned(selectedItem) ? 'btn-success' : 'btn-danger'}`} onClick={() => void setAccountBan(selectedItem, !isBanned(selectedItem))}>
+              <ActionButton variant={isBanned(selectedItem) ? 'success' : 'danger'} size="sm" className="mb-2 me-1" onClick={() => void setAccountBan(selectedItem, !isBanned(selectedItem))}>
                 {isBanned(selectedItem) ? t('AdminPage.UnbanAccount') : t('AdminPage.BanAccount')}
-              </button>
+              </ActionButton>
             )}
-            <button type="button" className="btn btn-outline-warning btn-sm mb-2 me-1" onClick={() => void revokeSessions(selectedUsername)}>{t('AdminPage.RevokeAllSessions')}</button>
-            {selectedProfile?.totpEnabled && <button type="button" className="btn btn-outline-danger btn-sm mb-2 me-1" onClick={() => void resetTotp(selectedUsername)}>{t('AdminPage.ResetTwoFactor')}</button>}
-            <button type="button" className="btn btn-outline-secondary btn-sm mb-2" onClick={() => openRawJson(selectedItem)}>{t('AdminPage.RawJson')}</button>
+            <ActionButton variant="outline-warning" size="sm" className="mb-2 me-1" onClick={() => void revokeSessions(selectedUsername)}>{t('AdminPage.RevokeAllSessions')}</ActionButton>
+            {selectedProfile?.totpEnabled && <ActionButton variant="outline-danger" size="sm" className="mb-2 me-1" onClick={() => void resetTotp(selectedUsername)}>{t('AdminPage.ResetTwoFactor')}</ActionButton>}
+            <ActionButton variant="outline-secondary" size="sm" className="mb-2" onClick={() => openRawJson(selectedItem)}>{t('AdminPage.RawJson')}</ActionButton>
             <hr className="my-2" />
-            <div className="fw-bold small mb-1">{t('AdminPage.GameBanSection')}</div>
+            <div className="font-bold fine-print mb-1">{t('AdminPage.GameBanSection')}</div>
             {selectedItem.gameProfiles.map((profile, index) => (
-              <div className="border rounded p-2 mb-2" key={`ops-${profile.card.extId}-${index}`}>
-                <div className="small fw-bold mb-1">ExtId {profile.card.extId}</div>
+              <div className="border rounded-md p-2 mb-2" key={`ops-${profile.card.extId}-${index}`}>
+                <div className="fine-print font-bold mb-1">ExtId {profile.card.extId}</div>
                 {profile.chusan && <GameBanRow data={profile.chusan} extId={profile.card.extId} game="CHUSAN" label="Chusan" onSave={(game, extId, status) => void setGameBan(selectedUsername, game, extId, status)} onDelete={(game, extId) => void deleteGameSave(selectedUsername, game, extId)} />}
                 {profile.maimai2 && <GameBanRow data={profile.maimai2} extId={profile.card.extId} game="MAIMAI2" label="Maimai2" onSave={(game, extId, status) => void setGameBan(selectedUsername, game, extId, status)} onDelete={(game, extId) => void deleteGameSave(selectedUsername, game, extId)} />}
                 {profile.ongeki && <GameBanRow data={profile.ongeki} extId={profile.card.extId} game="ONGEKI" label="Ongeki" onSave={(game, extId, status) => void setGameBan(selectedUsername, game, extId, status)} onDelete={(game, extId) => void deleteGameSave(selectedUsername, game, extId)} />}
@@ -1080,33 +1083,33 @@ export function AdminPage() {
             ))}
             {Boolean(selectedProfile?.passkeys?.length || selectedProfile?.oauthIdentities?.length) && (
               <>
-                <div className="fw-bold small mb-1">{t('AdminPage.CredentialRecovery')}</div>
-                {selectedProfile?.passkeys?.map((passkey) => <button type="button" className="btn btn-outline-danger btn-sm me-1 mb-1" key={passkey.id} onClick={() => void deletePasskey(selectedUsername, passkey.id)}>{t('AdminPage.DeletePasskeyButton', { nick: passkey.nick })}</button>)}
-                {selectedProfile?.oauthIdentities?.map((oauth) => <button type="button" className="btn btn-outline-danger btn-sm me-1 mb-1" key={oauth.id} onClick={() => void deleteOauth(selectedUsername, oauth.id)}>{t('AdminPage.UnlinkOauthButton', { provider: oauth.provider, email: oauth.email })}</button>)}
+                <div className="font-bold fine-print mb-1">{t('AdminPage.CredentialRecovery')}</div>
+                {selectedProfile?.passkeys?.map((passkey) => <ActionButton variant="outline-danger" size="sm" className="me-1 mb-1" key={passkey.id} onClick={() => void deletePasskey(selectedUsername, passkey.id)}>{t('AdminPage.DeletePasskeyButton', { nick: passkey.nick })}</ActionButton>)}
+                {selectedProfile?.oauthIdentities?.map((oauth) => <ActionButton variant="outline-danger" size="sm" className="me-1 mb-1" key={oauth.id} onClick={() => void deleteOauth(selectedUsername, oauth.id)}>{t('AdminPage.UnlinkOauthButton', { provider: oauth.provider, email: oauth.email })}</ActionButton>)}
               </>
             )}
             <hr className="my-2" />
-            <div className="fw-bold small mb-1">{t('AdminPage.CardOperations')}</div>
-            <div className="input-group input-group-sm mb-2">
-              <input type="text" className="form-control" placeholder={t('AdminPage.Placeholder.AccessCode')} value={cardAccessCode} onChange={(event) => setCardAccessCode(event.target.value)} />
-              <button type="button" className="btn btn-outline-primary" onClick={() => void cardOperation('api/admin/bindCard', { userName: selectedUsername, accessCode: cardAccessCode })}>{t('AdminPage.Bind')}</button>
-              <button type="button" className="btn btn-outline-danger" onClick={() => void cardOperation('api/admin/unbindCard', { userName: selectedUsername, accessCode: cardAccessCode })}>{t('AdminPage.Unbind')}</button>
+            <div className="font-bold fine-print mb-1">{t('AdminPage.CardOperations')}</div>
+            <div className="field-group field-group-compact mb-2">
+              <input type="text" className="field" placeholder={t('AdminPage.Placeholder.AccessCode')} value={cardAccessCode} onChange={(event) => setCardAccessCode(event.target.value)} />
+              <ActionButton variant="outline-primary" onClick={() => void cardOperation('api/admin/bindCard', { userName: selectedUsername, accessCode: cardAccessCode })}>{t('AdminPage.Bind')}</ActionButton>
+              <ActionButton variant="outline-danger" onClick={() => void cardOperation('api/admin/unbindCard', { userName: selectedUsername, accessCode: cardAccessCode })}>{t('AdminPage.Unbind')}</ActionButton>
             </div>
-            <div className="input-group input-group-sm mb-2">
-              <input type="text" className="form-control" placeholder={t('AdminPage.ExtIdPlaceholder')} value={cardExtId} onChange={(event) => setCardExtId(event.target.value)} />
-              <button type="button" className="btn btn-outline-primary" onClick={() => void bindCardViaExtId(selectedUsername)}>{t('AdminPage.BindViaExtId')}</button>
+            <div className="field-group field-group-compact mb-2">
+              <input type="text" className="field" placeholder={t('AdminPage.ExtIdPlaceholder')} value={cardExtId} onChange={(event) => setCardExtId(event.target.value)} />
+              <ActionButton variant="outline-primary" onClick={() => void bindCardViaExtId(selectedUsername)}>{t('AdminPage.BindViaExtId')}</ActionButton>
             </div>
-            <div className="input-group input-group-sm mb-2">
-              <input type="text" className="form-control" placeholder={t('AdminPage.Placeholder.OldAccessCode')} value={oldAccessCode} onChange={(event) => setOldAccessCode(event.target.value)} />
-              <input type="text" className="form-control" placeholder={t('AdminPage.Placeholder.NewAccessCode')} value={newAccessCode} onChange={(event) => setNewAccessCode(event.target.value)} />
-              <button type="button" className="btn btn-outline-primary" onClick={() => void cardOperation('api/admin/changeAccessCode', { userName: selectedUsername, accessCode: oldAccessCode, newAccessCode })}>{t('AdminPage.ChangeAccessCode')}</button>
+            <div className="field-group field-group-compact mb-2">
+              <input type="text" className="field" placeholder={t('AdminPage.Placeholder.OldAccessCode')} value={oldAccessCode} onChange={(event) => setOldAccessCode(event.target.value)} />
+              <input type="text" className="field" placeholder={t('AdminPage.Placeholder.NewAccessCode')} value={newAccessCode} onChange={(event) => setNewAccessCode(event.target.value)} />
+              <ActionButton variant="outline-primary" onClick={() => void cardOperation('api/admin/changeAccessCode', { userName: selectedUsername, accessCode: oldAccessCode, newAccessCode })}>{t('AdminPage.ChangeAccessCode')}</ActionButton>
             </div>
             {(selectedProfile?.cards ?? []).map((card) => (
-              <div className="border rounded p-2 mb-2 small" key={card.extId}>
-                <div className="fw-bold">ExtId {card.extId} {card.defaultCard ? t('AdminPage.DefaultMark') : ''}</div>
-                <button type="button" className="btn btn-outline-primary btn-sm me-1" onClick={() => void setDefaultCard(selectedUsername, card.extId)}>{t('AdminPage.SetDefault')}</button>
-                <button type="button" className="btn btn-outline-danger btn-sm me-1" onClick={() => void unbindCardByExtId(selectedUsername, card.extId)}>{t('AdminPage.UnbindByExtId')}</button>
-                {(card.externalLuids ?? []).map((luid) => <button type="button" className="btn btn-outline-danger btn-sm me-1" key={luid} onClick={() => void removeExternal(selectedUsername, card.extId, luid)}>{t('AdminPage.DeleteLuid', { luid })}</button>)}
+              <div className="border rounded-md p-2 mb-2 fine-print" key={card.extId}>
+                <div className="font-bold">ExtId {card.extId} {card.defaultCard ? t('AdminPage.DefaultMark') : ''}</div>
+                <ActionButton variant="outline-primary" size="sm" className="me-1" onClick={() => void setDefaultCard(selectedUsername, card.extId)}>{t('AdminPage.SetDefault')}</ActionButton>
+                <ActionButton variant="outline-danger" size="sm" className="me-1" onClick={() => void unbindCardByExtId(selectedUsername, card.extId)}>{t('AdminPage.UnbindByExtId')}</ActionButton>
+                {(card.externalLuids ?? []).map((luid) => <ActionButton variant="outline-danger" size="sm" className="me-1" key={luid} onClick={() => void removeExternal(selectedUsername, card.extId, luid)}>{t('AdminPage.DeleteLuid', { luid })}</ActionButton>)}
               </div>
             ))}
           </>
@@ -1124,21 +1127,21 @@ export function AdminPage() {
         size="lg"
         nested
       >
-        <pre className="json-view small mb-0" dangerouslySetInnerHTML={{ __html: rawJson ?? '' }} />
+        <pre className="json-view fine-print mb-0" dangerouslySetInnerHTML={{ __html: rawJson ?? '' }} />
       </AdminDialog>
 
       <AdminDialog
         bodyClassName="p-0"
         fullscreen
         headerAction={(
-          <button
+          <ActionButton
             ref={impersonationCloseButtonRef}
-            type="button"
-            className="btn btn-sm btn-outline-danger"
+            variant="outline-danger"
+            size="sm"
             onClick={closeImpersonation}
-          >{t('AdminPage.ReturnToAdmin')}</button>
+          >{t('AdminPage.ReturnToAdmin')}</ActionButton>
         )}
-        headerClassName="py-2 d-flex align-items-center"
+        headerClassName="py-2 flex items-center"
         initialFocusRef={impersonationCloseButtonRef}
         onClose={closeImpersonation}
         open={impersonation !== null}

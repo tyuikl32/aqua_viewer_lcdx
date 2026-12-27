@@ -45,40 +45,40 @@ export function LcdxCommunityNameCard() {
   }
 
   return (
-    <div className="card mb-3">
-      <div className="card-header">{t('customCharts:SettingCard.Header')}</div>
-      <div className="card-body">
-        <h5 className="card-title">{t('customCharts:SettingCard.Title')}</h5>
-        <div className="text-muted small mb-3">{t('customCharts:SettingCard.Subtitle')}</div>
+    <div className="panel mb-3">
+      <div className="panel-header">{t('customCharts:SettingCard.Header')}</div>
+      <div className="panel-body">
+        <h5 className="panel-title">{t('customCharts:SettingCard.Title')}</h5>
+        <div className="text-muted-foreground fine-print mb-3">{t('customCharts:SettingCard.Subtitle')}</div>
 
-        <div className="small mb-2">
+        <div className="fine-print mb-2">
           <strong>{t('customCharts:SettingCard.RoleLabel')}: </strong>
-          <span className={`badge ${permission.isFumenTeam ? 'bg-primary' : 'bg-secondary'}`}>
+          <span className={`tag ${permission.isFumenTeam ? 'tone-primary' : 'tone-secondary'}`}>
             {t(`customCharts:SettingCard.RoleName${permission.userRole}`)}
           </span>
         </div>
 
         {permission.loaded && permission.needsRegistration && (
-          <div className="alert alert-warning py-2 small mb-3">
+          <div className="notice notice-warning py-2 fine-print mb-3">
             {t('customCharts:SettingCard.UnregisteredHint')}
           </div>
         )}
 
-        <form onSubmit={handleSave} className="d-flex flex-column flex-sm-row gap-2 align-items-sm-end">
-          <div className="flex-grow-1">
-            <label className="form-label small fw-semibold mb-1">
+        <form onSubmit={handleSave} className="flex flex-col sm:flex-row gap-2 align-items-sm-end">
+          <div className="grow">
+            <label className="field-label fine-print font-semibold mb-1">
               {t('customCharts:SettingCard.Label')}
             </label>
             <input
               type="text"
-              className="form-control"
+              className="field"
               maxLength={32}
               placeholder={t('customCharts:SettingCard.Placeholder')}
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value)}
             />
           </div>
-          <button type="submit" className="btn btn-primary flex-shrink-0" disabled={saving}>
+          <button type="submit" className="action action-primary shrink-0" disabled={saving}>
             {t('customCharts:SettingCard.Save')}
           </button>
         </form>

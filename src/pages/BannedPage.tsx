@@ -30,17 +30,17 @@ export function BannedPage() {
   }
 
   return (
-    <main className="ban-page d-flex align-items-center justify-content-center text-center p-4">
+    <main className="ban-page flex items-center justify-center text-center p-6">
       <div>
         <div className="ban-title">YOU ARE BANNED</div>
         <div className="ban-title chinese">{t('BannedPage.Title')}</div>
-        <p className="lead mt-4">{t('BannedPage.Lead')}</p>
+        <p className="intro-copy mt-6">{t('BannedPage.Lead')}</p>
         <p>{t('BannedPage.AppealHint')}</p>
-        <button className="btn btn-lg btn-outline-light appeal" onClick={() => void copy()}>
+        <button type="button" className="action action-large action-outline-light appeal" onClick={() => void copy()}>
           {appealGroup} · {copied ? t('BannedPage.Copied') : t('BannedPage.CopyGroup')}
         </button>
-        <div className="mt-4">
-          <button className="btn btn-light" onClick={doLogout}>
+        <div className="mt-6">
+          <button type="button" className="action action-light" onClick={doLogout}>
             {t('BannedPage.Logout')}
           </button>
         </div>

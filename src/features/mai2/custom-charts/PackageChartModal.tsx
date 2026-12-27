@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BModal } from '@/components/shared/BModal';
+import { AppDialog } from '@/components/shared/AppDialog';
 import { customChartsApi } from '@/lib/customCharts/api';
 import { ensureCustomMusicLoaded } from '@/lib/customCharts/customMusic';
 import { DEFAULT_CUSTOM_VERSIONS, type CustomChartDetail, type CustomVersionOption } from '@/lib/customCharts/models';
@@ -83,12 +83,12 @@ export function PackageChartModal({
   }
 
   return (
-    <BModal open={open} onClose={onClose} title={t('customCharts:PackageModal.Title')}>
-      <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
+    <AppDialog open={open} onClose={onClose} title={t('customCharts:PackageModal.Title')}>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <div>
-          <label className="form-label fw-semibold">{t('customCharts:PackageModal.ResultLabel')}</label>
+          <label className="field-label font-semibold">{t('customCharts:PackageModal.ResultLabel')}</label>
           <select
-            className="form-select"
+            className="field-select"
             value={success ? '1' : '0'}
             onChange={(e) => setSuccess(e.target.value === '1')}
           >
@@ -100,20 +100,20 @@ export function PackageChartModal({
         {success ? (
           <>
             <div>
-              <label className="form-label fw-semibold">{t('customCharts:PackageModal.MusicIdLabel')}</label>
+              <label className="field-label font-semibold">{t('customCharts:PackageModal.MusicIdLabel')}</label>
               <input
                 type="number"
-                className="form-control"
+                className="field"
                 placeholder={t('customCharts:PackageModal.MusicIdPlaceholder')}
                 value={musicIdInput}
                 onChange={(e) => setMusicIdInput(e.target.value)}
               />
-              <div className="form-text">{t('customCharts:PackageModal.MusicIdHint')}</div>
+              <div className="field-help">{t('customCharts:PackageModal.MusicIdHint')}</div>
             </div>
             <div>
-              <label className="form-label fw-semibold">{t('customCharts:PackageModal.AddVersionLabel')}</label>
+              <label className="field-label font-semibold">{t('customCharts:PackageModal.AddVersionLabel')}</label>
               <select
-                className="form-select"
+                className="field-select"
                 value={addVersion}
                 onChange={(e) => setAddVersion(Number(e.target.value))}
               >
@@ -123,14 +123,14 @@ export function PackageChartModal({
                   </option>
                 ))}
               </select>
-              <div className="form-text">{t('customCharts:PackageModal.AddVersionHint')}</div>
+              <div className="field-help">{t('customCharts:PackageModal.AddVersionHint')}</div>
             </div>
           </>
         ) : (
           <div>
-            <label className="form-label fw-semibold">{t('customCharts:PackageModal.ErrorMessageLabel')}</label>
+            <label className="field-label font-semibold">{t('customCharts:PackageModal.ErrorMessageLabel')}</label>
             <textarea
-              className="form-control"
+              className="field"
               rows={3}
               maxLength={1000}
               placeholder={t('customCharts:PackageModal.ErrorMessagePlaceholder')}
@@ -140,15 +140,15 @@ export function PackageChartModal({
           </div>
         )}
 
-        <div className="d-flex justify-content-end gap-2">
-          <button type="button" className="btn btn-outline-secondary" onClick={onClose} disabled={submitting}>
+        <div className="flex justify-end gap-2">
+          <button type="button" className="action action-outline-secondary" onClick={onClose} disabled={submitting}>
             {t('customCharts:PackageModal.Cancel')}
           </button>
-          <button type="submit" className="btn btn-primary" disabled={submitting}>
+          <button type="submit" className="action action-primary" disabled={submitting}>
             {t('customCharts:PackageModal.Confirm')}
           </button>
         </div>
       </form>
-    </BModal>
+    </AppDialog>
   );
 }

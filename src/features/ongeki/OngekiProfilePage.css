@@ -6,14 +6,14 @@
   font-size: 1rem;
 }
 
-.ongeki-profile-page .user-data-container{
+.user-data-container{
   position: relative;
   aspect-ratio: 4.6;
   container: user-data-container / inline-size;
   user-select: none;
 }
 
-.ongeki-profile-page .rank-bg{
+.rank-bg{
   position: absolute;
   transform: translate(-50%, -50%);
   width: 24.5%;
@@ -21,7 +21,7 @@
   left: 8.8%
 }
 
-.ongeki-profile-page .rank{
+.rank{
   position: absolute;
   transform: translate(-50%, -50%);
   width: 17.5%;
@@ -29,7 +29,7 @@
   left: 8.8%;
 }
 
-.ongeki-profile-page .user-icon-border{
+.user-icon-border{
   position: absolute;
   width: 21%;
   aspect-ratio: 1;
@@ -39,12 +39,12 @@
   top: 2%;
 }
 
-.ongeki-profile-page .user-icon{
+.user-icon{
   height: 100%;
   width: 100%;
 }
 
-.ongeki-profile-page .trophy-bg{
+.trophy-bg{
   position: absolute;
   width: 62.5%;
   aspect-ratio: 6.75862068965517;
@@ -53,7 +53,7 @@
   top: -3%
 }
 
-.ongeki-profile-page .level-bg{
+.level-bg{
   position: absolute;
   width: 17.2%;
   aspect-ratio: 1.83908045977011;
@@ -62,7 +62,7 @@
   top: 35%;
 }
 
-.ongeki-profile-page .name-bg{
+.name-bg{
   position: absolute;
   background-size: cover;
   aspect-ratio: 5.75;
@@ -71,7 +71,7 @@
   top: 36.5%;
 }
 
-.ongeki-profile-page .rating-header{
+.rating-header{
   position: absolute;
   width: 17.2%;
   aspect-ratio: 3.52173913043478;
@@ -80,7 +80,7 @@
   bottom: -1%;
 }
 
-.ongeki-profile-page .rebirth-bg{
+.rebirth-bg{
   position: absolute;
   background-size: cover;
   aspect-ratio: 1;
@@ -89,7 +89,7 @@
   top: 8%;
 }
 
-.ongeki-profile-page .trophy{
+.trophy{
   width: 100%;
   height: 100%;
   display: flex;
@@ -101,7 +101,7 @@
   color: black;
 }
 
-.ongeki-profile-page .rebirth{
+.rebirth{
   width: 100%;
   height: 100%;
   display: flex;
@@ -113,7 +113,7 @@
   color: black;
 }
 
-.ongeki-profile-page .level{
+.level{
   position: absolute;
   font-size: 6cqw;
   color: white;
@@ -122,7 +122,7 @@
   left: 41%;
 }
 
-.ongeki-profile-page .battle-point{
+.battle-point{
   color: black;
   position: absolute;
   transform: translate(-50%, -50%);
@@ -132,7 +132,7 @@
   font-weight: bold;
 }
 
-.ongeki-profile-page .name{
+.name{
   width: 100%;
   height: 100%;
   display: flex;
@@ -140,7 +140,7 @@
   justify-content: center;
   text-align: center;
   font-size: 5cqw;
-  color: var(--bs-dark);
+  color: var(--ui-dark);
 }
 
 .ongeki-profile-page .rating{
@@ -154,33 +154,33 @@
   gap: 2px;
 }
 
-.ongeki-profile-page .rating-num-integer{
+.rating-num-integer{
   height: 110%;
   margin-inline: -12%;
 }
 
-.ongeki-profile-page .rating-num-dot{
+.rating-num-dot{
   height: 90%;
   margin-left: -15%;
   margin-right: -20%;
 }
 
-.ongeki-profile-page .rating-new-num-dot {
+.rating-new-num-dot {
   margin-left: -23%;
   margin-right: -26%;
 }
 
-.ongeki-profile-page .rating-num-fractional{
+.rating-num-fractional{
   height: 90%;
   margin-inline: -10%;
   margin-bottom: 4%;
 }
 
-.ongeki-profile-page .rating-new-num-fractional {
+.rating-new-num-fractional {
   margin-inline: -13%;
 }
 
-.ongeki-profile-page .rating-highest{
+.rating-highest{
   font-size: 3cqw;
   white-space:nowrap;
   margin-bottom: .5cqw;
@@ -188,46 +188,46 @@
   overflow: unset !important;
 }
 
-.ongeki-profile-page .rank-00{
+.rank-00{
   padding-bottom: 12%;
 }
 
-.ongeki-profile-page .bp-00{
+.bp-00{
   padding-bottom: 14.5%;
 }
 
-.ongeki-profile-page .rank-01{
+.rank-01{
   padding-bottom: 8%;
 }
 
-.ongeki-profile-page .bp-01{
+.bp-01{
   padding-bottom: 9%;
 }
 
-.ongeki-profile-page .rank-02{
+.rank-02{
   padding-bottom: 4%;
 }
 
-.ongeki-profile-page .bp-02{
+.bp-02{
   padding-bottom: 2%;
 }
 
-.ongeki-profile-page .rank-03{
+.rank-03{
   padding-bottom: 4%;
 }
 
-.ongeki-profile-page .bp-03{
+.bp-03{
   padding-bottom: 2%;
 }
 
-.ongeki-profile-page .chara-container{
+.chara-container{
   z-index: -1;
   width: 100%;
   position: relative;
   text-align: center;
 }
 
-.ongeki-profile-page .chara-back{
+.chara-back{
   width: 100%;
   aspect-ratio: 1.05960264900662;
   background-size: cover;
@@ -235,7 +235,7 @@
   border-radius: 2% 2% 0 0;
 }
 
-.ongeki-profile-page .chara-img{
+.chara-img{
   position: absolute;
   width: 100%;
   height: 92%;
@@ -251,14 +251,14 @@
   top: 0;
   font-weight: 500;
   box-shadow: 0 -.4rem .4rem rgba(.5, .5, .5, .1);
-  --bs-table-bg: rgba(var(--bs-body-bg-rgb), 0.9);
+  --ui-table-background: rgba(var(--ui-background-rgb), 0.9);
 }
 
 .ongeki-profile-page .profile-table th{
   font-weight: 500;
 }
 
-.ongeki-profile-page .rating-new-num-mask {
+.rating-new-num-mask {
   background: linear-gradient(to right,
   rgba(255, 255, 255, 0.1) 0%,
   rgba(255, 255, 255, 0.55) 57.5%,
@@ -270,7 +270,7 @@
   transform: scale(0.86);
 }
 
-.ongeki-profile-page .rating-num-clip-path {
+.rating-num-clip-path {
   clip-path: polygon(110% 120%, 240% -190%, 160% 100%, 100% 100%);
   animation: clipMoveFull 3.3s ease-in-out infinite;
 }

@@ -100,7 +100,7 @@ function ConfirmDialogRoot({
         typewriter={false}
         className="animal-island-confirm-dialog"
         footer={
-          <div className="flex justify-end gap-3">
+          <div className="flex justify-end gap-4">
             <AnimalButton type="default" onClick={() => finish(false)}>
               {opts.noText ?? t('Common.Cancel')}
             </AnimalButton>
@@ -124,7 +124,7 @@ function ConfirmDialogRoot({
     >
       <DialogContent className="max-w-md" aria-describedby={undefined}>
         <DialogTitle>{opts.title ?? t('Common.ConfirmTitle')}</DialogTitle>
-        <p className="text-[var(--bs-body-color)]">{opts.message}</p>
+        <p className="text-[var(--ui-foreground)]">{opts.message}</p>
         <DialogFooter>
           <Button variant="outline" onClick={() => finish(false)}>
             {opts.noText ?? t('Common.Cancel')}

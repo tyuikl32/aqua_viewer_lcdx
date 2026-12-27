@@ -31,11 +31,11 @@ interface SessionEntry {
 function statusBadge(entry: SessionEntry): string {
   switch (entry.status) {
     case 'done':
-      return 'text-bg-success';
+      return 'tone-success';
     case 'timeout':
-      return 'text-bg-danger';
+      return 'tone-danger';
     default:
-      return 'text-bg-secondary';
+      return 'tone-secondary';
   }
 }
 
@@ -241,19 +241,19 @@ export function Maimai2RemoteControlPage() {
       <h1 className="page-heading">{t('Maimai2.RemoteControlPage.Title')}</h1>
 
       {cabinets.length === 0 ? (
-        <div className="alert alert-info">{t('Maimai2.CabinetsPage.NoCabinets')}</div>
+        <div className="notice notice-info">{t('Maimai2.CabinetsPage.NoCabinets')}</div>
       ) : (
         <>
-          <div className="card shadow mb-4">
-            <div className="card-body">
-              <div className="row g-2 align-items-start">
-                <div className="col-md-4 cabinet-select-col">
-                  <label className="form-label" htmlFor="remote-cabinet">
+          <div className="panel shadow mb-4">
+            <div className="panel-body">
+              <div className="flow-row gap-2 items-start">
+                <div className="md:w-1/3 cabinet-select-col">
+                  <label className="field-label" htmlFor="remote-cabinet">
                     {t('Maimai2.Cabinets.SelectCabinet')}
                   </label>
                   <select
                     id="remote-cabinet"
-                    className="form-select cabinet-select"
+                    className="field-select cabinet-select"
                     value={selectedNick}
                     onChange={(event) => setSelectedNick(event.target.value)}
                   >
@@ -268,13 +268,13 @@ export function Maimai2RemoteControlPage() {
                     })}
                   </select>
                 </div>
-                <div className="col-md-4">
-                  <label className="form-label" htmlFor="remote-command">
+                <div className="md:w-1/3">
+                  <label className="field-label" htmlFor="remote-command">
                     {t('Maimai2.RemoteControl.Command')}
                   </label>
                   <select
                     id="remote-command"
-                    className="form-select"
+                    className="field-select"
                     value={selectedCommand}
                     onChange={(event) => setSelectedCommand(event.target.value)}
                     aria-describedby={selectedCommandDef ? 'remote-args-hint' : undefined}
@@ -289,21 +289,21 @@ export function Maimai2RemoteControlPage() {
                     ))}
                   </select>
                   {selectedCommandDef && (
-                    <div className="form-text" id="remote-args-hint">
+                    <div className="field-help" id="remote-args-hint">
                       {argSpec
                         ? t(argSpec.hintKey)
                         : t('Maimai2.RemoteControl.NoArgCommand')}
                     </div>
                   )}
                 </div>
-                <div className="col-md-4">
-                  <label className="form-label" htmlFor="remote-params">
+                <div className="md:w-1/3">
+                  <label className="field-label" htmlFor="remote-params">
                     {t('Maimai2.RemoteControl.Params')}
                   </label>
                   <input
                     id="remote-params"
                     ref={paramsRef}
-                    className={'form-control' + (showArgError ? ' is-invalid' : '')}
+                    className={'field' + (showArgError ? ' is-invalid' : '')}
                     value={message}
                     onChange={(event) => setMessage(event.target.value)}
                     onBlur={() => setArgTouched(true)}
@@ -318,41 +318,41 @@ export function Maimai2RemoteControlPage() {
                     }
                   />
                   {showArgError && (
-                    <div className="invalid-feedback d-block" id="remote-args-error" role="alert">
+                    <div className="field-error block" id="remote-args-error" role="alert">
                       {t(argSpec?.invalidKey ?? argSpec?.hintKey ?? 'Maimai2.RemoteControl.Params')}
                     </div>
                   )}
                 </div>
               </div>
               <button
-                className="btn btn-primary mt-3"
+                className="action action-primary mt-3"
                 disabled={!selectedCommand || !selectedNick || sending}
                 onClick={() => void send()}
               >
-                {sending && <span className="spinner-border spinner-border-sm me-1"></span>}
+                {sending && <span className="busy-indicator busy-small me-1"></span>}
                 {t('Maimai2.RemoteControl.Send')}
               </button>
             </div>
           </div>
 
           {sessions.length > 0 && (
-            <div className="card shadow">
-              <div className="card-header">
+            <div className="panel shadow">
+              <div className="panel-header">
                 <h5 className="mb-0">{t('Maimai2.RemoteControl.SessionLog')}</h5>
               </div>
-              <div className="card-body">
+              <div className="panel-body">
                 {sessions.map((s) => (
-                  <div className="border rounded p-2 mb-2" key={s.requestId}>
-                    <div className="d-flex justify-content-between align-items-center">
+                  <div className="border rounded-md p-2 mb-2" key={s.requestId}>
+                    <div className="flex justify-between items-center">
                       <span>
-                        <code>{s.command}</code> <small className="text-muted">#{s.requestId}</small>
+                        <code>{s.command}</code> <small className="text-muted-foreground">#{s.requestId}</small>
                       </span>
-                      <span className={`badge ${statusBadge(s)}`}>{s.status}</span>
+                      <span className={`tag ${statusBadge(s)}`}>{s.status}</span>
                     </div>
                     {s.imageUrl ? (
-                      <img src={s.imageUrl} className="img-fluid rounded mt-2" alt="screenshot" />
+                      <img src={s.imageUrl} className="img-fluid rounded-md mt-2" alt="screenshot" />
                     ) : s.message ? (
-                      <pre className="mb-0 mt-2 small">{s.message}</pre>
+                      <pre className="mb-0 mt-2 fine-print">{s.message}</pre>
                     ) : null}
                   </div>
                 ))}

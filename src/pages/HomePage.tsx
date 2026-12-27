@@ -26,33 +26,33 @@ export function HomePage() {
   }, [account, navigate]);
 
   return (
-    <div className="home-page container-xxl px-3 py-4 py-md-5">
-      <div className="home-hero row align-items-center justify-content-center g-4 py-md-4">
-        <div className="logo-container col-12 col-md-auto text-center">
-          <img src="/assets/laochan.svg" width="144" height="144" alt="NET" className="img-fluid" />
+    <div className="home-page page-width px-4 py-6 md:py-12">
+      <div className="home-hero flow-row items-center justify-center gap-6 md:py-6">
+        <div className="logo-container w-full md:w-auto text-center">
+          <img src="/assets/laochan.svg" width="144" height="144" alt="NET" className="max-w-full h-auto inline-block" />
         </div>
-        <div className="home-intro col-12 col-md-7 col-lg-6 text-center text-md-start">
-          <h1 className="display-3 fw-semibold mb-2">
+        <div className="home-intro w-full md:w-7/12 lg:w-6/12 text-center md:text-start">
+          <h1 className="text-[calc(1.525rem+3.3vw)] xl:text-[4rem] font-semibold mb-2">
             {isBa ? <img className="ba-home-logo" src={brandLogo} alt="LCDXNET" width="538" height="201" /> : 'NET'}
           </h1>
-          <p className="lead text-body-secondary mb-4">{t('HomePage.LcdxDescription')}</p>
-          <button className="home-action btn btn-primary px-4" onClick={() => navigate('/sign-in')}>
+          <p className="intro-copy text-muted-foreground mb-6">{t('HomePage.LcdxDescription')}</p>
+          <button type="button" className="home-action action action-primary px-6" onClick={() => navigate('/sign-in')}>
             {t('HomePage.SignIn')}
           </button>
         </div>
       </div>
 
-      <hr className="my-4 my-md-5" />
+      <hr className="my-6 md:my-12" />
 
-      <div className="row justify-content-center">
-        <div className="col-12 col-lg-9">
-          <h2 className="h4 fw-semibold mb-3">{t('HomePage.MaimaiService')}</h2>
-          <p className="text-body-secondary mb-0">{t('HomePage.MaimaiServiceDescription')}</p>
+      <div className="flow-row justify-center">
+        <div className="w-full lg:w-9/12">
+          <h2 className="text-2xl font-semibold mb-4">{t('HomePage.MaimaiService')}</h2>
+          <p className="text-muted-foreground mb-0">{t('HomePage.MaimaiServiceDescription')}</p>
         </div>
       </div>
 
-      <footer className="pt-5 text-center">
-        <a className="text-body-secondary small" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">
+      <footer className="pt-12 text-center">
+        <a className="text-muted-foreground fine-print" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">
           粤ICP备2026126841号-1
         </a>
       </footer>

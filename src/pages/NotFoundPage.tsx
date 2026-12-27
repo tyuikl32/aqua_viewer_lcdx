@@ -10,17 +10,17 @@ export function NotFoundPage() {
 
   return (
     <div className="nf-container">
-      <div className="card shadow nf-card">
-        <div className="card-body text-center p-4 p-md-5">
+      <div className="panel shadow-(--ui-shadow) nf-card">
+        <div className="panel-body text-center p-6 md:p-12">
           <div className="nf-eyebrow">{t('NotFound.Eyebrow')}</div>
           <div className="nf-404-wrap">
-            <span className="display-3 fw-semibold lh-1">404</span>
+            <span className="text-[calc(1.525rem+3.3vw)] xl:text-[4rem] font-semibold leading-none">404</span>
           </div>
-          <div className="mb-3">
-            <span className="badge text-bg-warning text-body">M&nbsp;I&nbsp;S&nbsp;S</span>
+          <div className="mb-4">
+            <span className="tag tone-warning text-[var(--ui-foreground)]">M&nbsp;I&nbsp;S&nbsp;S</span>
           </div>
 
-          <div className="nf-log mb-3">
+          <div className="nf-log mb-4">
             <div>
               &gt; connecting lcdxnet.am-allnet.com ... <span className="ok">OK</span>
             </div>
@@ -35,16 +35,16 @@ export function NotFoundPage() {
             <br />
             {t('NotFound.Line2')}
           </p>
-          <div className="text-body-secondary nf-sub">{t('NotFound.EnglishLine')}</div>
+          <div className="text-muted-foreground nf-sub">{t('NotFound.EnglishLine')}</div>
 
-          <div className="d-flex gap-2 justify-content-center flex-wrap mt-4">
-            <a className="btn btn-success px-4" href="https://lcdxnet.am-allnet.com">
+          <div className="flex gap-2 justify-center flex-wrap mt-6">
+            <a className="action action-success px-6" href="https://lcdxnet.am-allnet.com">
               {t('NotFound.Home')}
             </a>
             {hasReferrer && (
               <button
                 type="button"
-                className="btn btn-outline-secondary px-4"
+                className="action action-outline-secondary px-6"
                 onClick={() => navigate(-1)}
               >
                 {t('NotFound.Back')}

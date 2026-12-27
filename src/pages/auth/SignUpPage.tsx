@@ -1,3 +1,4 @@
+import { ActionButton } from '@/components/shared/Actions';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -121,105 +122,105 @@ export function SignUpPage() {
   }
 
   return (
-    <div className="d-flex justify-content-center px-2">
-      <div className="card authorization-card col-12 mb-5">
-        <div className="pt-3 pt-lg-4 px-3 px-sm-5 mb-3">
-          <div className="mb-4">
-            <div className="fs-1 fw-bold">NET</div>
-            <div className="fs-5 fw-bold">{t('SignUpPage.Title')}</div>
+    <div className="flex justify-center px-2">
+      <div className="panel authorization-card w-full mb-12">
+        <div className="pt-4 lg:pt-6 px-4 sm:px-12 mb-4">
+          <div className="mb-6">
+            <div className="text-[2.5rem] font-bold">NET</div>
+            <div className="text-xl font-bold">{t('SignUpPage.Title')}</div>
           </div>
 
           <form onSubmit={(e) => void onSubmit(e)}>
-            <div className="d-grid gap-2 small fw-bold mb-3">
+            <div className="grid gap-2 fine-print font-bold mb-4">
               <div>
-                <label htmlFor="qqNumber" className="form-label small">
+                <label htmlFor="qqNumber" className="field-label fine-print">
                   {t('SignUpPage.QQNumber')}
                 </label>
                 <input
                   type="text"
                   inputMode="numeric"
                   autoComplete="username"
-                  className={'form-control form-control-sm' + (touched.qqNumber && !qqNumberValid ? ' is-invalid' : '')}
+                  className={'field field-compact' + (touched.qqNumber && !qqNumberValid ? ' field-invalid' : '')}
                   id="qqNumber"
                   value={qqNumber}
                   onChange={(e) => setQqNumber(e.target.value)}
                   onBlur={() => touch('qqNumber')}
                 />
                 {touched.qqNumber && !qqNumberValid && (
-                  <div className="invalid-feedback">{t('SignUpPage.QQNumberInvalid')}</div>
+                  <div className="field-error">{t('SignUpPage.QQNumberInvalid')}</div>
                 )}
-                <div className="form-text">{t('SignUpPage.QQMailTip')}</div>
+                <div className="field-help">{t('SignUpPage.QQMailTip')}</div>
               </div>
 
               <div>
-                <label htmlFor="verifyCode" className="form-label small">
+                <label htmlFor="verifyCode" className="field-label fine-print">
                   {t('SignUpPage.VerificationCode')}
                 </label>
-                <div className="input-group input-group-sm has-validation">
+                <div className="field-group field-group-compact">
                   <input
                     type="text"
                     inputMode="numeric"
                     autoComplete="one-time-code"
                     maxLength={4}
-                    className={'form-control' + (touched.verifyCode && !verifyCodeValid ? ' is-invalid' : '')}
+                    className={'field' + (touched.verifyCode && !verifyCodeValid ? ' field-invalid' : '')}
                     id="verifyCode"
                     value={verifyCode}
                     onChange={(e) => setVerifyCode(e.target.value)}
                     onBlur={() => touch('verifyCode')}
                   />
-                  <button className="btn btn-primary" type="button" onClick={() => void sendVerifyCode()} disabled={cooldown > 0}>
+                  <ActionButton variant="primary" onClick={() => void sendVerifyCode()} disabled={cooldown > 0}>
                     {cooldown > 0 ? cooldown : t('SignUpPage.Send')}
-                  </button>
+                  </ActionButton>
                   {touched.verifyCode && !verifyCodeValid && (
-                    <div className="invalid-feedback">{t('SignUpPage.VerificationCodeErrors.Length')}</div>
+                    <div className="field-error">{t('SignUpPage.VerificationCodeErrors.Length')}</div>
                   )}
                 </div>
               </div>
 
               <div>
-                <label htmlFor="password" className="form-label small">
+                <label htmlFor="password" className="field-label fine-print">
                   {t('SignUpPage.Password')}
                 </label>
                 <input
                   type="password"
                   autoComplete="new-password"
-                  className={'form-control form-control-sm' + (touched.password && !passwordValid ? ' is-invalid' : '')}
+                  className={'field field-compact' + (touched.password && !passwordValid ? ' field-invalid' : '')}
                   id="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   onBlur={() => touch('password')}
                 />
                 {touched.password && !passwordValid && (
-                  <div className="invalid-feedback">{t('SignUpPage.PasswordErrors.Minlength')}</div>
+                  <div className="field-error">{t('SignUpPage.PasswordErrors.Minlength')}</div>
                 )}
               </div>
 
               <div>
-                <label htmlFor="confirmPassword" className="form-label small">
+                <label htmlFor="confirmPassword" className="field-label fine-print">
                   {t('SignUpPage.ConfirmPassword')}
                 </label>
                 <input
                   type="password"
                   autoComplete="new-password"
-                  className={'form-control form-control-sm' + (touched.confirmPassword && !confirmValid ? ' is-invalid' : '')}
+                  className={'field field-compact' + (touched.confirmPassword && !confirmValid ? ' field-invalid' : '')}
                   id="confirmPassword"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   onBlur={() => touch('confirmPassword')}
                 />
                 {touched.confirmPassword && !confirmValid && (
-                  <div className="invalid-feedback">{t('SignUpPage.PasswordErrors.Confirm')}</div>
+                  <div className="field-error">{t('SignUpPage.PasswordErrors.Confirm')}</div>
                 )}
               </div>
 
-              <button type="submit" className="btn btn-primary btn-sm my-2" disabled={submitting}>
+              <ActionButton type="submit" variant="primary" size="sm" className="my-2" disabled={submitting}>
                 {t('SignUpPage.Submit')}
-              </button>
-              <div className="fw-normal d-flex align-items-center justify-content-center gap-1">
+              </ActionButton>
+              <div className="font-normal flex items-center justify-center gap-1">
                 {t('SignUpPage.SignInTip')}
-                <button type="button" className="btn btn-link btn-sm text-decoration-none p-0" onClick={navigateToSignIn}>
+                <ActionButton variant="link" size="sm" className="no-underline p-0" onClick={navigateToSignIn}>
                   {t('SignUpPage.SignIn')}
-                </button>
+                </ActionButton>
               </div>
             </div>
           </form>

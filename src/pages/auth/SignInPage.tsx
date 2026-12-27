@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { InfoCircleFill } from 'react-bootstrap-icons';
+import { ActionButton } from '@/components/shared/Actions';
+import { Info } from 'lucide-react';
 import './auth.css';
 import { loginLcdx, loginWithTotp } from '@/lib/auth/auth';
 import { StatusCode } from '@/lib/models';
@@ -118,28 +119,28 @@ export function SignInPage() {
   }
 
   return (
-    <div className="d-flex justify-content-center px-2">
-      <div className="card authorization-card col-12 mb-5">
-        <div className="alert alert-info d-flex gap-2 m-2 mb-0" role="alert">
-          <InfoCircleFill className="flex-shrink-0 mt-1" />
+    <div className="flex justify-center px-2">
+      <div className="panel authorization-card w-full mb-12">
+        <div className="notice notice-info flex gap-2 m-2 mb-0" role="alert">
+          <Info size="1em" className="shrink-0 mt-1" />
           <div>
             <div>{t('SignInPage.BotQuickLoginTip')}</div>
             <div>{t('SignInPage.ManualLoginTip')}</div>
           </div>
         </div>
 
-        <div className="pt-3 pt-lg-4 px-3 px-sm-5 mb-3">
-          <div className="mb-4">
-            <div className="fs-1 fw-bold">NET</div>
-            <div className="fs-5 fw-bold">{t('SignInPage.Title')}</div>
+        <div className="pt-4 lg:pt-6 px-4 sm:px-12 mb-4">
+          <div className="mb-6">
+            <div className="text-[2.5rem] font-bold">NET</div>
+            <div className="text-xl font-bold">{t('SignInPage.Title')}</div>
           </div>
 
           {totpToken ? (
             <form onSubmit={(e) => void onSubmitTotp(e)}>
-              <div className="d-grid gap-2 small fw-bold">
-                <p className="fw-normal mb-2">{t('SignInPage.TotpTip')}</p>
+              <div className="grid gap-2 fine-print font-bold">
+                <p className="font-normal mb-2">{t('SignInPage.TotpTip')}</p>
                 <div>
-                  <label htmlFor="totpCode" className="form-label small">
+                  <label htmlFor="totpCode" className="field-label fine-print">
                     {t('SignInPage.TotpCode')}
                   </label>
                   <input
@@ -148,50 +149,50 @@ export function SignInPage() {
                     autoComplete="one-time-code"
                     maxLength={11}
                     autoFocus
-                    className={'form-control form-control-sm' + (touched.code && !totpCodeValid ? ' is-invalid' : '')}
+                    className={'field field-compact' + (touched.code && !totpCodeValid ? ' field-invalid' : '')}
                     id="totpCode"
                     value={totpCode}
                     onChange={(e) => setTotpCode(e.target.value)}
                     onBlur={() => setTouched((s) => ({ ...s, code: true }))}
                   />
                 </div>
-                <button type="submit" className="btn btn-primary btn-sm" disabled={submitting}>
+                <ActionButton type="submit" variant="primary" size="sm" disabled={submitting}>
                   {t('SignInPage.SignIn')}
-                </button>
-                <button type="button" className="btn btn-link btn-sm text-decoration-none" onClick={cancelTotp}>
+                </ActionButton>
+                <ActionButton variant="link" size="sm" className="no-underline" onClick={cancelTotp}>
                   {t('SignInPage.TotpBack')}
-                </button>
+                </ActionButton>
               </div>
             </form>
           ) : (
             <form onSubmit={(e) => void onSubmit(e)}>
-              <div className="d-grid gap-2 small fw-bold">
+              <div className="grid gap-2 fine-print font-bold">
                 <div>
-                  <label htmlFor="qqNumber" className="form-label small">
+                  <label htmlFor="qqNumber" className="field-label fine-print">
                     {t('SignInPage.UsernameOrEmail')}
                   </label>
                   <input
                     type="text"
                     inputMode="numeric"
                     autoComplete="username"
-                    className={'form-control form-control-sm' + (touched.qqNumber && !qqNumberValid ? ' is-invalid' : '')}
+                    className={'field field-compact' + (touched.qqNumber && !qqNumberValid ? ' field-invalid' : '')}
                     id="qqNumber"
                     value={qqNumber}
                     onChange={(e) => setQqNumber(e.target.value)}
                     onBlur={() => setTouched((s) => ({ ...s, qqNumber: true }))}
                   />
                   {touched.qqNumber && !qqNumberValid && (
-                    <div className="invalid-feedback">{t('SignInPage.QQNumberInvalid')}</div>
+                    <div className="field-error">{t('SignInPage.QQNumberInvalid')}</div>
                   )}
                 </div>
                 <div>
-                  <label htmlFor="password" className="form-label small">
+                  <label htmlFor="password" className="field-label fine-print">
                     {t('SignInPage.Password')}
                   </label>
                   <input
                     type="password"
                     autoComplete="current-password"
-                    className={'form-control form-control-sm' + (touched.password && !password ? ' is-invalid' : '')}
+                    className={'field field-compact' + (touched.password && !password ? ' field-invalid' : '')}
                     id="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -199,22 +200,23 @@ export function SignInPage() {
                   />
                 </div>
                 <div className="text-end">
-                  <button type="button" className="btn btn-link text-decoration-none btn-sm" onClick={navigateToSignUp}>
+                  <ActionButton variant="link" size="sm" className="no-underline" onClick={navigateToSignUp}>
                     {t('SignInPage.ResetPasswordTip')}
-                  </button>
+                  </ActionButton>
                 </div>
-                <button type="submit" className="btn btn-primary btn-sm" disabled={submitting}>
+                <ActionButton type="submit" variant="primary" size="sm" disabled={submitting}>
                   {t('SignInPage.SignIn')}
-                </button>
-                <div className="fw-normal d-flex align-items-center justify-content-center gap-1">
+                </ActionButton>
+                <div className="font-normal flex items-center justify-center gap-1">
                   {t('SignInPage.SignUpTip')}
-                  <button
-                    type="button"
-                    className="btn btn-link btn-sm text-decoration-none p-0"
+                  <ActionButton
+                    variant="link"
+                    size="sm"
+                    className="no-underline p-0"
                     onClick={navigateToSignUp}
                   >
                     {t('SignInPage.SignUp')}
-                  </button>
+                  </ActionButton>
                 </div>
               </div>
             </form>

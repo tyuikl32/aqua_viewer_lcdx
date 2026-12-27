@@ -30,12 +30,12 @@ const REFRESH_MS = 30_000;
 /** 等价旧版 progressBadgeClass（Done 成功；Error/HashError/Incomplete 危险；其余信息色） */
 function progressBadgeClass(progressText: string): string {
   if (progressText === 'Done') {
-    return 'text-bg-success';
+    return 'tone-success';
   }
   if (progressText === 'Error' || progressText === 'HashError' || progressText === 'Incomplete') {
-    return 'text-bg-danger';
+    return 'tone-danger';
   }
-  return 'text-bg-info';
+  return 'tone-info';
 }
 
 export function Maimai2CabinetsPage() {
@@ -167,13 +167,13 @@ export function Maimai2CabinetsPage() {
       <h1 className="page-heading">{t('Maimai2.CabinetsPage.Title')}</h1>
 
       {cabinets.length === 0 ? (
-        <div className="alert alert-info">{t('Maimai2.CabinetsPage.NoCabinets')}</div>
+        <div className="notice notice-info">{t('Maimai2.CabinetsPage.NoCabinets')}</div>
       ) : (
         <>
-          <div className="row mb-3 align-items-center">
-            <div className="col-md-5">
+          <div className="flow-row mb-3 items-center">
+            <div className="w-full md:w-5/12">
               <select
-                className="form-select"
+                className="field-select"
                 value={selectedNick}
                 onChange={(event) => setSelectedNick(event.target.value)}
               >
@@ -188,38 +188,38 @@ export function Maimai2CabinetsPage() {
                 })}
               </select>
             </div>
-            <div className="col-md-auto">
-              <button className="btn btn-primary" onClick={() => refreshAll(selectedNick)}>
+            <div className="md:w-auto">
+              <button className="action action-primary" onClick={() => refreshAll(selectedNick)}>
                 {t('Maimai2.CabinetsPage.Refresh')}
               </button>
             </div>
-            <div className="col-md-auto">
-              <div className="form-check form-switch ms-2">
+            <div className="md:w-auto">
+              <div className="flex items-center gap-2 form-switch ms-2">
                 <input
-                  className="form-check-input"
+                  className="field-check"
                   type="checkbox"
                   id="autoRefresh"
                   checked={autoRefresh}
                   onChange={(event) => setAutoRefresh(event.target.checked)}
                 />
-                <label className="form-check-label" htmlFor="autoRefresh">
+                <label className="field-label mb-0" htmlFor="autoRefresh">
                   {t('Maimai2.CabinetsPage.AutoRefresh')}
                 </label>
               </div>
             </div>
           </div>
 
-          <div className="row">
+          <div className="flow-row">
             {/* 机台状态 */}
-            <div className="col-xl-6 mb-4">
-              <div className="card shadow h-100">
-                <div className="card-header">
+            <div className="w-full min-[75rem]:w-1/2 mb-4">
+              <div className="panel shadow h-full">
+                <div className="panel-header">
                   <h5 className="mb-0">{t('Maimai2.CabinetsPage.InfoCard')}</h5>
                 </div>
-                <div className="card-body">
+                <div className="panel-body">
                   {info ? (
                     <>
-                      <ul className="list-unstyled mb-0">
+                      <ul className="list-plain mb-0">
                         <li>
                           <strong>{t('Maimai2.Cabinets.Place')}:</strong> {info.locationName}
                         </li>
@@ -232,11 +232,11 @@ export function Maimai2CabinetsPage() {
                         <li>
                           <strong>{t('Maimai2.Cabinets.Rebooting')}:</strong>{' '}
                           {info.isRebooting ? (
-                            <span className="badge text-bg-warning">
+                            <span className="tag tone-warning">
                               {t('Maimai2.Cabinets.RebootPending')}
                             </span>
                           ) : (
-                            <span className="badge text-bg-secondary">
+                            <span className="tag tone-secondary">
                               {t('Maimai2.Cabinets.Idle')}
                             </span>
                           )}
@@ -259,7 +259,7 @@ export function Maimai2CabinetsPage() {
                         <>
                           <hr />
                           <h6>{t('Maimai2.Cabinets.EnabledSettings')}</h6>
-                          <ul className="list-unstyled mb-0 small">
+                          <ul className="list-plain mb-0 fine-print">
                             {info.settings.map((s) => (
                               <li key={s.settingName}>
                                 <code>{s.settingName}</code> = {s.settingValue}
@@ -270,43 +270,43 @@ export function Maimai2CabinetsPage() {
                       )}
                     </>
                   ) : (
-                    <p className="text-muted mb-0">{t('Maimai2.Cabinets.Loading')}</p>
+                    <p className="text-muted-foreground mb-0">{t('Maimai2.Cabinets.Loading')}</p>
                   )}
                 </div>
               </div>
             </div>
 
             {/* 上机人数 */}
-            <div className="col-xl-6 mb-4">
-              <div className="card shadow h-100">
-                <div className="card-header">
+            <div className="w-full min-[75rem]:w-1/2 mb-4">
+              <div className="panel shadow h-full">
+                <div className="panel-header">
                   <h5 className="mb-0">{t('Maimai2.CabinetsPage.PlayersCard')}</h5>
                 </div>
-                <div className="card-body">
+                <div className="panel-body">
                   {players ? (
                     <>
-                      <div className="row text-center mb-3">
+                      <div className="flow-row text-center mb-3">
                         <div className="col-3">
-                          <div className="fs-4">{players.today.players}</div>
-                          <div className="text-muted small">
+                          <div className="text-2xl">{players.today.players}</div>
+                          <div className="text-muted-foreground fine-print">
                             {t('Maimai2.Cabinets.Today')} ({players.today.plays})
                           </div>
                         </div>
                         <div className="col-3">
-                          <div className="fs-4">{players.halfHour.players}</div>
-                          <div className="text-muted small">
+                          <div className="text-2xl">{players.halfHour.players}</div>
+                          <div className="text-muted-foreground fine-print">
                             {t('Maimai2.Cabinets.HalfHour')} ({players.halfHour.plays})
                           </div>
                         </div>
                         <div className="col-3">
-                          <div className="fs-4">{players.oneHour.players}</div>
-                          <div className="text-muted small">
+                          <div className="text-2xl">{players.oneHour.players}</div>
+                          <div className="text-muted-foreground fine-print">
                             {t('Maimai2.Cabinets.OneHour')} ({players.oneHour.plays})
                           </div>
                         </div>
                         <div className="col-3">
-                          <div className="fs-4">{players.twoHour.players}</div>
-                          <div className="text-muted small">
+                          <div className="text-2xl">{players.twoHour.players}</div>
+                          <div className="text-muted-foreground fine-print">
                             {t('Maimai2.Cabinets.TwoHour')} ({players.twoHour.plays})
                           </div>
                         </div>
@@ -314,11 +314,11 @@ export function Maimai2CabinetsPage() {
                       {players.playing.length > 0 && (
                         <>
                           <h6>{t('Maimai2.Cabinets.NowPlaying')}</h6>
-                          <ul className="list-unstyled mb-0">
+                          <ul className="list-plain mb-0">
                             {players.playing.map((u) => (
                               <li key={u.userId}>
                                 {u.userName}{' '}
-                                <small className="text-muted">{formatClock(u.lastPlayDate)}</small>
+                                <small className="text-muted-foreground">{formatClock(u.lastPlayDate)}</small>
                               </li>
                             ))}
                           </ul>
@@ -326,28 +326,28 @@ export function Maimai2CabinetsPage() {
                       )}
                     </>
                   ) : (
-                    <p className="text-muted mb-0">{t('Maimai2.Cabinets.Loading')}</p>
+                    <p className="text-muted-foreground mb-0">{t('Maimai2.Cabinets.Loading')}</p>
                   )}
                 </div>
               </div>
             </div>
 
             {/* 配信状态 */}
-            <div className="col-xl-6 mb-4">
-              <div className="card shadow h-100">
-                <div className="card-header">
+            <div className="w-full min-[75rem]:w-1/2 mb-4">
+              <div className="panel shadow h-full">
+                <div className="panel-header">
                   <h5 className="mb-0">{t('Maimai2.CabinetsPage.DeliveryCard')}</h5>
                 </div>
-                <div className="card-body">
+                <div className="panel-body">
                   {delivery ? (
                     <>
                       {!delivery.app && !delivery.option && (
-                        <p className="text-muted mb-0">{t('Maimai2.Cabinets.NoDelivery')}</p>
+                        <p className="text-muted-foreground mb-0">{t('Maimai2.Cabinets.NoDelivery')}</p>
                       )}
                       {delivery.app && (
                         <>
                           <h6>{t('Maimai2.Cabinets.AppDelivery')}</h6>
-                          <ul className="list-unstyled small">
+                          <ul className="list-plain fine-print">
                             <li>
                               RF: {delivery.app.rfState}
                               {delivery.app.deliveryTitle ? ` — ${delivery.app.deliveryTitle}` : ''}
@@ -376,7 +376,7 @@ export function Maimai2CabinetsPage() {
                       {delivery.option && (
                         <>
                           <h6 className="mt-2">{t('Maimai2.Cabinets.OptionDelivery')}</h6>
-                          <ul className="list-unstyled small mb-0">
+                          <ul className="list-plain fine-print mb-0">
                             <li>
                               RF: {delivery.option.rfState}
                               {delivery.option.deliveryTitle
@@ -406,35 +406,35 @@ export function Maimai2CabinetsPage() {
                       )}
                     </>
                   ) : (
-                    <p className="text-muted mb-0">{t('Maimai2.Cabinets.Loading')}</p>
+                    <p className="text-muted-foreground mb-0">{t('Maimai2.Cabinets.Loading')}</p>
                   )}
                 </div>
               </div>
             </div>
 
             {/* 下载进度 */}
-            <div className="col-xl-6 mb-4">
-              <div className="card shadow h-100">
-                <div className="card-header">
+            <div className="w-full min-[75rem]:w-1/2 mb-4">
+              <div className="panel shadow h-full">
+                <div className="panel-header">
                   <h5 className="mb-0">{t('Maimai2.CabinetsPage.DlprogCard')}</h5>
                 </div>
-                <div className="card-body">
+                <div className="panel-body">
                   {dlprog?.items?.length ? (
-                    <ul className="list-unstyled mb-0">
+                    <ul className="list-plain mb-0">
                       {dlprog.items.map((item) => (
                         <li
-                          className="d-flex justify-content-between align-items-center py-1"
+                          className="flex justify-between items-center py-1"
                           key={item.fileName + item.reportDate}
                         >
                           <span title={item.fileName}>{truncateFileName(item.fileName)}</span>
-                          <span className={`badge ${progressBadgeClass(item.progressText)}`}>
+                          <span className={`tag ${progressBadgeClass(item.progressText)}`}>
                             {item.progressText}
                           </span>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="text-muted mb-0">{t('Maimai2.Cabinets.NoDownloads')}</p>
+                    <p className="text-muted-foreground mb-0">{t('Maimai2.Cabinets.NoDownloads')}</p>
                   )}
                 </div>
               </div>

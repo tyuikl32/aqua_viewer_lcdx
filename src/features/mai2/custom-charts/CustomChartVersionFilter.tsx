@@ -16,14 +16,14 @@ export function CustomChartVersionFilter({
   if (versions.length === 0) return null;
 
   return (
-    <div className="col-12 mt-3 pt-2 border-top">
-      <div className="small fw-semibold text-muted mb-2">{t('customCharts:SongList.CustomVersionsTitle')}</div>
-      <div className="row justify-content-start g-2">
+    <div className="w-full mt-3 pt-2 border-top">
+      <div className="fine-print font-semibold text-muted-foreground mb-2">{t('customCharts:SongList.CustomVersionsTitle')}</div>
+      <div className="flow-row justify-start gap-2">
         {versions.map((ver) => (
-          <div className="col-auto" key={`custom-ver-${ver.id}`}>
+          <div className="w-auto" key={`custom-ver-${ver.id}`}>
             <input
               type="checkbox"
-              className="form-check-input checkbox-btn"
+              className="field-check checkbox-btn"
               id={`customVersion${ver.id}`}
               checked={selectedIds.includes(ver.id)}
               onChange={() => onToggle(ver.id)}

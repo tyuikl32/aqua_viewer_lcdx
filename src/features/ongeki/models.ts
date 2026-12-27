@@ -287,9 +287,72 @@ export enum TechnicalRank {
   SSS1 = 12,
 }
 
-export enum AttributeType {
-  Fire = 1,
-  Aqua = 2,
-  Leaf = 3,
-  Max = 4,
+export interface OngekiTechChallengeEvent {
+  id: number;
+  chapterId: number;
+  chapterName: string;
+  name: string;
+  type: number;
+  kopId: number;
+  iconId: number;
+  songCount: number;
+  startDate: string;
+  endDate: string;
+  active: boolean;
+}
+
+export interface OngekiTechChallengeMusic {
+  eventId: number;
+  musicId: number;
+  /** Client difficulty id: 0 basic, 1 advanced, 2 expert, 3 master, 4/10 lunatic. */
+  level: number;
+  name: string;
+  artistName: string;
+  chartLevel: string;
+}
+
+/** One challenge song with the current player's best record on the event difficulty. */
+export interface OngekiTechChallengeScore {
+  musicId: number;
+  level: number;
+  name: string;
+  artistName: string;
+  chartLevel: string;
+  played: boolean;
+  playCount: number;
+  techScoreMax: number;
+  techScoreRank: number;
+  battleScoreMax: number;
+  platinumScoreMax: number;
+  platinumScoreStar: number | null;
+  maxComboCount: number;
+  isFullCombo: boolean;
+  isAllBreak: boolean;
+  clearStatus: number;
+}
+
+export interface OngekiTechChallengeRankingEntry {
+  rank: number;
+  userId: number;
+  userName: string;
+  totalTechScore: number;
+  totalPlatinumScore: number;
+  techRecordDate: string | null;
+}
+
+export interface OngekiTechChallengeDetail {
+  eventId: number;
+  chapterId: number;
+  name: string;
+  type: number;
+  kopId: number;
+  areaId: number;
+  userId: number;
+  rank: number | null;
+  totalTechScore: number;
+  totalPlatinumScore: number;
+  techRecordDate: string | null;
+  startDate: string;
+  endDate: string;
+  active: boolean;
 }

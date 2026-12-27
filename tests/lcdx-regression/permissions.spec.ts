@@ -67,6 +67,16 @@ test('ignores in-flight cabinet probes after logout', async ({ page }) => {
   expect(await page.evaluate(async () => {
     const path = '/src/lib/botPermission.ts';
     return (await import(path)).getBotPermission();
-  })).toEqual({ permission: 0, qqNumber: null, hasManage: false, loaded: false });
+  })).toEqual({
+    permission: 0,
+    qqNumber: null,
+    hasManage: false,
+    userRole: 0,
+    isFumenTeam: false,
+    hasRole: false,
+    displayName: null,
+    needsRegistration: false,
+    loaded: false,
+  });
 });
 test('retains same-user snapshot', async ({ page }) => { const result = await page.evaluate(async () => { const path = '/src/lib/botPermission.ts'; const m = await import(path); m.loadBotPermission('123456'); m.botPermissionStore.set({ permission: 7, hasManage: true, qqNumber: 123456, loaded: true }); m.loadBotPermission('123456'); const same = m.getBotPermission(); m.loadBotPermission('654321'); const other = m.getBotPermission(); m.clearBotPermission(); return { same, other }; }); expect(result.same).toMatchObject({ permission: 7, loaded: true }); expect(result.other).toMatchObject({ permission: 0, loaded: false }); });

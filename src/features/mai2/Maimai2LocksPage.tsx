@@ -239,7 +239,7 @@ export function Maimai2LocksPage() {
     memberSortKey === key ? (memberSortAsc ? ' ▲' : ' ▼') : '';
 
   const resultBadge = (result: string) =>
-    result === 'success' ? 'text-bg-success' : 'text-bg-danger';
+    result === 'success' ? 'tone-success' : 'tone-danger';
 
   /** 等级下拉选项：仅 0..自身等级（只能授权别人 ≤ 自己） */
   const permLevelOptions = useMemo(
@@ -386,20 +386,20 @@ export function Maimai2LocksPage() {
       <h1 className="page-heading">{t('Maimai2.LocksPage.Title')}</h1>
 
       {ready && !canManage ? (
-        <div className="alert alert-warning">{t('Maimai2.LocksPage.NoPermission')}</div>
+        <div className="notice notice-warning">{t('Maimai2.LocksPage.NoPermission')}</div>
       ) : (
-        <div className="row">
+        <div className="flow-row">
           {/* 卡A 操作记录 */}
-          <div className="col-12 mb-4">
-            <div className="card shadow">
-              <div className="card-header">
+          <div className="w-full mb-4">
+            <div className="panel shadow">
+              <div className="panel-header">
                 <h5 className="mb-0">{t('Maimai2.LocksPage.AuditCard')}</h5>
               </div>
-              <div className="card-body">
-                <div className="row g-2 mb-3">
-                  <div className="col-md-2">
+              <div className="panel-body">
+                <div className="flow-row gap-2 mb-3">
+                  <div className="w-full md:w-2/12">
                     <input
-                      className="form-control"
+                      className="field"
                       type="number"
                       value={filterQQ ?? ''}
                       onChange={(event) =>
@@ -408,17 +408,17 @@ export function Maimai2LocksPage() {
                       placeholder={t('Maimai2.LocksPage.FilterQQ')}
                     />
                   </div>
-                  <div className="col-md-2">
+                  <div className="w-full md:w-2/12">
                     <input
-                      className="form-control"
+                      className="field"
                       value={filterKeychip}
                       onChange={(event) => setFilterKeychip(event.target.value)}
                       placeholder={t('Maimai2.LocksPage.FilterKeychip')}
                     />
                   </div>
-                  <div className="col-md-2">
+                  <div className="w-full md:w-2/12">
                     <select
-                      className="form-select"
+                      className="field-select"
                       value={filterAction}
                       onChange={(event) => setFilterAction(event.target.value)}
                     >
@@ -430,31 +430,31 @@ export function Maimai2LocksPage() {
                       ))}
                     </select>
                   </div>
-                  <div className="col-md-2">
+                  <div className="w-full md:w-2/12">
                     <input
-                      className="form-control"
+                      className="field"
                       type="datetime-local"
                       value={filterSince}
                       onChange={(event) => setFilterSince(event.target.value)}
                     />
                   </div>
-                  <div className="col-md-2">
+                  <div className="w-full md:w-2/12">
                     <input
-                      className="form-control"
+                      className="field"
                       type="datetime-local"
                       value={filterUntil}
                       onChange={(event) => setFilterUntil(event.target.value)}
                     />
                   </div>
-                  <div className="col-md-2">
-                    <button className="btn btn-primary w-100" onClick={applyFilter}>
+                  <div className="w-full md:w-2/12">
+                    <button className="action action-primary w-full" onClick={applyFilter}>
                       {t('Maimai2.LocksPage.Filter')}
                     </button>
                   </div>
                 </div>
 
-                <div className="table-responsive">
-                  <table className="table table-sm table-hover align-middle">
+                <div className="table-scroll">
+                  <table className="data-table dense-table highlight-rows align-middle">
                     <thead>
                       <tr>
                         <th>{t('Maimai2.LocksPage.ColTime')}</th>
@@ -468,24 +468,24 @@ export function Maimai2LocksPage() {
                     <tbody>
                       {locks.map((lock) => (
                         <tr key={`${lock.time}-${lock.qqNumber}-${lock.action}`}>
-                          <td className="text-nowrap">{formatFullDateTime(lock.time)}</td>
+                          <td className="whitespace-nowrap">{formatFullDateTime(lock.time)}</td>
                           <td>{lock.qqNumber}</td>
                           <td>
                             <code>{lock.action}</code>
                           </td>
-                          <td className="text-nowrap">{lock.fullKeychip || '-'}</td>
+                          <td className="whitespace-nowrap">{lock.fullKeychip || '-'}</td>
                           <td
-                            className="text-truncate"
+                            className="truncate"
                             style={{ maxWidth: 220 }}
                             title={lock.params || ''}
                           >
                             {lock.params || '-'}
                           </td>
                           <td>
-                            <span className={`badge ${resultBadge(lock.result)}`}>{lock.result}</span>
+                            <span className={`tag ${resultBadge(lock.result)}`}>{lock.result}</span>
                             {lock.detail && (
                               <small
-                                className="d-block text-muted text-truncate"
+                                className="block text-muted-foreground truncate"
                                 style={{ maxWidth: 160 }}
                                 title={lock.detail}
                               >
@@ -513,17 +513,17 @@ export function Maimai2LocksPage() {
           </div>
 
           {/* 卡B 机台管理授权 */}
-          <div className="col-12 mb-4">
-            <div className="card shadow">
-              <div className="card-header">
+          <div className="w-full mb-4">
+            <div className="panel shadow">
+              <div className="panel-header">
                 <h5 className="mb-0">{t('Maimai2.LocksPage.GrantsCard')}</h5>
               </div>
-              <div className="card-body">
-                <div className="row g-2 mb-3 align-items-end">
-                  <div className="col-md-4">
-                    <label className="form-label">{t('Maimai2.LocksPage.TargetQQ')}</label>
+              <div className="panel-body">
+                <div className="flow-row gap-2 mb-3 items-end">
+                  <div className="md:w-1/3">
+                    <label className="field-label">{t('Maimai2.LocksPage.TargetQQ')}</label>
                     <input
-                      className="form-control"
+                      className="field"
                       type="number"
                       value={grantQQ ?? ''}
                       onChange={(event) =>
@@ -531,10 +531,10 @@ export function Maimai2LocksPage() {
                       }
                     />
                   </div>
-                  <div className="col-md-4 cabinet-select-col">
-                    <label className="form-label">{t('Maimai2.Cabinets.SelectCabinet')}</label>
+                  <div className="md:w-1/3 cabinet-select-col">
+                    <label className="field-label">{t('Maimai2.Cabinets.SelectCabinet')}</label>
                     <select
-                      className="form-select cabinet-select"
+                      className="field-select cabinet-select"
                       value={grantNick}
                       onChange={(event) => setGrantNick(event.target.value)}
                     >
@@ -552,9 +552,9 @@ export function Maimai2LocksPage() {
                       })}
                     </select>
                   </div>
-                  <div className="col-md-4">
+                  <div className="md:w-1/3">
                     <button
-                      className="btn btn-success w-100"
+                      className="action action-success w-full"
                       disabled={grantQQ == null || !grantNick}
                       onClick={() => void addGrant()}
                     >
@@ -563,12 +563,12 @@ export function Maimai2LocksPage() {
                   </div>
                 </div>
 
-                <p className="text-muted small mb-3">{t('Maimai2.LocksPage.GrantAutoTierHint')}</p>
+                <p className="text-muted-foreground fine-print mb-3">{t('Maimai2.LocksPage.GrantAutoTierHint')}</p>
 
-                <div className="row g-2 mb-3">
-                  <div className="col-md-4">
+                <div className="flow-row gap-2 mb-3">
+                  <div className="md:w-1/3">
                     <input
-                      className="form-control"
+                      className="field"
                       type="number"
                       value={grantSearchQQ ?? ''}
                       onChange={(event) => {
@@ -580,9 +580,9 @@ export function Maimai2LocksPage() {
                       placeholder={t('Maimai2.LocksPage.SearchQQ')}
                     />
                   </div>
-                  <div className="col-md-4">
+                  <div className="md:w-1/3">
                     <select
-                      className="form-select"
+                      className="field-select"
                       value={grantPageSize}
                       onChange={(event) => {
                         setGrantPageSize(Number(event.target.value));
@@ -599,8 +599,8 @@ export function Maimai2LocksPage() {
                   </div>
                 </div>
 
-                <div className="table-responsive">
-                  <table className="table table-sm table-hover align-middle">
+                <div className="table-scroll">
+                  <table className="data-table dense-table highlight-rows align-middle">
                     <thead>
                       <tr>
                         <th>QQ</th>
@@ -618,14 +618,14 @@ export function Maimai2LocksPage() {
                           key={`${g.qqNumber}-${g.fullKeychip}-${g.grantedAt}`}
                         >
                           <td>{g.qqNumber}</td>
-                          <td className="text-nowrap">{g.nickName || g.fullKeychip}</td>
+                          <td className="whitespace-nowrap">{g.nickName || g.fullKeychip}</td>
                           <td>
                             {g.enabled ? (
-                              <span className="badge text-bg-success">
+                              <span className="tag tone-success">
                                 {t('Maimai2.LocksPage.Enabled')}
                               </span>
                             ) : (
-                              <span className="badge text-bg-secondary">
+                              <span className="tag tone-secondary">
                                 {t('Maimai2.LocksPage.Disabled')}
                               </span>
                             )}
@@ -635,7 +635,7 @@ export function Maimai2LocksPage() {
                           <td>
                             {g.enabled && permission >= MANAGE_GRANTS && (
                               <button
-                                className="btn btn-sm btn-outline-danger"
+                                className="action action-outline-danger action-compact"
                                 onClick={() => void removeGrant(g)}
                               >
                                 {t('Maimai2.LocksPage.Revoke')}
@@ -660,17 +660,17 @@ export function Maimai2LocksPage() {
 
           {/* 卡C Admin 授权（P≥7） */}
           {canAdmin && (
-            <div className="col-12 mb-4">
-              <div className="card shadow">
-                <div className="card-header">
+            <div className="w-full mb-4">
+              <div className="panel shadow">
+                <div className="panel-header">
                   <h5 className="mb-0">{t('Maimai2.LocksPage.PermCard')}</h5>
                 </div>
-                <div className="card-body">
-                  <div className="row g-2 mb-3 align-items-end">
-                    <div className="col-md-3">
-                      <label className="form-label">{t('Maimai2.LocksPage.PermTargetQQ')}</label>
+                <div className="panel-body">
+                  <div className="flow-row gap-2 mb-3 items-end">
+                    <div className="md:w-1/4">
+                      <label className="field-label">{t('Maimai2.LocksPage.PermTargetQQ')}</label>
                       <input
-                        className="form-control"
+                        className="field"
                         type="number"
                         value={permQQ ?? ''}
                         onChange={(event) =>
@@ -678,10 +678,10 @@ export function Maimai2LocksPage() {
                         }
                       />
                     </div>
-                    <div className="col-md-3">
-                      <label className="form-label">{t('Maimai2.LocksPage.PermLevel')}</label>
+                    <div className="md:w-1/4">
+                      <label className="field-label">{t('Maimai2.LocksPage.PermLevel')}</label>
                       <select
-                        className="form-select"
+                        className="field-select"
                         value={permLevel ?? ''}
                         onChange={(event) =>
                           setPermLevel(event.target.value === '' ? null : Number(event.target.value))
@@ -695,8 +695,8 @@ export function Maimai2LocksPage() {
                         ))}
                       </select>
                     </div>
-                    <div className="col-md-3">
-                      <label className="form-label">
+                    <div className="md:w-1/4">
+                      <label className="field-label">
                         {t(
                           permLevel === ADMIN_PERMISSION
                             ? 'Maimai2.LocksPage.PermNoteRequiredLabel'
@@ -704,7 +704,7 @@ export function Maimai2LocksPage() {
                         )}
                       </label>
                       <input
-                        className="form-control"
+                        className="field"
                         value={permNote}
                         onChange={(event) => setPermNote(event.target.value)}
                         placeholder={t(
@@ -714,9 +714,9 @@ export function Maimai2LocksPage() {
                         )}
                       />
                     </div>
-                    <div className="col-md-3">
+                    <div className="md:w-1/4">
                       <button
-                        className="btn btn-success w-100"
+                        className="action action-success w-full"
                         disabled={
                           permQQ == null ||
                           permLevel == null ||
@@ -729,8 +729,8 @@ export function Maimai2LocksPage() {
                     </div>
                   </div>
 
-                  <div className="table-responsive">
-                    <table className="table table-sm table-hover align-middle">
+                  <div className="table-scroll">
+                    <table className="data-table dense-table highlight-rows align-middle">
                       <thead>
                         <tr>
                           <th>
@@ -770,14 +770,14 @@ export function Maimai2LocksPage() {
                           <tr key={m.qqNumber}>
                             <td>{m.qqNumber}</td>
                             <td>
-                              <span className="badge text-bg-secondary">
+                              <span className="tag tone-secondary">
                                 {permLevelLabel(m.permission)}
                               </span>
                             </td>
                             <td>
                               {editingNoteQQ === m.qqNumber ? (
                                 <input
-                                  className="form-control form-control-sm"
+                                  className="field field-compact"
                                   value={editingNoteValue}
                                   onChange={(event) => setEditingNoteValue(event.target.value)}
                                   onKeyUp={(event) => {
@@ -808,7 +808,7 @@ export function Maimai2LocksPage() {
                             <td>
                               {m.permission < permission && (
                                 <button
-                                  className="btn btn-sm btn-outline-danger"
+                                  className="action action-outline-danger action-compact"
                                   onClick={() => void removePermission(m)}
                                 >
                                   {t('Maimai2.LocksPage.RemovePermission')}
@@ -816,7 +816,7 @@ export function Maimai2LocksPage() {
                               )}
                               {editingNoteQQ === m.qqNumber && (
                                 <button
-                                  className="btn btn-sm btn-outline-primary ms-1"
+                                  className="action action-outline-primary action-compact ms-1"
                                   onClick={() => void submitNoteEdit(m)}
                                 >
                                   {t('Maimai2.LocksPage.SubmitNote')}

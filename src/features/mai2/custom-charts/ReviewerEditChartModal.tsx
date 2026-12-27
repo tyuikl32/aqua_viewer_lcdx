@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BModal } from '@/components/shared/BModal';
+import { AppDialog } from '@/components/shared/AppDialog';
 import { customChartsApi } from '@/lib/customCharts/api';
 import { CUSTOM_CHART_TYPE, type CustomChartDetail } from '@/lib/customCharts/models';
 import { notice } from '@/lib/message';
@@ -85,46 +85,46 @@ export function ReviewerEditChartModal({
   }
 
   return (
-    <BModal open={open} onClose={onClose} title={t('customCharts:ReviewerEditModal.Title')}>
-      <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
-        <div className="small text-muted">{t('customCharts:ReviewerEditModal.Hint')}</div>
+    <AppDialog open={open} onClose={onClose} title={t('customCharts:ReviewerEditModal.Title')}>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <div className="fine-print text-muted-foreground">{t('customCharts:ReviewerEditModal.Hint')}</div>
 
-        <div className="row g-2">
-          <div className="col-md-6">
-            <label className="form-label fw-semibold small">{t('customCharts:ReviewerEditModal.TitleLabel')}</label>
+        <div className="flow-row gap-2">
+          <div className="md:w-1/2">
+            <label className="field-label font-semibold fine-print">{t('customCharts:ReviewerEditModal.TitleLabel')}</label>
             <input
               type="text"
-              className="form-control form-control-sm"
+              className="field field-compact"
               maxLength={256}
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
             />
           </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold small">{t('customCharts:ReviewerEditModal.ArtistLabel')}</label>
+          <div className="md:w-1/2">
+            <label className="field-label font-semibold fine-print">{t('customCharts:ReviewerEditModal.ArtistLabel')}</label>
             <input
               type="text"
-              className="form-control form-control-sm"
+              className="field field-compact"
               maxLength={256}
               value={artist}
               onChange={(e) => setArtist(e.target.value)}
             />
           </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold small">{t('customCharts:ReviewerEditModal.DesignerLabel')}</label>
+          <div className="md:w-1/2">
+            <label className="field-label font-semibold fine-print">{t('customCharts:ReviewerEditModal.DesignerLabel')}</label>
             <input
               type="text"
-              className="form-control form-control-sm"
+              className="field field-compact"
               maxLength={256}
               value={designer}
               onChange={(e) => setDesigner(e.target.value)}
             />
           </div>
-          <div className="col-md-3">
-            <label className="form-label fw-semibold small">{t('customCharts:ReviewerEditModal.ChartTypeLabel')}</label>
+          <div className="md:w-1/4">
+            <label className="field-label font-semibold fine-print">{t('customCharts:ReviewerEditModal.ChartTypeLabel')}</label>
             <select
-              className="form-select form-select-sm"
+              className="field-select field-compact"
               value={chartType}
               onChange={(e) => setChartType(Number(e.target.value))}
             >
@@ -132,11 +132,11 @@ export function ReviewerEditChartModal({
               <option value={CUSTOM_CHART_TYPE.Standard}>{t('customCharts:ChartType.0')}</option>
             </select>
           </div>
-          <div className="col-md-3">
-            <label className="form-label fw-semibold small">{t('customCharts:ReviewerEditModal.DurationLabel')}</label>
+          <div className="md:w-1/4">
+            <label className="field-label font-semibold fine-print">{t('customCharts:ReviewerEditModal.DurationLabel')}</label>
             <input
               type="number"
-              className="form-control form-control-sm"
+              className="field field-compact"
               min={0}
               value={durationSeconds}
               onChange={(e) => setDurationSeconds(e.target.value)}
@@ -145,14 +145,14 @@ export function ReviewerEditChartModal({
         </div>
 
         <div>
-          <label className="form-label fw-semibold small mb-1">{t('customCharts:ReviewerEditModal.LevelsLabel')}</label>
-          <div className="row g-2">
+          <label className="field-label font-semibold fine-print mb-1">{t('customCharts:ReviewerEditModal.LevelsLabel')}</label>
+          <div className="flow-row gap-2">
             {DIFF_SLOT_LABELS.map((slot, idx) => (
-              <div className="col" key={slot}>
-                <div className="text-muted mb-1" style={{ fontSize: '0.72rem' }}>{slot}</div>
+              <div className="flex-1 min-w-0" key={slot}>
+                <div className="text-muted-foreground mb-1" style={{ fontSize: '0.72rem' }}>{slot}</div>
                 <input
                   type="text"
-                  className="form-control form-control-sm"
+                  className="field field-compact"
                   maxLength={12}
                   value={levels[idx] ?? ''}
                   onChange={(e) =>
@@ -165,32 +165,32 @@ export function ReviewerEditChartModal({
         </div>
 
         <div>
-          <label className="form-label fw-semibold small">{t('customCharts:ReviewerEditModal.MajdataUrlLabel')}</label>
+          <label className="field-label font-semibold fine-print">{t('customCharts:ReviewerEditModal.MajdataUrlLabel')}</label>
           <input
             type="url"
-            className="form-control form-control-sm"
+            className="field field-compact"
             value={majdataUrl}
             onChange={(e) => setMajdataUrl(e.target.value)}
           />
         </div>
 
-        <div className="form-check">
+        <div className="flex items-center gap-2">
           <input
             id="reviewerEditHasVideo"
             type="checkbox"
-            className="form-check-input"
+            className="field-check"
             checked={hasVideo}
             onChange={(e) => setHasVideo(e.target.checked)}
           />
-          <label className="form-check-label small" htmlFor="reviewerEditHasVideo">
+          <label className="field-label mb-0 fine-print" htmlFor="reviewerEditHasVideo">
             {t('customCharts:ReviewerEditModal.HasVideoLabel')}
           </label>
         </div>
 
         <div>
-          <label className="form-label fw-semibold small">{t('customCharts:ReviewerEditModal.NoteLabel')}</label>
+          <label className="field-label font-semibold fine-print">{t('customCharts:ReviewerEditModal.NoteLabel')}</label>
           <textarea
-            className="form-control form-control-sm"
+            className="field field-compact"
             rows={2}
             maxLength={2000}
             value={submitterNote}
@@ -198,15 +198,15 @@ export function ReviewerEditChartModal({
           />
         </div>
 
-        <div className="d-flex justify-content-end gap-2">
-          <button type="button" className="btn btn-outline-secondary btn-sm" onClick={onClose} disabled={submitting}>
+        <div className="flex justify-end gap-2">
+          <button type="button" className="action action-outline-secondary action-compact" onClick={onClose} disabled={submitting}>
             {t('customCharts:ReviewerEditModal.Cancel')}
           </button>
-          <button type="submit" className="btn btn-primary btn-sm" disabled={submitting}>
+          <button type="submit" className="action action-primary action-compact" disabled={submitting}>
             {t('customCharts:ReviewerEditModal.Save')}
           </button>
         </div>
       </form>
-    </BModal>
+    </AppDialog>
   );
 }

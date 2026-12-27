@@ -279,7 +279,7 @@ async function installFixtureApi(
 async function installStorage(
   context: BrowserContext,
   colorTheme: 'light' | 'dark',
-  themeFamily: 'legacy' | 'liquefy' | 'animal-island' = 'legacy',
+  themeFamily: 'legacy' | 'liquefy' | 'animal-island' | 'ba' = 'legacy',
   overrides: { account?: unknown; user?: unknown } = {},
 ) {
   await context.addInitScript(
@@ -314,10 +314,52 @@ async function openPair(context: BrowserContext) {
   return { legacy, react };
 }
 
+for (const family of ['legacy', 'liquefy', 'animal-island', 'ba'] as const) {
+  test(`the admin event table scrolls within the available page width in ${family}`, async ({ context, page }) => {
+    await installFixtureApi(context);
+    await installStorage(context, 'dark', family);
+    const longTitle = "Shooter's Dream 《bitter flavor/7EVENDAYS⇔HOLIDAYS》";
+    await context.route(new URL('/api/game/ongeki/tech-challenge-event', REACT_ORIGIN).href, (route) =>
+      route.fulfill({ json: [{
+        id: 1600931701,
+        name: longTitle,
+        chapterId: 99153,
+        chapterName: longTitle,
+        type: 1,
+        kopId: 0,
+        startDate: '2026-12-01T09:00:00+08:00',
+        endDate: '2026-12-31T23:00:00+08:00',
+        songCount: 1,
+      }] }),
+    );
+
+    await page.goto(`${REACT_ORIGIN}/admin`, { waitUntil: 'domcontentloaded' });
+    await page.getByRole('button', { name: '音击活动', exact: true }).click();
+    const region = page.getByRole('region', { name: '音击活动', exact: true });
+    await expect(region.getByRole('cell', { name: longTitle, exact: true })).toBeVisible();
+
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await region.scrollIntoViewIfNeeded();
+      const dimensions = await region.evaluate((element) => ({
+        pageWidth: document.documentElement.scrollWidth,
+        tableOverflows: element.scrollWidth > element.clientWidth,
+        withinMain: element.clientWidth <= element.closest('main')!.clientWidth,
+      }));
+      expect(dimensions).toEqual({ pageWidth: width, tableOverflows: true, withinMain: true });
+      await region.evaluate((element) => { element.scrollLeft = 0; });
+      await region.focus();
+      await expect(region).toBeFocused();
+      await page.keyboard.press('ArrowRight');
+      await expect.poll(() => region.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+    }
+  });
+}
+
 async function settleUsers(page: Page) {
   await page.getByRole('heading', { name: '管理员' }).waitFor({ state: 'visible', timeout: 30_000 });
-  await expect(page.locator('.row-cols-xl-3 .card-btn')).toHaveCount(PAGE_SIZE, { timeout: 30_000 });
-  await expect(page.locator('.progress.fixed-top')).toHaveCount(0, { timeout: 30_000 });
+  await expect(page.locator(':is(.row-cols-xl-3 .card-btn, .admin-user-grid .interactive-panel)')).toHaveCount(PAGE_SIZE, { timeout: 30_000 });
+  await expect(page.locator(':is(.progress.fixed-top, .loading-line)')).toHaveCount(0, { timeout: 30_000 });
   await page.evaluate(async () => {
     await document.fonts.ready;
     window.scrollTo(0, 0);
@@ -327,7 +369,7 @@ async function settleUsers(page: Page) {
 
 async function openFirstUserDetail(page: Page): Promise<Locator> {
   await settleUsers(page);
-  await page.locator('.row-cols-xl-3 .card-btn').first().click();
+  await page.locator(':is(.row-cols-xl-3 .card-btn, .admin-user-grid .interactive-panel)').first().click();
   const detail = page.getByRole('dialog').first();
   await expect(detail).toContainText('Fixture Passkey');
   return detail;
@@ -422,14 +464,14 @@ test.describe('Admin page parity and safety', () => {
     await Promise.all([settleUsers(pages.legacy), settleUsers(pages.react)]);
 
     for (const page of [pages.legacy, pages.react]) {
-      await page.locator('.pagination').first().getByText('2', { exact: true }).click();
-      await expect(page.locator('.row-cols-xl-3 .card-btn')).toHaveCount(1);
-      await expect(page.locator('.row-cols-xl-3 .card-btn')).toContainText('fixture-user-13');
+      await page.locator(':is(.pagination, .pager)').first().getByText('2', { exact: true }).click();
+      await expect(page.locator(':is(.row-cols-xl-3 .card-btn, .admin-user-grid .interactive-panel)')).toHaveCount(1);
+      await expect(page.locator(':is(.row-cols-xl-3 .card-btn, .admin-user-grid .interactive-panel)')).toContainText('fixture-user-13');
       await page.locator('select').first().selectOption('username');
       await page.getByPlaceholder('搜索内容').fill('fixture-user-01');
       await page.getByRole('button', { name: '搜索', exact: true }).click();
-      await expect(page.locator('.row-cols-xl-3 .card-btn')).toHaveCount(1);
-      await page.locator('.row-cols-xl-3 .card-btn').click();
+      await expect(page.locator(':is(.row-cols-xl-3 .card-btn, .admin-user-grid .interactive-panel)')).toHaveCount(1);
+      await page.locator(':is(.row-cols-xl-3 .card-btn, .admin-user-grid .interactive-panel)').click();
       const detail = page.getByRole('dialog').first();
       await expect(detail).toBeVisible();
       await expect(detail).toContainText('2026-02-03 10:25');
@@ -541,7 +583,7 @@ test.describe('Admin page parity and safety', () => {
     await compare(legacyKeychip, reactKeychip, testInfo, 'admin-keychip');
 
     for (const page of [pages.legacy, pages.react]) {
-      await page.locator('.pagination').getByText('2', { exact: true }).click();
+      await page.locator(':is(.pagination, .pager)').getByText('2', { exact: true }).click();
       await expect(page.locator('tbody tr')).toHaveCount(1);
       await page.getByPlaceholder('按 Keychip ID 搜索').fill('A39E01A0001');
       await page.getByRole('button', { name: '搜索', exact: true }).click();
@@ -613,7 +655,7 @@ test.describe('Admin page parity and safety', () => {
     await expect.poll(() => audit.writes.some((write) => write.path === '/api/admin/eula/draft')).toBe(true);
 
     await page.getByRole('button', { name: '用户', exact: true }).click();
-    await page.locator('.row-cols-xl-3 .card-btn').first().click();
+    await page.locator(':is(.row-cols-xl-3 .card-btn, .admin-user-grid .interactive-panel)').first().click();
     const detail = page.getByRole('dialog');
     await expect(detail).toContainText('Fixture Passkey');
 
@@ -817,7 +859,7 @@ test.describe('Admin page parity and safety', () => {
       const layout = await iframe.evaluate((element) => {
         const body = element.parentElement;
         const main = body?.parentElement;
-        const header = main?.querySelector<HTMLElement>('.modal-header');
+        const header = main?.querySelector<HTMLElement>('.dialog-heading');
         return {
           frameTop: element.getBoundingClientRect().top,
           headerBottom: header?.getBoundingClientRect().bottom ?? Number.NaN,
@@ -954,7 +996,7 @@ test.describe('Admin page parity and safety', () => {
     await page.goto(`${REACT_ORIGIN}/admin`, { waitUntil: 'domcontentloaded' });
     await settleUsers(page);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'liquefy');
-    await page.locator('.row-cols-xl-3 .card-btn').first().click();
+    await page.locator(':is(.row-cols-xl-3 .card-btn, .admin-user-grid .interactive-panel)').first().click();
     await expect(page.getByRole('dialog')).toContainText('卡片与游戏档案');
     await page.getByRole('dialog').getByRole('button', { name: '原始 JSON' }).click();
     await expect(page.locator('[role="dialog"]:visible')).toHaveCount(2);

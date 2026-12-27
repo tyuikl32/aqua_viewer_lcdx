@@ -1,7 +1,7 @@
+import { ActionButton } from '@/components/shared/Actions';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronUp, ChevronDown, DashLg } from 'react-bootstrap-icons';
-import { BModal } from '@/components/shared/BModal';
+import { AppDialog } from '@/components/shared/AppDialog';
 import { api } from '@/lib/api/client';
 import { notice } from '@/lib/message';
 import { getCurrentUser } from '@/lib/user';
@@ -30,8 +30,8 @@ export function OngekiRivalPage() {
         setRivalList(rivalList ?? []);
         setLoadingRival(false);
       })
-      .catch(() => {
-        notice(t('Ongeki.RivalListPage.LoadFailed'));
+      .catch((error) => {
+        notice(`get rival list failed : ${error}`);
         setLoadingRival(false);
       });
 
@@ -41,8 +41,8 @@ export function OngekiRivalPage() {
         setMyProfile(data);
         setLoadingProfile(false);
       })
-      .catch(() => {
-        notice(t('Common.OperationFailed'));
+      .catch((error) => {
+        notice(String(error));
         setLoadingProfile(false);
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -52,10 +52,10 @@ export function OngekiRivalPage() {
     void api
       .delete('api/game/ongeki/rival', { rivalUserId })
       .then(() => {
-        notice(t('Ongeki.RivalListPage.DeleteSuccess', { id: rivalUserId }));
+        notice(`(id:${rivalUserId}) delete successfully.`);
         setRivalList((list) => list.filter((item) => item.rivalUserId !== rivalUserId));
       })
-      .catch(() => notice(t('Ongeki.RivalListPage.DeleteFailed')));
+      .catch((error) => notice(`remove rival failed : ${error}`));
   }
 
   function addRival() {
@@ -66,26 +66,26 @@ export function OngekiRivalPage() {
           const statusCode: number = data.status.code;
           if (statusCode === StatusCode.OK && data.data) {
             setRivalList((list) => [...list, data.data]);
-            notice(t('Ongeki.RivalListPage.AddSuccess', { id: data.data.rivalUserId }));
+            notice(`Add rival (id:${data.data.rivalUserId}) successfully.`);
           } else if (statusCode === StatusCode.RIVAL_SELF) {
-            notice(t('Ongeki.RivalListPage.CannotAddSelf'), 'danger');
+            notice(`Can't add your self as an rival`, 'danger');
           } else if (statusCode === StatusCode.RIVAL_ALREADY_ADDED) {
-            notice(t('Ongeki.RivalListPage.AlreadyAdded'), 'danger');
+            notice(`Rival already added`, 'danger');
           } else if (statusCode === StatusCode.RIVAL_NOTFOUND) {
-            notice(t('Ongeki.RivalListPage.NotFound'), 'danger');
+            notice(`Rival not found`, 'danger');
           } else {
-            notice(t('Ongeki.RivalListPage.AddFailed'), 'danger');
+            notice(data.status.message, 'danger');
           }
         }
       })
-      .catch(() => notice(t('Ongeki.RivalListPage.AddFailed')));
+      .catch((error) => notice(`add rival failed : ${error}`));
   }
 
   const rivalCard = (item: OngekiRival, isMe: boolean) => (
-    <div className="card mb-3">
-      <div className="card-header fw-bold">{fullWidth(item.rivalUserName)}</div>
-      <div className="card-body p-2">
-        <div className="profile-container hstack gap-2">
+    <div className="panel mb-4">
+      <div className="panel-header font-bold">{fullWidth(item.rivalUserName)}</div>
+      <div className="panel-body p-2">
+        <div className="profile-container inline-row gap-2">
           {enableImages && (
             <img
               className="profile-icon"
@@ -115,13 +115,13 @@ export function OngekiRivalPage() {
           </table>
         </div>
       </div>
-      <div className="card-footer">
+      <div className="panel-footer">
         {!isMe && (
-          <a className="float-start cursor-pointer text-danger fw-bold small" onClick={() => setRemoving(item)}>
+          <a className="float-start cursor-pointer text-destructive font-bold fine-print" onClick={() => setRemoving(item)}>
             {t('Ongeki.RivalPage.Remove')}
           </a>
         )}
-        <div className="float-end fw-bold small">
+        <div className="float-end font-bold fine-print">
           {t('Ongeki.RivalPage.LastPlay')}
           {t('Common.Colon')}
           {new Date(item.lastPlayDate).toLocaleDateString()}
@@ -131,37 +131,37 @@ export function OngekiRivalPage() {
   );
 
   const loadingPlaceholder = (
-    <div className="card mb-3 placeholder-wave">
-      <div className="card-header">
-        <span className="placeholder" style={{ width: '6em' }} />
+    <div className="panel mb-4 skeleton-wave">
+      <div className="panel-header">
+        <span className="skeleton-block" style={{ width: '6em' }} />
       </div>
-      <div className="card-body p-2">
-        <div className="hstack gap-2">
-          <img className="placeholder profile-icon" alt="" />
+      <div className="panel-body p-2">
+        <div className="inline-row gap-2">
+          <img className="skeleton-block profile-icon" alt="" />
           <table className="profile-table">
             <tbody>
               <tr>
                 <th>
-                  <span className="placeholder" style={{ width: '1em' }} />
+                  <span className="skeleton-block" style={{ width: '1em' }} />
                 </th>
                 <td>
-                  <span className="placeholder" style={{ width: '5em' }} />
+                  <span className="skeleton-block" style={{ width: '5em' }} />
                 </td>
               </tr>
               <tr>
                 <th>
-                  <span className="placeholder" style={{ width: '3em' }} />
+                  <span className="skeleton-block" style={{ width: '3em' }} />
                 </th>
                 <td>
-                  <span className="placeholder" style={{ width: '2em' }} />
+                  <span className="skeleton-block" style={{ width: '2em' }} />
                 </td>
               </tr>
               <tr>
                 <th>
-                  <span className="placeholder" style={{ width: '3em' }} />
+                  <span className="skeleton-block" style={{ width: '3em' }} />
                 </th>
                 <td>
-                  <span className="placeholder" style={{ width: '3em' }} />
+                  <span className="skeleton-block" style={{ width: '3em' }} />
                 </td>
               </tr>
             </tbody>
@@ -175,50 +175,48 @@ export function OngekiRivalPage() {
     <div className="content">
       <h1 className="page-heading">{t('Ongeki.RivalPage.Title')}</h1>
 
-      <div className="input-group">
+      <div className="field-group">
         <input
           type="text"
-          className="form-control form-control mb-3"
+          className="field field mb-4"
           placeholder={t('Ongeki.RivalPage.IDInputPlaceholder')}
           value={inputAddRivalUserId}
           onChange={(e) => setInputAddRivalUserId(e.target.value)}
         />
-        <button className="btn btn-primary mb-3" type="button" onClick={addRival}>
+        <ActionButton variant="primary" className="mb-4" type="button" onClick={addRival}>
           {t('Ongeki.RivalPage.AddRival')}
-        </button>
+        </ActionButton>
       </div>
 
       {loadingProfile && loadingPlaceholder}
       {myProfile && rivalCard(myProfile, true)}
 
-      <h3 className="mb-3">{t('Ongeki.RivalPage.RivalList')}</h3>
+      <h3 className="mb-4">{t('Ongeki.RivalPage.RivalList')}</h3>
       {loadingRival && loadingPlaceholder}
       {!loadingRival && rivalList.length === 0 && (
         <div>
-          <span className="text-secondary ms-2">{t('Ongeki.RivalPage.Empty')}</span>
+          <span className="text-subdued ms-2">{t('Ongeki.RivalPage.Empty')}</span>
         </div>
       )}
       {rivalList.map((item) => rivalCard(item, false))}
 
-      <BModal open={!!removing} onClose={() => setRemoving(null)} title={t('Ongeki.RivalPage.Remove')}>
+      <AppDialog open={!!removing} onClose={() => setRemoving(null)} title={t('Ongeki.RivalPage.Remove')}>
         <form>
-          <div className="d-grid">
-            <p className="mb-3 ms-1">{t('Ongeki.RivalPage.RemoveTip')}</p>
-            <button
+          <div className="grid">
+            <p className="mb-4 ms-1">{t('Ongeki.RivalPage.RemoveTip')}</p>
+            <ActionButton
               type="button"
-              className="btn btn-danger btn-sm"
+              variant="danger" size="sm"
               onClick={() => {
                 if (removing) removeRival(removing.rivalUserId);
                 setRemoving(null);
               }}
             >
               {t('Common.OK')}
-            </button>
+            </ActionButton>
           </div>
         </form>
-      </BModal>
+      </AppDialog>
     </div>
   );
 }
-
-export const __ongekiRankingIcons = { ChevronUp, ChevronDown, DashLg };

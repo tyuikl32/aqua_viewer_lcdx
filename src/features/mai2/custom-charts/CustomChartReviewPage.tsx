@@ -75,17 +75,17 @@ export function CustomChartReviewPage() {
 
   return (
     <div className="container-fluid px-0">
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
         <div>
           <h1 className="page-heading mb-1">{t('customCharts:ReviewPage.Title')}</h1>
-          <div className="text-muted small">{t('customCharts:ReviewPage.Subtitle')}</div>
+          <div className="text-muted-foreground fine-print">{t('customCharts:ReviewPage.Subtitle')}</div>
         </div>
-        <Link to="/mai2/custom-charts" className="btn btn-outline-secondary btn-sm">
+        <Link to="/mai2/custom-charts" className="action action-outline-secondary action-compact">
           {t('customCharts:MinePage.BackToList')}
         </Link>
       </div>
 
-      <ul className="nav nav-tabs mb-3">
+      <ul className="tab-strip mb-3">
         {(
           [
             ['pendingReview', 'customCharts:ReviewPage.TabPendingReview'],
@@ -95,10 +95,10 @@ export function CustomChartReviewPage() {
             ['all', 'customCharts:ReviewPage.TabAll'],
           ] as Array<[QueueTab, string]>
         ).map(([key, labelKey]) => (
-          <li className="nav-item" key={key}>
+          <li className="" key={key}>
             <button
               type="button"
-              className={`nav-link${tab === key ? ' active' : ''}`}
+              className={`tab-button${tab === key ? 'active' : ''}`}
               onClick={() => {
                 setPage(1);
                 setTab(key);
@@ -111,15 +111,15 @@ export function CustomChartReviewPage() {
       </ul>
 
       {loading && items.length === 0 ? (
-        <div className="text-muted py-4 text-center">Loading...</div>
+        <div className="text-muted-foreground py-4 text-center">Loading...</div>
       ) : items.length === 0 ? (
-        <div className="card">
-          <div className="card-body text-center text-muted py-4">
+        <div className="panel">
+          <div className="panel-body text-center text-muted-foreground py-4">
             {t('customCharts:ReviewPage.Empty')}
           </div>
         </div>
       ) : (
-        <div className="d-flex flex-column gap-2">
+        <div className="flex flex-col gap-2">
           {items.map((chart) => (
             <CustomChartCard
               key={chart.id}
@@ -131,7 +131,7 @@ export function CustomChartReviewPage() {
                   chart.packageStatus === CHART_PACKAGE_STATUS.Failed) ? (
                   <button
                     type="button"
-                    className="btn btn-sm btn-success"
+                    className="action action-success action-compact"
                     onClick={() => void handleQueuePackage(chart.id)}
                   >
                     {t('customCharts:ReviewPage.QueuePackage')}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ExclamationTriangleFill, InfoCircleFill } from 'react-bootstrap-icons';
+import { Info, TriangleAlert } from 'lucide-react';
 import { CardQrPanel } from '@/features/cards/CardQrPanel';
 import { decodeGuofuCardId } from '@/lib/guofuCard';
 import { loadUser, userStore } from '@/lib/user';
@@ -42,25 +42,25 @@ export function PlayerQrPage() {
     <div className="content">
       <h1 className="page-heading">{t('PlayerQrPage.Title')}</h1>
 
-      <div className="hstack alert alert-info" role="alert">
-        <InfoCircleFill className="me-2" />
+      <div className="inline-row notice notice-info" role="alert">
+        <Info size="1em" className="me-2 shrink-0" />
         <div>
           {t('PlayerQrPage.Intro')}
           {/* 说清这个码能证明什么：只证明卡归属，不证明有游戏档案 */}
-          <div className="small mt-1">{t('PlayerQrPage.ScopeNote')}</div>
+          <div className="fine-print mt-1">{t('PlayerQrPage.ScopeNote')}</div>
         </div>
       </div>
 
       {loaded && eligible.length === 0 && (
-        <div className="hstack alert alert-warning" role="alert">
-          <ExclamationTriangleFill className="me-2" />
+        <div className="inline-row notice notice-warning" role="alert">
+          <TriangleAlert size="1em" className="me-2 shrink-0" />
           <div>{cards.length === 0 ? t('PlayerQrPage.NoCard') : t('PlayerQrPage.UnsupportedCard')}</div>
         </div>
       )}
 
       {eligible.map((card) => (
         <div className="mb-4" key={card.id}>
-          <div className="small text-secondary mb-2">
+          <div className="fine-print text-muted-foreground mb-2">
             {t(card.default ? 'PlayerQrPage.CardLabelPrimary' : 'PlayerQrPage.CardLabelSecondary')}
             {t('Common.Colon')}
             <code className="ms-1">({maskLuid(card.luid)})</code>

@@ -1,3 +1,4 @@
+﻿import { ActionButton, DismissButton } from '@/components/shared/Actions';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -34,12 +35,12 @@ function errorText(error: unknown) {
 
 function InfoTable({ rows }: { rows: Array<[string, ReactNode]> }) {
   return (
-    <div className="table-responsive mb-3">
-      <table className="table table-sm small mb-0"><tbody>
+    <div className="table-scroll mb-4">
+      <table className="data-table dense-table fine-print mb-0"><tbody>
         {rows.map(([label, value]) => (
           <tr key={label}>
-            <th scope="row" className="text-nowrap text-secondary fw-normal">{label}</th>
-            <td className="text-break">{value ?? '—'}</td>
+            <th scope="row" className="whitespace-nowrap text-muted-foreground font-normal">{label}</th>
+            <td className="wrap-anywhere">{value ?? '—'}</td>
           </tr>
         ))}
       </tbody></table>
@@ -94,23 +95,23 @@ function PlaylogDetailDialog({ item, onClose }: { item: AdminPlaylogSummary; onC
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent
         aria-describedby={undefined}
-        className="admin-dialog-content compat-modal compat-lg compat-scrollable bg-popover text-popover-foreground"
-        overlayClassName="admin-dialog-overlay modal-backdrop fade show"
+        className="admin-dialog-content dialog-panel wide-frame max-h-[calc(100dvh-3.5rem)] overflow-hidden p-0 gap-0 bg-popover text-popover-foreground"
+        overlayClassName="admin-dialog-overlay dialog-shade"
         overlayUnstyled
         showCloseButton={false}
       >
-        <div className="modal-header flex-shrink-0">
+        <div className="dialog-heading shrink-0">
           <DialogTitle asChild unstyled>
-            <h5 className="modal-title">{t('AdminPage.Playlogs.DetailTitle', { game: GAME_LABELS[item.game], id: item.id })}</h5>
+            <h5 className="dialog-caption">{t('AdminPage.Playlogs.DetailTitle', { game: GAME_LABELS[item.game], id: item.id })}</h5>
           </DialogTitle>
-          <button type="button" className="btn-close shadow-none" aria-label={t('AdminPage.Playlogs.CloseDetail')} onClick={onClose} />
+          <DismissButton aria-label={t('AdminPage.Playlogs.CloseDetail')} onClick={onClose} />
         </div>
-        <div className="modal-body overflow-y-auto">
-          {!data && !error && <p role="status" className="text-secondary mb-0">{t('AdminPage.Playlogs.LoadingDetail')}</p>}
+        <div className="dialog-body overflow-y-auto">
+          {!data && !error && <p role="status" className="text-muted-foreground mb-0">{t('AdminPage.Playlogs.LoadingDetail')}</p>}
           {error && (
-            <div className="alert alert-danger mb-0" role="alert">
+            <div className="notice notice-danger mb-0" role="alert">
               {error}
-              <button type="button" className="btn btn-outline-danger btn-sm ms-2" onClick={() => setAttempt(attempt + 1)}>{t('AdminPage.Playlogs.Retry')}</button>
+              <ActionButton variant="outline-danger" size="sm" className="ms-2" onClick={() => setAttempt(attempt + 1)}>{t('AdminPage.Playlogs.Retry')}</ActionButton>
             </div>
           )}
           {data && (
@@ -121,7 +122,7 @@ function PlaylogDetailDialog({ item, onClose }: { item: AdminPlaylogSummary; onC
                 [t('AdminPage.Playlogs.Field.LoginName'), data.aquaAccount.username],
                 [t('AdminPage.Playlogs.Field.Nickname'), data.aquaAccount.name],
                 [t('AdminPage.Playlogs.Field.Email'), data.aquaAccount.email],
-              ]} /> : <p className="small text-secondary">{t('AdminPage.Playlogs.NotBoundAqua')}</p>}
+              ]} /> : <p className="fine-print text-muted-foreground">{t('AdminPage.Playlogs.NotBoundAqua')}</p>}
               <h6>{t('AdminPage.Playlogs.Section.CurrentProfile')}</h6>
               {profile ? <InfoTable rows={[
                 [t('AdminPage.Playlogs.Field.GameUserName'), profile.userName],
@@ -130,7 +131,7 @@ function PlaylogDetailDialog({ item, onClose }: { item: AdminPlaylogSummary; onC
                 ['Rating', data.game === 'maimai2' ? profile.playerRating : (profile.playerRating / 100).toFixed(2)],
                 [t('AdminPage.Playlogs.Field.LastKeychipId'), profile.lastClientId],
                 [t('AdminPage.Playlogs.Field.LastPlace'), profile.lastPlaceName],
-              ]} /> : <p className="small text-secondary">{t('AdminPage.Playlogs.ProfileGone')}</p>}
+              ]} /> : <p className="fine-print text-muted-foreground">{t('AdminPage.Playlogs.ProfileGone')}</p>}
               <h6>{t('AdminPage.Playlogs.Section.SinglePlaylog')}</h6>
               <InfoTable rows={[
                 [t('AdminPage.Playlogs.Field.DbId'), data.id],
@@ -142,9 +143,9 @@ function PlaylogDetailDialog({ item, onClose }: { item: AdminPlaylogSummary; onC
                 [t('AdminPage.Playlogs.Field.Place'), data.detail.placeName],
                 ...scoreRows(data),
               ]} />
-              <details className="border rounded p-2 small">
+              <details className="border rounded p-2 fine-print">
                 <summary>{t('AdminPage.Playlogs.RawJson')}</summary>
-                <pre className="small mb-0 mt-2">{JSON.stringify(data, null, 2)}</pre>
+                <pre className="fine-print mb-0 mt-2">{JSON.stringify(data, null, 2)}</pre>
               </details>
             </>
           )}
@@ -198,10 +199,10 @@ export function AdminPlaylogs() {
   return (
     <section aria-label={t('AdminPage.Playlogs.SectionLabel')}>
       <form className="mb-2" onSubmit={(event) => { event.preventDefault(); search(); }}>
-        <div className="row g-1 mb-2">
-          <div className="col-12 col-sm-3">
-            <label className="form-label small" htmlFor="playlog-game">{t('AdminPage.Playlogs.Game')}</label>
-            <select id="playlog-game" className="form-select form-select-sm" value={game} onChange={(event) => {
+        <div className="flow-row gap-1 mb-2">
+          <div className="w-full sm:w-[calc(25%-0.25rem)]">
+            <label className="field-label fine-print" htmlFor="playlog-game">{t('AdminPage.Playlogs.Game')}</label>
+            <select id="playlog-game" className="field-select field-compact" value={game} onChange={(event) => {
               const next = event.target.value as AdminPlaylogGame;
               setGame(next);
               setValidation('');
@@ -213,9 +214,9 @@ export function AdminPlaylogs() {
               {Object.entries(GAME_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select>
           </div>
-          <div className="col-12 col-sm-3">
-            <label className="form-label small" htmlFor="playlog-field">{t('AdminPage.Playlogs.SearchField')}</label>
-            <select id="playlog-field" className="form-select form-select-sm" value={field} onChange={(event) => {
+          <div className="w-full sm:w-[calc(25%-0.25rem)]">
+            <label className="field-label fine-print" htmlFor="playlog-field">{t('AdminPage.Playlogs.SearchField')}</label>
+            <select id="playlog-field" className="field-select field-compact" value={field} onChange={(event) => {
               setField(event.target.value as AdminPlaylogSearchField);
               setValidation('');
             }}>
@@ -224,38 +225,38 @@ export function AdminPlaylogs() {
               ))}
             </select>
           </div>
-          <div className="col-12 col-sm-6">
-            <label className="form-label small" htmlFor="playlog-value">{t('AdminPage.Playlogs.SearchValue')}</label>
+          <div className="w-full sm:w-[calc(50%-0.25rem)]">
+            <label className="field-label fine-print" htmlFor="playlog-value">{t('AdminPage.Playlogs.SearchValue')}</label>
             <input
-              id="playlog-value" className="form-control form-control-sm" placeholder={t('AdminPage.Playlogs.SearchValuePlaceholder')}
+              id="playlog-value" className="field field-compact" placeholder={t('AdminPage.Playlogs.SearchValuePlaceholder')}
               value={value} aria-invalid={Boolean(validation)} aria-describedby={validation ? 'playlog-validation' : undefined}
               inputMode={['id', 'extId', 'playLogId'].includes(field) ? 'numeric' : 'text'}
               onChange={(event) => { setValue(event.target.value); setValidation(''); }}
             />
           </div>
         </div>
-        {field === 'keychipId' && <p className="small text-secondary mb-2">{t('AdminPage.Playlogs.Hint.KeychipId')}</p>}
-        {field === 'accessCode' && <p className="small text-secondary mb-2">{t('AdminPage.Playlogs.Hint.AccessCode')}</p>}
-        {field === 'userName' && <p className="small text-secondary mb-2">{t('AdminPage.Playlogs.Hint.UserName')}</p>}
-        {validation && <p className="small text-danger mb-2" id="playlog-validation" role="alert">{validation}</p>}
-        <button type="submit" className="btn btn-primary btn-sm w-100">{t('AdminPage.Playlogs.Search')}</button>
+        {field === 'keychipId' && <p className="fine-print text-muted-foreground mb-2">{t('AdminPage.Playlogs.Hint.KeychipId')}</p>}
+        {field === 'accessCode' && <p className="fine-print text-muted-foreground mb-2">{t('AdminPage.Playlogs.Hint.AccessCode')}</p>}
+        {field === 'userName' && <p className="fine-print text-muted-foreground mb-2">{t('AdminPage.Playlogs.Hint.UserName')}</p>}
+        {validation && <p className="fine-print text-destructive mb-2" id="playlog-validation" role="alert">{validation}</p>}
+        <ActionButton type="submit" variant="primary" size="sm" className="w-full">{t('AdminPage.Playlogs.Search')}</ActionButton>
       </form>
 
-      {!query && <p className="small text-secondary">{t('AdminPage.Playlogs.Prompt')}</p>}
-      {query && <p className="small text-secondary text-break mb-2">{GAME_LABELS[query.game]} · {fieldLabel(query.field)}{t('Common.Colon')}{query.value}</p>}
-      {loading && <p role="status" className="small text-secondary">{t('AdminPage.Playlogs.Searching')}</p>}
-      {error && <div className="alert alert-danger" role="alert">
+      {!query && <p className="fine-print text-muted-foreground">{t('AdminPage.Playlogs.Prompt')}</p>}
+      {query && <p className="fine-print text-muted-foreground wrap-anywhere mb-2">{GAME_LABELS[query.game]} · {fieldLabel(query.field)}{t('Common.Colon')}{query.value}</p>}
+      {loading && <p role="status" className="fine-print text-muted-foreground">{t('AdminPage.Playlogs.Searching')}</p>}
+      {error && <div className="notice notice-danger" role="alert">
         {error}
-        <button type="button" className="btn btn-outline-danger btn-sm ms-2" onClick={() => { if (query) setQuery({ ...query }); }}>{t('AdminPage.Playlogs.Retry')}</button>
+        <ActionButton variant="outline-danger" size="sm" className="ms-2" onClick={() => { if (query) setQuery({ ...query }); }}>{t('AdminPage.Playlogs.Retry')}</ActionButton>
       </div>}
       {result && query && (
         <>
-          <p className="small text-secondary mb-2" role="status">{t('AdminPage.Playlogs.Total', { count: result.totalElements })}</p>
-          {result.content.length === 0 ? <div className="card"><div className="card-body small text-secondary">{t('AdminPage.Playlogs.NoRecords')}</div></div> : (
-            <div className="card mb-2">
-              <div className="table-responsive">
-                <table className="table table-sm table-hover small mb-0 align-middle" style={{ minWidth: 960 }}>
-                  <thead className="text-nowrap"><tr>
+          <p className="fine-print text-muted-foreground mb-2" role="status">{t('AdminPage.Playlogs.Total', { count: result.totalElements })}</p>
+          {result.content.length === 0 ? <div className="panel"><div className="panel-body fine-print text-muted-foreground">{t('AdminPage.Playlogs.NoRecords')}</div></div> : (
+            <div className="panel mb-2">
+              <div className="table-scroll">
+                <table className="data-table dense-table highlight-rows fine-print mb-0 align-middle" style={{ minWidth: 960 }}>
+                  <thead className="whitespace-nowrap"><tr>
                     <th>{t('AdminPage.Playlogs.Column.DbId')}</th>
                     <th>{t('AdminPage.Playlogs.Column.User')}</th>
                     <th>{t('AdminPage.Playlogs.Column.Card')}</th>
@@ -265,19 +266,19 @@ export function AdminPlaylogs() {
                     <th>{t('AdminPage.Playlogs.Column.Actions')}</th>
                   </tr></thead>
                   <tbody>{result.content.map((item) => <tr key={`${item.game}-${item.id}`}>
-                    <td className="text-nowrap">
+                    <td className="whitespace-nowrap">
                       {item.id}
-                      {item.game === 'maimai2' && <div className="text-secondary">{t('AdminPage.Playlogs.PlayLogIdLabel', { id: item.playLogId ?? '—' })}</div>}
+                      {item.game === 'maimai2' && <div className="text-muted-foreground">{t('AdminPage.Playlogs.PlayLogIdLabel', { id: item.playLogId ?? '—' })}</div>}
                     </td>
-                    <td className="text-break" style={{ minWidth: 160 }}>
+                    <td className="wrap-anywhere" style={{ minWidth: 160 }}>
                       <div>{item.userName ?? '—'}</div>
-                      {item.aquaAccount ? <div className="text-secondary">{t('AdminPage.Playlogs.AquaLabel', { username: item.aquaAccount.username })}<br />{item.aquaAccount.email}</div> : <span className="text-secondary">{t('AdminPage.Playlogs.NotBoundAqua')}</span>}
+                      {item.aquaAccount ? <div className="text-muted-foreground">{t('AdminPage.Playlogs.AquaLabel', { username: item.aquaAccount.username })}<br />{item.aquaAccount.email}</div> : <span className="text-muted-foreground">{t('AdminPage.Playlogs.NotBoundAqua')}</span>}
                     </td>
-                    <td className="text-nowrap">{t('AdminPage.Playlogs.ExtIdLabel', { id: item.extId ?? '—' })}<div className="font-monospace">{item.accessCode ?? '—'}</div></td>
-                    <td className="text-nowrap">{item.lastClientId ?? '—'}</td>
+                    <td className="whitespace-nowrap">{t('AdminPage.Playlogs.ExtIdLabel', { id: item.extId ?? '—' })}<div className="font-mono">{item.accessCode ?? '—'}</div></td>
+                    <td className="whitespace-nowrap">{item.lastClientId ?? '—'}</td>
                     <td>{item.musicId} / {item.level}</td>
-                    <td className="text-nowrap">{item.playDate ?? item.userPlayDate ?? '—'}</td>
-                    <td><button type="button" className="btn btn-outline-primary btn-sm text-nowrap" aria-label={t('AdminPage.Playlogs.ViewDetail', { id: item.id })} onClick={() => setSelected(item)}>{t('AdminPage.Playlogs.Detail')}</button></td>
+                    <td className="whitespace-nowrap">{item.playDate ?? item.userPlayDate ?? '—'}</td>
+                    <td><ActionButton variant="outline-primary" size="sm" className="whitespace-nowrap" aria-label={t('AdminPage.Playlogs.ViewDetail', { id: item.id })} onClick={() => setSelected(item)}>{t('AdminPage.Playlogs.Detail')}</ActionButton></td>
                   </tr>)}</tbody>
                 </table>
               </div>

@@ -189,13 +189,13 @@ export function CardQrPanel({
           : t('PlayerQrPage.Generate');
 
   return (
-    <div className="d-flex flex-column align-items-center">
+    <div className="flex flex-col items-center">
       {errorKey ? (
-        <div className="text-danger small text-center py-4">{t(errorKey)}</div>
+        <div className="text-destructive fine-print text-center py-6">{t(errorKey)}</div>
       ) : idle ? (
         /* 空闲态不占位：给一个明确的生成按钮，避免挂载即发请求 */
         <div
-          className="d-flex align-items-center justify-content-center rounded bg-body-tertiary text-secondary small"
+          className="flex items-center justify-center rounded-md bg-[var(--ui-muted-surface)] text-muted-foreground fine-print"
           style={{ width: QR_SIZE + 24, height: QR_SIZE + 24 }}
         >
           {t('PlayerQrPage.NotGenerated')}
@@ -203,34 +203,34 @@ export function CardQrPanel({
       ) : (
         /* 白底容器是硬约束：暗色主题下也必须让码是深模块 + 白底；禁掉点击特效避免遮挡扫码 */
         <div
-          className="bg-white d-flex align-items-center justify-content-center rounded"
+          className="bg-white flex items-center justify-center rounded-md"
           data-ba-fx="off"
           style={{ width: QR_SIZE + 24, height: QR_SIZE + 24 }}
         >
           {showQr && dataUrl ? (
             <img src={dataUrl} width={QR_SIZE} height={QR_SIZE} alt={t('PlayerQrPage.Title')} />
           ) : (
-            <span className="text-secondary small">{placeholder}</span>
+            <span className="text-muted-foreground fine-print">{placeholder}</span>
           )}
         </div>
       )}
 
       {showQr && (
-        <div className="mt-2 font-monospace">
+        <div className="mt-2 font-mono">
           {t('PlayerQrPage.Remaining', { time: formatRemain(remain) })}
         </div>
       )}
 
-      <div className="alert alert-warning small mt-3 mb-2 w-100 text-center">
-        <div className="fw-bold">{t('PlayerQrPage.WarningTitle')}</div>
+      <div className="notice notice-warning fine-print mt-4 mb-2 w-full text-center">
+        <div className="font-bold">{t('PlayerQrPage.WarningTitle')}</div>
         <div>{t('PlayerQrPage.WarningBody')}</div>
       </div>
 
-      <div className="text-secondary small text-center">{t('PlayerQrPage.Hint')}</div>
+      <div className="text-muted-foreground fine-print text-center">{t('PlayerQrPage.Hint')}</div>
 
-      <div className="hstack gap-2 mt-3">
+      <div className="inline-row gap-2 mt-4">
         <a
-          className={'btn btn-outline-secondary btn-sm' + (showQr ? '' : ' disabled')}
+          className={'action action-outline-secondary action-compact' + (showQr ? '' : ' pointer-events-none opacity-60')}
           href={showQr && dataUrl ? dataUrl : undefined}
           download={fileName}
           aria-disabled={!showQr}
@@ -239,7 +239,7 @@ export function CardQrPanel({
         </a>
         <button
           type="button"
-          className="btn btn-primary btn-sm"
+          className="action action-primary action-compact"
           disabled={busy || cooldownLeft > 0}
           onClick={() => void generate(false)}
         >

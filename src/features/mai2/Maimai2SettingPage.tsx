@@ -1,3 +1,4 @@
+import { ActionButton } from '@/components/shared/Actions';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api, lcdx } from '@/lib/api/client';
@@ -274,10 +275,10 @@ export function Maimai2SettingPage() {
       <h1 className="page-heading">{t('Maimai2.Setting.Title')}</h1>
       {profile && (
         <>
-          <div className="card mb-3">
-            <div className="card-header">{t('Maimai2.Setting.UserName')}</div>
-            <div className="card-body">
-              <h5 className="card-title">{t('Maimai2.Setting.UserNameTitle')}</h5>
+          <div className="panel mb-4">
+            <div className="panel-header">{t('Maimai2.Setting.UserName')}</div>
+            <div className="panel-body">
+              <h5 className="panel-title">{t('Maimai2.Setting.UserNameTitle')}</h5>
               <form onSubmit={(event) => event.preventDefault()}>
                 <input
                   value={userName}
@@ -286,24 +287,24 @@ export function Maimai2SettingPage() {
                     setUserNameTouched(true);
                   }}
                   type="text"
-                  className="form-control mb-3"
+                  className="field mb-4"
                   id="username"
                 />
               </form>
-              <div className="d-flex justify-content-between align-items-center">
-                <div className="text-muted small align-text-bottom">{t('Maimai2.Setting.UserNameSubTitle')}</div>
-                <a className="btn btn-primary" onClick={() => void changeUserName()}>
+              <div className="flex justify-between items-center">
+                <div className="text-muted-foreground fine-print align-text-bottom">{t('Maimai2.Setting.UserNameSubTitle')}</div>
+                <ActionButton variant="primary" onClick={() => void changeUserName()}>
                   {t('Maimai2.Setting.UserNameChangeButton')}
-                </a>
+                </ActionButton>
               </div>
             </div>
           </div>
 
-          <div className="card mb-3">
-            <div className="card-header">{t('Maimai2.Setting.UserIcon')}</div>
-            <div className="card-body">
-              <h5 className="card-title" />
-              <h5 className="card-text">
+          <div className="panel mb-4">
+            <div className="panel-header">{t('Maimai2.Setting.UserIcon')}</div>
+            <div className="panel-body">
+              <h5 className="panel-title" />
+              <h5>
                 {t('Maimai2.Setting.UserIconTips')}
                 <ul>
                   <li>
@@ -312,19 +313,19 @@ export function Maimai2SettingPage() {
                   <li>{t('Maimai2.Setting.UserIconLimit2')}</li>
                 </ul>
               </h5>
-              <div className="d-flex justify-content-between align-items-end">
-                <div className="text-muted small align-text-bottom">{t('Maimai2.Setting.UserIconSubTitle')}</div>
-                <a className="btn btn-primary" onClick={openPortraitDisabled}>
+              <div className="flex justify-between items-end">
+                <div className="text-muted-foreground fine-print align-text-bottom">{t('Maimai2.Setting.UserIconSubTitle')}</div>
+                <ActionButton variant="primary" onClick={openPortraitDisabled}>
                   {t('Maimai2.Setting.UserIconChangeButton')}
-                </a>
+                </ActionButton>
               </div>
             </div>
           </div>
 
-          <div className="card mb-3">
-            <div className="card-header">{t('Maimai2.Setting.RedemptionCode')}</div>
-            <div className="card-body">
-              <h5 className="card-title">{t('Maimai2.Setting.RedemptionCodeTitle')}</h5>
+          <div className="panel mb-4">
+            <div className="panel-header">{t('Maimai2.Setting.RedemptionCode')}</div>
+            <div className="panel-body">
+              <h5 className="panel-title">{t('Maimai2.Setting.RedemptionCodeTitle')}</h5>
               <form onSubmit={(event) => event.preventDefault()}>
                 <input
                   value={redeemCode}
@@ -333,15 +334,15 @@ export function Maimai2SettingPage() {
                     setRedeemTouched(true);
                   }}
                   type="text"
-                  className="form-control mb-3"
+                  className="field mb-4"
                   id="redeemCode"
                 />
               </form>
-              <div className="d-flex justify-content-between align-items-center">
-                <div className="text-muted small align-text-bottom">{t('Maimai2.Setting.RedemptionCodeSubTitle')}</div>
-                <a className="btn btn-primary" onClick={() => void activateRedeemCode()}>
+              <div className="flex justify-between items-center">
+                <div className="text-muted-foreground fine-print align-text-bottom">{t('Maimai2.Setting.RedemptionCodeSubTitle')}</div>
+                <ActionButton variant="primary" onClick={() => void activateRedeemCode()}>
                   {t('Maimai2.Setting.RedeemButton')}
-                </a>
+                </ActionButton>
               </div>
             </div>
           </div>
@@ -350,51 +351,51 @@ export function Maimai2SettingPage() {
       {aimeId && (
         <>
           {/* LCDX：绑定卡号卡（等价旧版 BindingCardNumber；有 code 只读 + 解绑，无 code 可编辑 + 绑定） */}
-          <div className="card mb-3">
-            <div className="card-header">{t('Maimai2.Setting.BindingCardNumber')}</div>
-            <div className="card-body">
-              <h5 className="card-title">{t('Maimai2.Setting.BindingCardNumberTitle')}</h5>
+          <div className="panel mb-4">
+            <div className="panel-header">{t('Maimai2.Setting.BindingCardNumber')}</div>
+            <div className="panel-body">
+              <h5 className="panel-title">{t('Maimai2.Setting.BindingCardNumberTitle')}</h5>
               <form onSubmit={(event) => event.preventDefault()}>
                 <input
                   value={accessCodeLoaded ? accessCode : t('Maimai2.Setting.AccessCodeLoading')}
                   onChange={(event) => setAccessCode(event.target.value)}
                   type="text"
-                  className="form-control mb-3"
+                  className="field mb-4"
                   id="accessCode"
                   disabled={!accessCodeLoaded || currentAccessCode !== ''}
                 />
               </form>
-              <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
-                <div className="text-muted small">
+              <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                <div className="text-muted-foreground fine-print">
                   {t('Maimai2.Setting.BindingCardNumberSubTitle1')}
                   <br />
                   {t('Maimai2.Setting.BindingCardNumberSubTitle2')}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void lcdxBindAccessCode()}
-                  className="btn btn-primary flex-shrink-0"
+                <ActionButton
+                  variant="primary"
+                  className="shrink-0"
                   disabled={!accessCodeLoaded || (currentAccessCode === '' && accessCode.length !== 20)}
+                  onClick={() => void lcdxBindAccessCode()}
                 >
                   {currentAccessCode === ''
                     ? t('Maimai2.Setting.TryBind')
                     : t('Maimai2.Setting.Unbind')}
-                </button>
+                </ActionButton>
               </div>
             </div>
           </div>
 
           {/* LCDX：国服数据引继卡（等价旧版 MergeRequest：状态查询 + 请求/取消 + 日期展示） */}
           {mergeEligible && (
-            <div className="card mb-3">
-              <div className="card-header">{t('Maimai2.Setting.MergeRequest')}</div>
-              <div className="card-body">
-                <h5 className="card-title">{t('Maimai2.Setting.MergeRequestTitle')}</h5>
-                <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
-                  <div className="text-muted small">{t('Maimai2.Setting.MergeRequestSubTitle')}</div>
-                  <button
-                    type="button"
-                    className={`btn flex-shrink-0 ${mergeRequested ? 'btn-danger' : 'btn-primary'}`}
+            <div className="panel mb-4">
+              <div className="panel-header">{t('Maimai2.Setting.MergeRequest')}</div>
+              <div className="panel-body">
+                <h5 className="panel-title">{t('Maimai2.Setting.MergeRequestTitle')}</h5>
+                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                  <div className="text-muted-foreground fine-print">{t('Maimai2.Setting.MergeRequestSubTitle')}</div>
+                  <ActionButton
+                    variant={mergeRequested ? 'danger' : 'primary'}
+                    className="shrink-0"
                     disabled={mergeRequestLoading || !mergeCardId}
                     onClick={() =>
                       void (mergeRequested ? cancelMergeRequest() : requestMergeFromDefaultServer())
@@ -405,10 +406,10 @@ export function Maimai2SettingPage() {
                       : mergeRequested
                         ? t('Maimai2.Setting.MergeCancelButton')
                         : t('Maimai2.Setting.MergeRequestButton')}
-                  </button>
+                  </ActionButton>
                 </div>
                 {(mergeLastRequestDate || mergeLastSuccessDate) && (
-                  <div className="text-muted small mt-2">
+                  <div className="text-muted-foreground fine-print mt-2">
                     {mergeLastRequestDate && (
                       <div>
                         {t('Maimai2.Setting.MergeLastRequestDate')}: {mergeLastRequestDate}
@@ -429,15 +430,15 @@ export function Maimai2SettingPage() {
       <LcdxCommunityNameCard /> {/* LCDX custom-charts */}
       {profile && (
         <>
-          <div className="card mb-3">
-            <div className="card-header text-danger">{t('Maimai2.Setting.ExportData')}</div>
-            <div className="card-body">
-              <h5 className="card-text">{t('Maimai2.Setting.ExportDataTitle')}</h5>
-              <div className="d-flex justify-content-between align-items-end">
-                <div className="text-muted small align-text-bottom">{t('Maimai2.Setting.ExportDataSubTitle')}</div>
-                <a className="btn btn-primary" onClick={() => void downloadFile()}>
+          <div className="panel mb-4">
+            <div className="panel-header text-destructive">{t('Maimai2.Setting.ExportData')}</div>
+            <div className="panel-body">
+              <h5>{t('Maimai2.Setting.ExportDataTitle')}</h5>
+              <div className="flex justify-between items-end">
+                <div className="text-muted-foreground fine-print align-text-bottom">{t('Maimai2.Setting.ExportDataSubTitle')}</div>
+                <ActionButton variant="primary" onClick={() => void downloadFile()}>
                   {t('Maimai2.Setting.ExportDataSubButton')}
-                </a>
+                </ActionButton>
               </div>
             </div>
           </div>

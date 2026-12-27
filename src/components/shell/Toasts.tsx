@@ -13,16 +13,8 @@ function ToastItem({ toast }: { toast: Toast }) {
     return () => clearTimeout(timer);
   }, [toast]);
 
+  const tone = toast.tone ?? 'info';
   if (family === 'animal-island') {
-    const tone =
-      toast.classname === 'text-bg-danger'
-        ? 'danger'
-        : toast.classname === 'text-bg-warning'
-          ? 'warning'
-          : toast.classname === 'text-bg-success'
-            ? 'success'
-            : 'info';
-
     return (
       <AnimalCard
         className={`animal-island-toast animal-island-toast--${tone}`}
@@ -35,19 +27,10 @@ function ToastItem({ toast }: { toast: Toast }) {
   }
 
   if (family === 'liquefy') {
-    const severity =
-      toast.classname === 'text-bg-danger'
-        ? 'danger'
-        : toast.classname === 'text-bg-warning'
-          ? 'warning'
-          : toast.classname === 'text-bg-success'
-            ? 'success'
-            : 'info';
-
     return (
       <LiquidAlert
         className="pointer-events-auto liquefy-toast w-[min(34rem,calc(100vw-1.2rem))] max-w-full"
-        severity={severity}
+        severity={tone}
         onClose={() => removeToast(toast)}
       >
         {toast.text}
@@ -55,23 +38,17 @@ function ToastItem({ toast }: { toast: Toast }) {
     );
   }
 
-  // 等价 bootstrap toast：默认 body 配色；text-bg-* 彩色变体
-  const colorClass =
-    toast.classname === 'text-bg-danger'
-      ? 'bg-[#dc3545] text-white border-black/10'
-      : toast.classname === 'text-bg-warning'
-        ? 'bg-[#ffc107] text-[#212529] border-black/10'
-        : toast.classname === 'text-bg-success'
-          ? 'bg-[#198754] text-white border-black/10'
-          : 'bg-[var(--bs-body-bg)] text-[var(--bs-body-color)] border border-[var(--bs-border-color)]';
+  const colorClass = toast.tone
+    ? `tone-${toast.tone}`
+    : 'bg-popover text-popover-foreground border border-border';
 
   return (
     <div
-      className={`shell-toast pointer-events-auto w-[350px] max-w-full rounded-[var(--bs-border-radius)] shadow-[var(--bs-box-shadow)] ${family === 'ba' ? '' : colorClass}`}
-      data-tone={toast.classname}
+      className={`shell-toast pointer-events-auto w-[350px] max-w-full rounded-md shadow-(--ui-shadow) ${family === 'ba' ? '' : colorClass}`}
+      data-tone={tone}
       style={{ wordBreak: 'break-word' }}
     >
-      <div className="p-3 text-[0.875rem]">{toast.text}</div>
+      <div className="p-4 text-[0.875rem]">{toast.text}</div>
     </div>
   );
 }
@@ -85,11 +62,7 @@ export function Toasts() {
       aria-live="polite"
       aria-atomic="true"
       className={
-        'app-toasts pointer-events-none fixed top-0 z-[1200] flex flex-col gap-2 p-3' +
-        // liquefy 由 liquefy.css 的 .app-toasts 规则提供面板对齐的右偏移；
-        // 其余主题保持 end-0 视口贴边（旧版行为）。
-        // （end-0 不能与 liquefy 覆写共存：某依赖样式表在 @layer 里输出
-        //   .end-0{right:0!important}，层内 !important 压过层外 !important。）
+        'app-toasts pointer-events-none fixed top-0 z-[1200] flex flex-col gap-2 p-4' +
         (family === 'liquefy' ? '' : ' end-0')
       }
       style={{ marginTop: family === 'liquefy' ? '4.35rem' : family === 'animal-island' ? '4.75rem' : '3.6rem' }}

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BModal } from '@/components/shared/BModal';
+import { AppDialog } from '@/components/shared/AppDialog';
 import { setBotUserRoleProfile } from '@/lib/botPermission';
 import { customChartsApi } from '@/lib/customCharts/api';
 import { notice } from '@/lib/message';
@@ -59,36 +59,36 @@ export function LcdxUserRoleRegisterModal({
   }
 
   return (
-    <BModal
+    <AppDialog
       open={open}
       onClose={onClose}
       title={t('customCharts:RoleRegisterModal.Title')}
     >
-      <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
-        <p className="mb-0 small text-muted">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <p className="mb-0 fine-print text-muted-foreground">
           {t('customCharts:RoleRegisterModal.Description')}
         </p>
 
         <div>
-          <label className="form-label fw-semibold">
+          <label className="field-label font-semibold">
             {t('customCharts:RoleRegisterModal.Label')}
           </label>
           <input
             type="text"
-            className="form-control"
+            className="field"
             maxLength={32}
             required
             placeholder={t('customCharts:RoleRegisterModal.Placeholder')}
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
           />
-          <div className="form-text">{t('customCharts:RoleRegisterModal.Hint')}</div>
+          <div className="field-help">{t('customCharts:RoleRegisterModal.Hint')}</div>
         </div>
 
-        <div className="d-flex justify-content-end gap-2">
+        <div className="flex justify-end gap-2">
           <button
             type="button"
-            className="btn btn-outline-secondary"
+            className="action action-outline-secondary"
             onClick={onClose}
             disabled={submitting}
           >
@@ -96,13 +96,13 @@ export function LcdxUserRoleRegisterModal({
           </button>
           <button
             type="submit"
-            className="btn btn-primary"
+            className="action action-primary"
             disabled={submitting || !isValidCommunityName(displayName)}
           >
             {t('customCharts:RoleRegisterModal.Save')}
           </button>
         </div>
       </form>
-    </BModal>
+    </AppDialog>
   );
 }

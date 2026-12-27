@@ -7,7 +7,7 @@ export function AnnouncementContent({ content }: { content: string }) {
   const { t } = useTranslation();
   if (!content.trim()) {
     return (
-      <div className="announcement-content text-secondary">
+      <div className="announcement-content text-muted-foreground">
         {t('AnnouncementsPage.ContentUnavailable')}
       </div>
     );

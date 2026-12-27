@@ -61,7 +61,7 @@ for (const [label, translations, bodyTitle] of [
     const payload = ['# Base body', '', '<strong>Safe HTML</strong><img src=x onerror=alert(1)><script>alert(1)</script>'].join(String.fromCharCode(10));
     await mockAnnouncements(page, payload, translations);
     await page.goto('/announcements');
-    await page.locator('.list-group-item h4').click();
+    await page.locator('.list-entry h4').click();
     const content = page.locator('.announcement-content');
     await expect(content.getByRole('heading', { name: bodyTitle })).toBeVisible();
     await expect(content.locator('script, [onerror]')).toHaveCount(0);
@@ -73,7 +73,7 @@ test('LCDX OTHERS maps to the upstream Other category and filter', async ({ page
   await setup(page);
   const queries = await mockAnnouncements(page, '# Other announcement', null, 'OTHERS');
   await page.goto('/announcements');
-  await expect(page.locator('.list-group-item .badge').first()).toHaveText('Other');
+  await expect(page.locator('.list-entry .tag').first()).toHaveText('Other');
   await page.getByRole('button', { name: 'Other', exact: true }).click();
   await expect.poll(() => queries.some(q => q.includes('type=OTHERS'))).toBe(true);
   await expect(page).toHaveURL(/type=other/);
@@ -125,7 +125,7 @@ test('KOP still accepts envelope responses and an empty ranking', async ({ page 
   populated = false;
   await page.reload();
   await expect(page.locator('.kop-ranking-page tbody tr')).toHaveCount(0);
-  await expect(page.locator('.kop-ranking-page .card')).toBeVisible();
+  await expect(page.locator('.kop-ranking-page .panel')).toBeVisible();
 });
 
 test('KOP unwraps bare current object, gates open label on isOpen, and avoids empty-card flicker when switching editions', async ({ page }) => {
@@ -178,7 +178,7 @@ test('KOP unwraps bare current object, gates open label on isOpen, and avoids em
   // 切换请求未完成期间：旧榜单已清空，展示 Loading，且不得闪出 NoRanking 空卡片
   await expect(page.locator('.kop-ranking-page tbody tr')).toHaveCount(0);
   await expect(page.getByText('Loading...', { exact: true })).toBeVisible();
-  await expect(page.locator('.kop-ranking-page .card')).toHaveCount(0);
+  await expect(page.locator('.kop-ranking-page .panel')).toHaveCount(0);
 
   releaseSwitchRank();
   await expect(page.locator('.kop-ranking-page tbody tr')).toHaveCount(1);

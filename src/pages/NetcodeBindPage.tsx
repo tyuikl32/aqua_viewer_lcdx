@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { ExclamationTriangleFill } from 'react-bootstrap-icons';
+import { TriangleAlert } from 'lucide-react';
 import { lcdx } from '@/lib/api/client';
 import { notice } from '@/lib/message';
 import { isOk } from '@/lib/models';
@@ -60,14 +60,14 @@ export function NetcodeBindPage() {
     <>
       <h1 className="page-heading">{t('NetCodeBindPage.Title')}</h1>
 
-      <div className="hstack alert alert-warning" role="alert">
-        <ExclamationTriangleFill className="me-2" />
+      <div className="inline-row notice notice-warning" role="alert">
+        <TriangleAlert size="1em" className="me-2 shrink-0" />
         <div>{t('NetCodeBindPage.Description')}</div>
       </div>
 
-      <div className="card mt-3">
-        <div className="card-body">
-          <h5 className="card-title">{t('NetCodeBindPage.InputTitle')}</h5>
+      <div className="panel mt-4">
+        <div className="panel-body">
+          <h5 className="panel-title">{t('NetCodeBindPage.InputTitle')}</h5>
           <form
             onSubmit={(event) => {
               event.preventDefault();
@@ -79,21 +79,21 @@ export function NetcodeBindPage() {
               inputMode="numeric"
               autoComplete="off"
               maxLength={20}
-              className="form-control mb-3"
+              className="field mb-4"
               id="netCode"
               value={netCode}
               onChange={(event) => setNetCode(event.target.value)}
             />
-            <button type="submit" className="btn btn-primary w-100" disabled={!loaded || !valid}>
-              {!loaded && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>}
+            <button type="submit" className="action action-primary w-full" disabled={!loaded || !valid}>
+              {!loaded && <span className="busy-indicator busy-small me-2" aria-hidden="true"></span>}
               {t('NetCodeBindPage.Bind')}
             </button>
           </form>
         </div>
       </div>
 
-      <div className="card mt-3">
-        <div className="card-body">
+      <div className="panel mt-4">
+        <div className="panel-body">
           <ol>
             <li>{t('NetCodeBindPage.Instruction1')}</li>
             <li>{t('NetCodeBindPage.Instruction2')}</li>
@@ -102,8 +102,8 @@ export function NetcodeBindPage() {
         </div>
       </div>
 
-      <div className="text-center mt-3">
-        <Link className="btn btn-link" to="/dashboard">
+      <div className="text-center mt-4">
+        <Link className="action action-link" to="/dashboard">
           {t('NetCodeBindPage.ContinueWithoutBinding')}
         </Link>
       </div>

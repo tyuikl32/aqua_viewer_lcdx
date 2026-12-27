@@ -7,7 +7,7 @@ export function PlaceholderPage({ title }: { title: string }) {
   return (
     <div className="content">
       <h1 className="page-heading">{title}</h1>
-      <p className="text-body-secondary">{t('Common.PageNotMigrated')}</p>
+      <p className="text-muted-foreground">{t('Common.PageNotMigrated')}</p>
       <Skeleton className="h-8 w-3/4" />
     </div>
   );

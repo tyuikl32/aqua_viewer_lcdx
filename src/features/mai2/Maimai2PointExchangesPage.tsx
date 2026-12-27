@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
+import { Filter, Inbox, Lock, Package, Search, TriangleAlert, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { api } from '@/lib/api/client';
@@ -104,7 +105,7 @@ function ExchangeConfirmDialog({
     <Dialog open={item !== null} onOpenChange={(open) => !open && onCancel()}>
       <DialogContent
         aria-describedby={undefined}
-        className="maimai2-point-exchange-confirm-dialog d-block modal fade show"
+        className="maimai2-point-exchange-confirm-dialog block modal fade show"
         onOpenAutoFocus={(event) => event.preventDefault()}
         onInteractOutside={(event) => event.preventDefault()}
         overlayClassName="maimai2-point-exchange-confirm-overlay modal-backdrop fade show"
@@ -128,15 +129,15 @@ function ExchangeConfirmDialog({
             <div className="modal-body bg-dark text-light">
               {item && (
                 <div className="exchange-confirm">
-                  <div className="d-flex align-items-center mb-4">
-                    <div className="flex-shrink-0 me-3">
-                      <div className="placeholder-image d-flex justify-content-center align-items-center bg-dark border-secondary rounded">
-                        <i className="bi bi-box-seam fs-2 text-secondary" />
+                  <div className="flex items-center mb-4">
+                    <div className="shrink-0 me-3">
+                      <div className="placeholder-image flex justify-center items-center bg-dark border-secondary rounded-md">
+                        <Package size="2rem" className="text-muted-foreground" />
                       </div>
                     </div>
-                    <div className="flex-grow-1">
+                    <div className="grow">
                       <h5 className="mb-1">{item.name}</h5>
-                      <p className="small text-secondary mb-0">
+                      <p className="fine-print text-muted-foreground mb-0">
                         {item.description.split('\n').map((line, index, lines) => (
                           <span key={`${line}-${index}`}>
                             {line}
@@ -146,37 +147,37 @@ function ExchangeConfirmDialog({
                       </p>
                     </div>
                   </div>
-                  <div className="info-row d-flex justify-content-between mb-2 p-2 bg-dark border-secondary rounded">
+                  <div className="info-row flex justify-between mb-2 p-2 bg-dark border-secondary rounded-md">
                     <span>{t('Maimai2.PointExchangesPage.ExchangeCount')}</span>
-                    <span className="fw-bold">{item.itemCount} {t('Maimai2.PointExchangesPage.ItemsSuffix')}</span>
+                    <span className="font-bold">{item.itemCount} {t('Maimai2.PointExchangesPage.ItemsSuffix')}</span>
                   </div>
-                  <div className="info-row d-flex justify-content-between mb-2 p-2 bg-dark border-secondary rounded">
+                  <div className="info-row flex justify-between mb-2 p-2 bg-dark border-secondary rounded-md">
                     <span>{t('Maimai2.PointExchangesPage.RequiredPoints')}</span>
-                    <span className="fw-bold text-warning">{item.costPoints} {t('Maimai2.PointExchangesPage.PointsSuffix')}</span>
+                    <span className="font-bold text-[var(--ui-warning)]">{item.costPoints} {t('Maimai2.PointExchangesPage.PointsSuffix')}</span>
                   </div>
                   {item.stockCount >= 0 && (
-                    <div className="info-row d-flex justify-content-between mb-2 p-2 bg-dark border-secondary rounded">
+                    <div className="info-row flex justify-between mb-2 p-2 bg-dark border-secondary rounded-md">
                       <span>{t('Maimai2.PointExchangesPage.Stock')}</span>
-                      <span className="fw-bold">{item.exchangedCount} / {item.stockCount}</span>
+                      <span className="font-bold">{item.exchangedCount} / {item.stockCount}</span>
                     </div>
                   )}
-                  <div className="info-row d-flex justify-content-between p-2 bg-dark border-secondary rounded">
+                  <div className="info-row flex justify-between p-2 bg-dark border-secondary rounded-md">
                     <span>{t('Maimai2.PointExchangesPage.RemainingAfter')}</span>
-                    <span className="fw-bold text-danger">{points - item.costPoints} {t('Maimai2.PointExchangesPage.PointsSuffix')}</span>
+                    <span className="font-bold text-destructive">{points - item.costPoints} {t('Maimai2.PointExchangesPage.PointsSuffix')}</span>
                   </div>
-                  <div className="alert alert-warning mt-3 mb-0" role="alert">
-                    <i className="bi bi-exclamation-triangle-fill me-2" />
+                  <div className="notice notice-warning mt-3 mb-0" role="alert">
+                    <TriangleAlert size="1em" className="me-2" />
                     {t('Maimai2.PointExchangesPage.ConfirmUse', { points: item.costPoints })}
                   </div>
                 </div>
               )}
             </div>
             <div className="modal-footer bg-dark border-secondary">
-              <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>
+              <button type="button" className="action action-outline-secondary" onClick={onCancel}>
                 {t('Common.Cancel')}
               </button>
               {item && (
-                <button type="button" className="btn btn-success" onClick={onConfirm}>
+                <button type="button" className="action action-success" onClick={onConfirm}>
                   {t('Maimai2.PointExchangesPage.ConfirmExchange')}
                 </button>
               )}
@@ -339,25 +340,25 @@ export function Maimai2PointExchangesPanel({ onClose }: { onClose?: () => void }
 
   return (
     <div className="maimai2-point-exchanges-page container-fluid mt-3">
-      <div className="row mb-3">
-        <div className="col-12">
-          <div className="card bg-dark border-secondary">
-            <div className="card-header bg-dark text-light border-secondary d-flex justify-content-between align-items-center">
+      <div className="flow-row mb-3">
+        <div className="w-full">
+          <div className="panel bg-dark border-secondary">
+            <div className="panel-header bg-dark text-light border-secondary flex justify-between items-center">
               <h4 className="mb-0">{t('Maimai2.PointExchangesPage.PageTitle')}</h4>
               <button
                 type="button"
-                className="btn btn-sm btn-outline-danger btn-outline-secondary"
+                className="action action-outline-secondary action-compact"
                 onClick={() => onClose?.()}
               >
-                <i className="bi bi-x-lg" /> {t('Maimai2.PointExchangesPage.Close')}
+                <X size="1em" /> {t('Maimai2.PointExchangesPage.Close')}
               </button>
             </div>
-            <div className="card-body">
-              <div className="row align-items-end">
-                <div className="col-md-6">
-                  <label className="form-label text-light fw-bold">{t('Maimai2.PointExchangesPage.TypeFilter')}</label>
+            <div className="panel-body">
+              <div className="flow-row items-end">
+                <div className="md:w-1/2">
+                  <label className="field-label text-light font-bold">{t('Maimai2.PointExchangesPage.TypeFilter')}</label>
                   <select
-                    className="form-select bg-dark text-light border-secondary"
+                    className="field-select bg-dark text-light border-secondary"
                     value={filterItemType ?? ''}
                     onChange={(event) => {
                       const type = event.target.value === '' ? null : Number(event.target.value);
@@ -371,18 +372,18 @@ export function Maimai2PointExchangesPanel({ onClose }: { onClose?: () => void }
                     ))}
                   </select>
                 </div>
-                <div className="col-md-6 text-end text-light">
+                <div className="md:w-1/2 text-end text-light">
                   <span className="me-3">{t('Maimai2.PointExchangesPage.MyPoints')} <span>{points.availablePoints}</span></span>
                 </div>
               </div>
-              <div className="row align-items-end mt-2">
-                <div className="col-md-8">
-                  <label className="form-label text-light fw-bold">{t('Maimai2.PointExchangesPage.SearchLabel')}</label>
-                  <div className="input-group">
-                    <span className="input-group-text bg-dark text-light border-secondary"><i className="bi bi-search" /></span>
+              <div className="flow-row items-end mt-2">
+                <div className="md:w-2/3">
+                  <label className="field-label text-light font-bold">{t('Maimai2.PointExchangesPage.SearchLabel')}</label>
+                  <div className="field-group">
+                    <span className="field-addon bg-dark text-light border-secondary"><Search size="1em" /></span>
                     <input
                       type="text"
-                      className="form-control bg-dark text-light border-secondary"
+                      className="field bg-dark text-light border-secondary"
                       placeholder={t('Maimai2.PointExchangesPage.SearchPlaceholder')}
                       value={searchKeyword}
                       onChange={(event) => setSearchKeyword(event.target.value)}
@@ -390,20 +391,20 @@ export function Maimai2PointExchangesPanel({ onClose }: { onClose?: () => void }
                     />
                   </div>
                 </div>
-                <div className="col-md-4 d-flex align-items-end">
-                  <div className="form-check form-switch hide-completed-toggle">
+                <div className="md:w-1/3 flex items-end">
+                  <div className="flex items-center gap-2 form-switch hide-completed-toggle">
                     <input
-                      className="form-check-input"
+                      className="field-check"
                       type="checkbox"
                       role="switch"
                       id="onlyEnable"
                       checked={onlyEnable}
                       onChange={(event) => setOnlyEnable(event.target.checked)}
                     />
-                    <label className="form-check-label" htmlFor="onlyEnable">{t('Maimai2.PointExchangesPage.OnlyExchangeable')}</label>
+                    <label className="field-label mb-0" htmlFor="onlyEnable">{t('Maimai2.PointExchangesPage.OnlyExchangeable')}</label>
                   </div>
-                  <button className="btn btn-outline-primary w-50" onClick={applyFilter}>
-                    <i className="bi bi-filter" /> {t('Maimai2.PointExchangesPage.ApplyFilter')}
+                  <button className="action action-outline-primary w-50" onClick={applyFilter}>
+                    <Filter size="1em" /> {t('Maimai2.PointExchangesPage.ApplyFilter')}
                   </button>
                 </div>
               </div>
@@ -412,12 +413,12 @@ export function Maimai2PointExchangesPanel({ onClose }: { onClose?: () => void }
         </div>
       </div>
 
-      <div className="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4 mb-3">
+      <div className="flow-row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 gap-4 mb-3">
         {items.map((item) => (
-          <div className={`col ${cardSizeClass(item)}`} key={item.id}>
-            <div className="card h-100 bg-dark text-light border-secondary exchange-card">
+          <div className={`flex-1 min-w-0 ${cardSizeClass(item)}`} key={item.id}>
+            <div className="panel h-full bg-dark text-light border-secondary exchange-card">
               <div
-                className="card-img-top d-flex justify-content-center align-items-center p-3 bg-dark"
+                className="card-img-top flex justify-center items-center p-3 bg-dark"
                 style={{ minHeight: 120, height: 140 }}
               >
                 {enableImages ? (
@@ -429,38 +430,38 @@ export function Maimai2PointExchangesPanel({ onClose }: { onClose?: () => void }
                   />
                 ) : (
                   <div
-                    className="placeholder-image d-flex justify-content-center align-items-center"
+                    className="placeholder-image flex justify-center items-center"
                     style={{ maxWidth: '100%', maxHeight: '100%', width: 80, height: 80 }}
                   >
-                    <i className="bi bi-box-seam fs-1 text-secondary" />
+                    <Package size="2.5rem" className="text-muted-foreground" />
                   </div>
                 )}
               </div>
-              <div className="card-body">
-                <div className="d-flex justify-content-between align-items-start mb-2">
-                  <h5 className="card-title text-truncate mb-0" title={item.name}>{item.name}</h5>
-                  <span className={`badge ${itemTypeClass(item)}`}>{exchangeTypeLabel(item.itemType)}</span>
+              <div className="panel-body">
+                <div className="flex justify-between items-start mb-2">
+                  <h5 className="panel-title truncate mb-0" title={item.name}>{item.name}</h5>
+                  <span className={`tag ${itemTypeClass(item)}`}>{exchangeTypeLabel(item.itemType)}</span>
                 </div>
-                <p className="card-text small text-secondary-emphasis text-truncate-2 mb-2" title={item.description}>
+                <p className="card-text fine-print text-secondary-emphasis text-truncate-2 mb-2" title={item.description}>
                   {item.description || t('Maimai2.PointExchangesPage.NoDescription')}
                 </p>
-                <div className="item-details small">
-                  <div className="d-flex justify-content-between mb-1"><span>{t('Maimai2.PointExchangesPage.ExchangeObtained')}</span><span className="fw-bold">{item.itemCount} {t('Maimai2.PointExchangesPage.ItemsSuffix')}</span></div>
-                  <div className="d-flex justify-content-between mb-1"><span>{t('Maimai2.PointExchangesPage.PointsRequired')}</span><span className="fw-bold text-warning">{item.costPoints} {t('Maimai2.PointExchangesPage.PointsSuffix')}</span></div>
+                <div className="item-details fine-print">
+                  <div className="flex justify-between mb-1"><span>{t('Maimai2.PointExchangesPage.ExchangeObtained')}</span><span className="font-bold">{item.itemCount} {t('Maimai2.PointExchangesPage.ItemsSuffix')}</span></div>
+                  <div className="flex justify-between mb-1"><span>{t('Maimai2.PointExchangesPage.PointsRequired')}</span><span className="font-bold text-[var(--ui-warning)]">{item.costPoints} {t('Maimai2.PointExchangesPage.PointsSuffix')}</span></div>
                   {item.limitCount >= 0 && (
-                    <div className="d-flex justify-content-between mb-1">
+                    <div className="flex justify-between mb-1">
                       <span>{t('Maimai2.PointExchangesPage.AlreadyExchanged')}</span>
-                      <span className="fw-bold">{userExchangeCount(item.id)} / {item.limitCount === -1 ? '∞' : item.limitCount}</span>
+                      <span className="font-bold">{userExchangeCount(item.id)} / {item.limitCount === -1 ? '∞' : item.limitCount}</span>
                     </div>
                   )}
                 </div>
               </div>
-              <div className="card-footer bg-transparent border-secondary">
+              <div className="panel-footer bg-transparent border-secondary">
                 {canExchange(item) ? (
-                  <button className="btn btn-outline-success w-100 fw-bold" onClick={() => setSelectedItem(item)}>{t('Maimai2.PointExchangesPage.Exchange')}</button>
+                  <button className="action action-outline-success w-full font-bold" onClick={() => setSelectedItem(item)}>{t('Maimai2.PointExchangesPage.Exchange')}</button>
                 ) : (
-                  <button className="btn btn-secondary w-100" disabled>
-                    <i className="bi bi-lock-fill me-2" />{cannotExchangeReason(item)}
+                  <button className="action action-secondary w-full" disabled>
+                    <Lock size="1em" className="me-2" />{cannotExchangeReason(item)}
                   </button>
                 )}
               </div>
@@ -470,36 +471,36 @@ export function Maimai2PointExchangesPanel({ onClose }: { onClose?: () => void }
       </div>
 
       {items.length === 0 && (
-        <div className="row mt-5">
-          <div className="col-12 text-center text-light py-5">
-            <i className="bi bi-inbox fs-1 d-block mb-3" />
+        <div className="flow-row mt-5">
+          <div className="w-full text-center text-light py-5">
+            <Inbox size="2.5rem" className="block mb-3" />
             <h5>{t('Maimai2.PointExchangesPage.NoItems')}</h5>
-            <p className="text-secondary">{t('Maimai2.PointExchangesPage.NoItemsFiltered')}</p>
+            <p className="text-muted-foreground">{t('Maimai2.PointExchangesPage.NoItemsFiltered')}</p>
           </div>
         </div>
       )}
 
       {totalCount > PAGE_SIZE && (
-        <div className="row mt-4">
-          <div className="col-12">
+        <div className="flow-row mt-4">
+          <div className="w-full">
             <nav aria-label={t('Maimai2.PointExchangesPage.PaginationLabel')}>
-              <ul className="pagination justify-content-center">
-                <li className={`page-item${page === 0 ? ' disabled' : ''}`}>
+              <ul className="pagination justify-center">
+                <li className={`page-item${page === 0 ? 'disabled' : ''}`}>
                   <a className="page-link bg-dark text-light border-secondary" onClick={() => page > 0 && void loadItems(aimeId, page - 1)}>
                     <span aria-hidden="true">«</span>
                   </a>
                 </li>
                 {pageNumbers.map((number) => (
-                  <li className={`page-item${number === page ? ' active' : ''}`} key={number}>
+                  <li className={`page-item${number === page ? 'active' : ''}`} key={number}>
                     <a
-                      className={`page-link ${number === page ? 'bg-primary text-white' : 'bg-dark text-light border-secondary'}`}
+                      className={`page-link ${number === page ? 'tone-primary text-white' : 'bg-dark text-light border-secondary'}`}
                       onClick={() => void loadItems(aimeId, number)}
                     >
                       {number + 1}
                     </a>
                   </li>
                 ))}
-                <li className={`page-item${page >= maxPage ? ' disabled' : ''}`}>
+                <li className={`page-item${page >= maxPage ? 'disabled' : ''}`}>
                   <a className="page-link bg-dark text-light border-secondary" onClick={() => page < maxPage && void loadItems(aimeId, page + 1)}>
                     <span aria-hidden="true">»</span>
                   </a>
@@ -532,14 +533,14 @@ export function Maimai2PointExchangesDialog({
     <Dialog open={open} onOpenChange={(value) => !value && onClose()}>
       <DialogContent
         aria-describedby={undefined}
-        className="maimai2-point-exchange-outer-dialog d-block modal fade show"
+        className="maimai2-point-exchange-outer-dialog block modal fade show"
         onInteractOutside={(event) => event.preventDefault()}
         overlayClassName="maimai2-point-exchange-outer-overlay modal-backdrop fade show"
         overlayUnstyled
         showCloseButton={false}
         unstyled
       >
-        <DialogTitle className="visually-hidden">{t('Maimai2.PointExchangesPage.PageTitle')}</DialogTitle>
+        <DialogTitle className="sr-only">{t('Maimai2.PointExchangesPage.PageTitle')}</DialogTitle>
         <div className="modal-dialog modal-xl modal-dialog-centered">
           <div className="modal-content">
             <Maimai2PointExchangesPanel onClose={onClose} />

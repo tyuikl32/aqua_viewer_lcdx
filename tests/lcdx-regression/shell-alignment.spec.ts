@@ -3,7 +3,7 @@ import { setup } from './fixture';
 
 /**
  * Liquefy 默认主题的壳层几何回归：
- * 内容列（.d-lg-grid.container-xxl）外缘必须与 navbar/footer 浮动面板外缘对齐，
+ * 内容列（.shell-layout.shell-width）外缘必须与 navbar/footer 浮动面板外缘对齐，
  * toast 覆盖层（.app-toasts）右缘必须贴齐 navbar 面板右缘。
  * 见 .trellis/tasks/10-09-shell-width-alignment/。
  */
@@ -22,7 +22,7 @@ for (const width of [1920, 1366, 1280, 992]) {
       return {
         navbar: rect('.app-navbar'),
         footer: rect('.footer'),
-        grid: rect('.d-lg-grid.container-xxl'),
+        grid: rect('.shell-layout.shell-width'),
         toasts: rect('.app-toasts'),
       };
     });

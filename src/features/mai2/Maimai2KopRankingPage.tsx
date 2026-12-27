@@ -188,26 +188,26 @@ export function Maimai2KopRankingPage() {
     <div className="kop-ranking-page">
       <h1 className="page-heading">{heading}</h1>
 
-      {loadingInitial && <p className="text-body-secondary">{t('Maimai2.KopPage.Loading')}</p>}
+      {loadingInitial && <p className="text-muted-foreground">{t('Maimai2.KopPage.Loading')}</p>}
 
       {!loadingInitial && tournaments.length === 0 && (
-        <div className="card p-1" style={{ maxWidth: '100%' }}>
+        <div className="panel p-2" style={{ maxWidth: '100%' }}>
           {t('Maimai2.KopPage.NoTournament')}
         </div>
       )}
 
       {selected && (
-        <div className="row align-items-center mb-2">
-          <div className="col-12 col-md-auto">
+        <div className="flow-row items-center mb-2">
+          <div className="w-full md:w-auto">
             {statusKey && (
-              <span className={`badge ${statusKey === 'Maimai2.KopPage.StatusOpen' ? 'text-bg-success' : 'text-bg-secondary'}`}>
+              <span className={`tag ${statusKey === 'Maimai2.KopPage.StatusOpen' ? 'tone-success' : 'tone-secondary'}`}>
                 {t(statusKey)}
               </span>
             )}
             <span className="ms-2">{selected.name}</span>
           </div>
-          <div className="col-12 col-md-auto mt-2 mt-md-0">
-            <span className="text-body-secondary">
+          <div className="w-full md:w-auto mt-2 md:mt-0">
+            <span className="text-muted-foreground">
               {t('Maimai2.KopPage.Period')}: {formatDateTime(selected.openTime)} ~ {formatDateTime(selected.closeTime)}
             </span>
           </div>
@@ -215,14 +215,14 @@ export function Maimai2KopRankingPage() {
       )}
 
       {tournaments.length > 1 && (
-        <div className="row mb-3 align-items-center">
-          <label className="col-auto col-form-label" htmlFor="kop-tournament-select">
+        <div className="flow-row mb-4 items-center">
+          <label className="w-auto field-label mb-0" htmlFor="kop-tournament-select">
             {t('Maimai2.KopPage.Edition')}
           </label>
-          <div className="col-md-4">
+          <div className="md:w-1/3">
             <select
               id="kop-tournament-select"
-              className="form-select"
+              className="field-select"
               value={selectedId ?? ''}
               onChange={(event) => {
                 setSelectedId(Number(event.target.value));
@@ -243,17 +243,17 @@ export function Maimai2KopRankingPage() {
 
       {!loadingInitial && selected && (
         <>
-          {loadingRanking && <p className="text-body-secondary small">{t('Maimai2.KopPage.Loading')}</p>}
+          {loadingRanking && <p className="text-muted-foreground fine-print">{t('Maimai2.KopPage.Loading')}</p>}
 
           {!loadingRanking && rankings.length === 0 && (
-            <div className="card p-1" style={{ maxWidth: '100%' }}>
+            <div className="panel p-2" style={{ maxWidth: '100%' }}>
               {t('Maimai2.KopPage.NoRanking')}
             </div>
           )}
 
           {rankings.length > 0 && (
             <>
-              <p className="mt-3"></p>
+              <p className="mt-4"></p>
               <div className="ranking">
                 <table className="mt-1">
                   <thead>
@@ -267,7 +267,7 @@ export function Maimai2KopRankingPage() {
                   <tbody>
                     {rankings.map((item, index) => (
                       <tr key={`${item.userId}-${index}`}>
-                        <td className="rank position-relative">
+                        <td className="rank relative">
                           {index < 3 ? (
                             <img className="medal" src={`/assets/${MEDALS[index]}-medal.svg`} alt="" />
                           ) : (

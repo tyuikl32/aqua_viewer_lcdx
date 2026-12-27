@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BModal } from '@/components/shared/BModal';
+import { AppDialog } from '@/components/shared/AppDialog';
 import { customChartsApi } from '@/lib/customCharts/api';
 import type { CustomSongDetail } from '@/lib/customCharts/models';
 import { notice } from '@/lib/message';
@@ -58,15 +58,15 @@ export function ClaimSongOwnerModal({
   }
 
   return (
-    <BModal open={open} onClose={onClose} title={`${t('customCharts:ClaimOwnerModal.Title')} #${song.musicId}`}>
-      <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
-        <div className="small text-muted">{t('customCharts:ClaimOwnerModal.Description')}</div>
+    <AppDialog open={open} onClose={onClose} title={`${t('customCharts:ClaimOwnerModal.Title')} #${song.musicId}`}>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <div className="fine-print text-muted-foreground">{t('customCharts:ClaimOwnerModal.Description')}</div>
 
         <div>
-          <label className="form-label fw-semibold small">{t('customCharts:ClaimOwnerModal.QqLabel')}</label>
+          <label className="field-label font-semibold fine-print">{t('customCharts:ClaimOwnerModal.QqLabel')}</label>
           <input
             type="number"
-            className="form-control"
+            className="field"
             min={1}
             required
             placeholder={t('customCharts:ClaimOwnerModal.QqPlaceholder')}
@@ -75,12 +75,12 @@ export function ClaimSongOwnerModal({
           />
         </div>
 
-        <div className="d-flex justify-content-between gap-2">
+        <div className="flex justify-between gap-2">
           <div>
             {song.ownerQQ != null && (
               <button
                 type="button"
-                className="btn btn-outline-danger btn-sm"
+                className="action action-outline-danger action-compact"
                 disabled={submitting}
                 onClick={() => void submitOwner(null)}
               >
@@ -88,16 +88,16 @@ export function ClaimSongOwnerModal({
               </button>
             )}
           </div>
-          <div className="d-flex gap-2">
-            <button type="button" className="btn btn-outline-secondary btn-sm" onClick={onClose} disabled={submitting}>
+          <div className="flex gap-2">
+            <button type="button" className="action action-outline-secondary action-compact" onClick={onClose} disabled={submitting}>
               {t('customCharts:ClaimOwnerModal.Cancel')}
             </button>
-            <button type="submit" className="btn btn-primary btn-sm" disabled={submitting}>
+            <button type="submit" className="action action-primary action-compact" disabled={submitting}>
               {t('customCharts:ClaimOwnerModal.Save')}
             </button>
           </div>
         </div>
       </form>
-    </BModal>
+    </AppDialog>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BModal } from '@/components/shared/BModal';
+import { AppDialog } from '@/components/shared/AppDialog';
 import { customChartsApi } from '@/lib/customCharts/api';
 import { ensureCustomMusicLoaded } from '@/lib/customCharts/customMusic';
 import {
@@ -119,56 +119,56 @@ export function EditCustomSongModal({
   }
 
   return (
-    <BModal open={open} onClose={onClose} title={`${t('customCharts:EditSongModal.Title')} #${song.musicId}`}>
-      <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
-        <div className="small text-muted">{t('customCharts:EditSongModal.Hint')}</div>
+    <AppDialog open={open} onClose={onClose} title={`${t('customCharts:EditSongModal.Title')} #${song.musicId}`}>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <div className="fine-print text-muted-foreground">{t('customCharts:EditSongModal.Hint')}</div>
 
-        <div className="row g-2">
-          <div className="col-md-6">
-            <label className="form-label fw-semibold small">{t('customCharts:EditSongModal.NameLabel')}</label>
+        <div className="flow-row gap-2">
+          <div className="md:w-1/2">
+            <label className="field-label font-semibold fine-print">{t('customCharts:EditSongModal.NameLabel')}</label>
             <input
               type="text"
-              className="form-control form-control-sm"
+              className="field field-compact"
               maxLength={256}
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
           </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold small">{t('customCharts:EditSongModal.ArtistLabel')}</label>
+          <div className="md:w-1/2">
+            <label className="field-label font-semibold fine-print">{t('customCharts:EditSongModal.ArtistLabel')}</label>
             <input
               type="text"
-              className="form-control form-control-sm"
+              className="field field-compact"
               maxLength={256}
               value={artistName}
               onChange={(e) => setArtistName(e.target.value)}
             />
           </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold small">{t('customCharts:EditSongModal.SortNameLabel')}</label>
+          <div className="md:w-1/2">
+            <label className="field-label font-semibold fine-print">{t('customCharts:EditSongModal.SortNameLabel')}</label>
             <input
               type="text"
-              className="form-control form-control-sm"
+              className="field field-compact"
               maxLength={256}
               value={sortName}
               onChange={(e) => setSortName(e.target.value)}
             />
           </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold small">{t('customCharts:EditSongModal.DesignerLabel')}</label>
+          <div className="md:w-1/2">
+            <label className="field-label font-semibold fine-print">{t('customCharts:EditSongModal.DesignerLabel')}</label>
             <input
               type="text"
-              className="form-control form-control-sm"
+              className="field field-compact"
               maxLength={256}
               value={designer}
               onChange={(e) => setDesigner(e.target.value)}
             />
           </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold small">{t('customCharts:EditSongModal.AddVersionLabel')}</label>
+          <div className="md:w-1/2">
+            <label className="field-label font-semibold fine-print">{t('customCharts:EditSongModal.AddVersionLabel')}</label>
             <select
-              className="form-select form-select-sm"
+              className="field-select field-compact"
               value={addVersion}
               onChange={(e) => setAddVersion(Number(e.target.value))}
             >
@@ -179,10 +179,10 @@ export function EditCustomSongModal({
               ))}
             </select>
           </div>
-          <div className="col-md-6">
-            <label className="form-label fw-semibold small">{t('customCharts:EditSongModal.GenreLabel')}</label>
+          <div className="md:w-1/2">
+            <label className="field-label font-semibold fine-print">{t('customCharts:EditSongModal.GenreLabel')}</label>
             <select
-              className="form-select form-select-sm"
+              className="field-select field-compact"
               value={genreId}
               onChange={(e) => setGenreId(Number(e.target.value))}
             >
@@ -196,10 +196,10 @@ export function EditCustomSongModal({
               ))}
             </select>
           </div>
-          <div className="col-md-4">
-            <label className="form-label fw-semibold small">{t('customCharts:EditSongModal.ChartTypeLabel')}</label>
+          <div className="md:w-1/3">
+            <label className="field-label font-semibold fine-print">{t('customCharts:EditSongModal.ChartTypeLabel')}</label>
             <select
-              className="form-select form-select-sm"
+              className="field-select field-compact"
               value={chartType}
               onChange={(e) => setChartType(Number(e.target.value))}
             >
@@ -207,21 +207,21 @@ export function EditCustomSongModal({
               <option value={CUSTOM_CHART_TYPE.Standard}>{t('customCharts:ChartType.0')}</option>
             </select>
           </div>
-          <div className="col-md-4">
-            <label className="form-label fw-semibold small">{t('customCharts:EditSongModal.BpmLabel')}</label>
+          <div className="md:w-1/3">
+            <label className="field-label font-semibold fine-print">{t('customCharts:EditSongModal.BpmLabel')}</label>
             <input
               type="number"
-              className="form-control form-control-sm"
+              className="field field-compact"
               min={0}
               value={bpm}
               onChange={(e) => setBpm(e.target.value)}
             />
           </div>
-          <div className="col-md-4">
-            <label className="form-label fw-semibold small">{t('customCharts:EditSongModal.RomVersionLabel')}</label>
+          <div className="md:w-1/3">
+            <label className="field-label font-semibold fine-print">{t('customCharts:EditSongModal.RomVersionLabel')}</label>
             <input
               type="number"
-              className="form-control form-control-sm"
+              className="field field-compact"
               min={0}
               value={romVersion}
               onChange={(e) => setRomVersion(e.target.value)}
@@ -230,14 +230,14 @@ export function EditCustomSongModal({
         </div>
 
         <div>
-          <label className="form-label fw-semibold small mb-1">{t('customCharts:EditSongModal.LevelsLabel')}</label>
-          <div className="row g-2">
+          <label className="field-label font-semibold fine-print mb-1">{t('customCharts:EditSongModal.LevelsLabel')}</label>
+          <div className="flow-row gap-2">
             {DIFF_SLOT_LABELS.map((slot, idx) => (
-              <div className="col" key={slot}>
-                <div className="text-muted mb-1" style={{ fontSize: '0.72rem' }}>{slot}</div>
+              <div className="flex-1 min-w-0" key={slot}>
+                <div className="text-muted-foreground mb-1" style={{ fontSize: '0.72rem' }}>{slot}</div>
                 <input
                   type="text"
-                  className="form-control form-control-sm"
+                  className="field field-compact"
                   maxLength={12}
                   value={levels[idx] ?? ''}
                   onChange={(e) =>
@@ -249,15 +249,15 @@ export function EditCustomSongModal({
           </div>
         </div>
 
-        <div className="d-flex justify-content-end gap-2">
-          <button type="button" className="btn btn-outline-secondary btn-sm" onClick={onClose} disabled={submitting}>
+        <div className="flex justify-end gap-2">
+          <button type="button" className="action action-outline-secondary action-compact" onClick={onClose} disabled={submitting}>
             {t('customCharts:EditSongModal.Cancel')}
           </button>
-          <button type="submit" className="btn btn-primary btn-sm" disabled={submitting}>
+          <button type="submit" className="action action-primary action-compact" disabled={submitting}>
             {t('customCharts:EditSongModal.Save')}
           </button>
         </div>
       </form>
-    </BModal>
+    </AppDialog>
   );
 }

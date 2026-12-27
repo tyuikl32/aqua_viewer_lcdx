@@ -106,38 +106,38 @@ const pages: PageDefinition[] = [
   {
     name: 'battle',
     path: '/ongeki/battle',
-    readySelectors: ['h1.page-heading', '.alert.alert-info', 'h2', '.card.mb-4', '.rating-card'],
+    readySelectors: ['h1.page-heading', ':is(.alert.alert-info, .notice.notice-info)', 'h2', ':is(.card.mb-4, .panel.mb-6)', '.rating-card'],
     diagnosticSelectors: [
       'main',
       '.content',
       'h1.page-heading',
-      '.alert.alert-info',
-      '.card.mb-4',
+      ':is(.alert.alert-info, .notice.notice-info)',
+      ':is(.card.mb-4, .panel.mb-6)',
       'h2',
-      '.row.g-2',
+      ':is(.row.g-2, .flow-row[class~="[--gutter:0.5rem]"])',
       '.rating-card',
-      '.rating-card .hstack',
+      '.rating-card :is(.hstack, .inline-row)',
       '.jacket',
-      '.rating-card .card-body',
-      '.rating-card .badge',
+      '.rating-card :is(.card-body, .panel-body)',
+      '.rating-card :is(.badge, .tag)',
     ],
   },
   {
     name: 'rating',
     path: '/ongeki/rating',
-    readySelectors: ['h1.page-heading', 'h2', '.badge.bg-primary', '.rating-card'],
+    readySelectors: ['h1.page-heading', 'h2', ':is(.badge, .tag).bg-primary', '.rating-card'],
     diagnosticSelectors: [
       'main',
       '.content',
       'h1.page-heading',
       'h2',
-      '.badge.bg-primary',
-      '.row.g-1',
+      ':is(.badge, .tag).bg-primary',
+      ':is(.row.g-1, .flow-row[class~="[--gutter:0.25rem]"])',
       '.rating-card',
-      '.rating-card .hstack',
+      '.rating-card :is(.hstack, .inline-row)',
       '.new-jacket',
-      '.rating-card .card-body',
-      '.rating-card .card-footer',
+      '.rating-card :is(.card-body, .panel-body)',
+      '.rating-card :is(.card-footer, .panel-footer)',
       '.honor',
       '.honor-badge',
       '.honor-star',
@@ -265,7 +265,7 @@ async function warmReadOnlyData(page: Page, origin: string) {
   await page.goto(`${origin}/not-found`, { waitUntil: 'domcontentloaded' });
   await page.locator('.not-found').waitFor({ state: 'visible', timeout: READY_TIMEOUT_MS });
   await waitForRequiredCatalogs(page);
-  await expect(page.locator('.progress.fixed-top')).toHaveCount(0, { timeout: READY_TIMEOUT_MS });
+  await expect(page.locator(':is(.progress.fixed-top, .loading-line)')).toHaveCount(0, { timeout: READY_TIMEOUT_MS });
 }
 
 async function navigateWithinApp(page: Page, origin: string, routePath: string) {
@@ -330,7 +330,7 @@ async function pageSignature(page: Page) {
   return page.locator('main').evaluate((content) => {
     const rect = content.getBoundingClientRect();
     return {
-      cardCount: content.querySelectorAll('.card').length,
+      cardCount: content.querySelectorAll(':is(.card, .panel)').length,
       descendantCount: content.querySelectorAll('*').length,
       headingCount: content.querySelectorAll('h1, h2').length,
       height: Math.round(rect.height * 100) / 100,
@@ -367,12 +367,12 @@ async function settleCorePage(page: Page, definition: PageDefinition) {
       throw new Error(`${definition.name} ${new URL(page.url()).port}: missing ${selector}`);
     }
   }
-  await expect(root.locator('.placeholder')).toHaveCount(0, { timeout: READY_TIMEOUT_MS });
-  await expect(page.locator('.progress.fixed-top')).toHaveCount(0, { timeout: READY_TIMEOUT_MS });
+  await expect(root.locator(':is(.placeholder, .skeleton-block)')).toHaveCount(0, { timeout: READY_TIMEOUT_MS });
+  await expect(page.locator(':is(.progress.fixed-top, .loading-line)')).toHaveCount(0, { timeout: READY_TIMEOUT_MS });
   await waitForVisibleAssets(page);
   await page.evaluate(() => window.scrollTo(0, 0));
   await waitForStablePage(page, definition);
-  await expect(page.locator('.progress.fixed-top')).toHaveCount(0);
+  await expect(page.locator(':is(.progress.fixed-top, .loading-line)')).toHaveCount(0);
 }
 
 async function captureDiagnostics(page: Page, selectors: string[]) {
@@ -724,4 +724,38 @@ test.describe('authenticated Ongeki core page visual parity', () => {
 
     expect(failures, 'Ongeki visual parity matrix failures').toEqual([]);
   });
+});
+
+test('Ongeki profile falls back to the saved legacy rating when the new field is absent', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('currentAccount', JSON.stringify({
+      accessToken: 'fixture',
+      refreshToken: 'fixture',
+      tokenType: 'Bearer',
+    }));
+    localStorage.setItem('themeFamily', 'ba');
+  });
+  await page.route('https://rinnet.stehp.cn/**', (route) => route.abort());
+  await page.route('**/api/**', async (route) => {
+    switch (new URL(route.request().url()).pathname) {
+      case '/api/account/status':
+        return route.fulfill({ json: { data: { banned: false, eulaRequired: false } } });
+      case '/api/user/me':
+        return route.fulfill({ json: { status: { code: 92001 }, data: { cards: [{ extId: 1, default: true }] } } });
+      case '/api/game/ongeki/profile':
+        return route.fulfill({ json: {
+          userName: 'Test', lastRomVersion: '1.60.00', battlePoint: 1000,
+          playerRating: 1400, highestRating: 1450, trophyId: 1,
+        } });
+      default:
+        if (new URL(route.request().url()).pathname.startsWith('/api/')) {
+          return route.fulfill({ json: [] });
+        }
+        return route.continue();
+    }
+  });
+  await page.goto(`${REACT_ORIGIN}/ongeki/profile`);
+
+  await expect(page.locator('.ongeki-profile-page .rating-highest')).toHaveText('(Max: 14.50)');
+  await expect(page.locator('.ongeki-profile-page [src*="/NaN.webp"]')).toHaveCount(0);
 });

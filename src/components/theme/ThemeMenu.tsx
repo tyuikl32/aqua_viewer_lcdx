@@ -1,4 +1,5 @@
-import { CircleHalf, Stars, Sun } from 'react-bootstrap-icons';
+import { Contrast, MoonStar, Sun } from 'lucide-react';
+
 import { useTranslation } from 'react-i18next';
 import {
   DropdownMenu,
@@ -19,9 +20,9 @@ function titleCase(value: string) {
 
 export function ThemeMenu() {
   const { t } = useTranslation();
-  const theme = useTheme();
+  const { family, colorTheme } = useTheme();
   const icon =
-    theme.colorTheme === 'auto' ? <CircleHalf /> : theme.colorTheme === 'light' ? <Sun /> : <Stars />;
+    colorTheme === 'auto' ? <Contrast size="1em" /> : colorTheme === 'light' ? <Sun size="1em" /> : <MoonStar size="1em" />;
   const itemClassName = (selected: boolean) =>
     'theme-menu-item' + (selected ? ' theme-menu-item--active' : '');
 
@@ -30,11 +31,11 @@ export function ThemeMenu() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="theme-menu-trigger dropdown-toggle d-flex align-items-center cursor-pointer"
+          className="theme-menu-trigger menu-caret flex items-center cursor-pointer"
           aria-label={t('App.Footer.Theme')}
         >
           {icon}
-          <span className="ms-1">{t(`App.Footer.${titleCase(theme.colorTheme)}`)}</span>
+          <span className="ms-1">{t(`App.Footer.${titleCase(colorTheme)}`)}</span>
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -48,8 +49,8 @@ export function ThemeMenu() {
         {THEME_FAMILIES.map((item) => (
           <DropdownMenuItem
             key={item.id}
-            className={itemClassName(theme.family === item.id)}
-            aria-current={theme.family === item.id ? 'true' : undefined}
+            className={itemClassName(family === item.id)}
+            aria-current={family === item.id ? 'true' : undefined}
             onSelect={() => setTheme({ family: item.id })}
           >
             {t(item.labelKey)}
@@ -62,8 +63,8 @@ export function ThemeMenu() {
         {colorThemes.map((item) => (
           <DropdownMenuItem
             key={item}
-            className={itemClassName(theme.colorTheme === item)}
-            aria-current={theme.colorTheme === item ? 'true' : undefined}
+            className={itemClassName(colorTheme === item)}
+            aria-current={colorTheme === item ? 'true' : undefined}
             onSelect={() => setTheme({ colorTheme: item })}
           >
             {t(`App.Footer.${titleCase(item)}`)}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { CheckCircle, Gift, Inbox, RefreshCw, ScrollText } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/lib/api/client';
 import { notice } from '@/lib/message';
@@ -149,8 +150,8 @@ export function Maimai2ServerMissionsPage() {
             </div>
           </div>
           <div className="points-actions">
-            <button className="btn btn-primary btn-sm" onClick={() => setExchangeOpen(true)}>
-              <i className="bi bi-gift" />{t('Maimai2.ServerMissions.Exchange')}
+            <button className="action action-primary action-compact" onClick={() => setExchangeOpen(true)}>
+              <Gift size="1em" />{t('Maimai2.ServerMissions.Exchange')}
             </button>
           </div>
         </div>
@@ -159,19 +160,19 @@ export function Maimai2ServerMissionsPage() {
           <div className="missions-section">
             <div className="section-header">
               <h3>{t('Maimai2.ServerMissions.MissionList')}</h3>
-              <div className="form-check form-switch hide-completed-toggle">
+              <div className="flex items-center gap-2 form-switch hide-completed-toggle">
                 <input
-                  className="form-check-input"
+                  className="field-check"
                   type="checkbox"
                   role="switch"
                   id="hideCompleted"
                   checked={hideCompleted}
                   onChange={(event) => setHideCompleted(event.target.checked)}
                 />
-                <label className="form-check-label" htmlFor="hideCompleted">{t('Maimai2.ServerMissions.HideCompleted')}</label>
+                <label className="field-label mb-0" htmlFor="hideCompleted">{t('Maimai2.ServerMissions.HideCompleted')}</label>
               </div>
-              <button className="btn btn-sm btn-outline-primary" onClick={() => void loadMissions(aimeId)}>
-                <i className="bi bi-arrow-repeat" /> {t('Maimai2.ServerMissions.Refresh')}
+              <button className="action action-outline-primary action-compact" onClick={() => void loadMissions(aimeId)}>
+                <RefreshCw size="1em" /> {t('Maimai2.ServerMissions.Refresh')}
               </button>
             </div>
 
@@ -181,13 +182,13 @@ export function Maimai2ServerMissionsPage() {
                   const completed = missionCompleted(mission);
                   return (
                     <div
-                      className={`mission-card${completed ? ' completed-card' : ''}`}
+                      className={`mission-card${completed ? 'completed-card' : ''}`}
                       key={`${mission.missionTitle}-${missionIndex}`}
                     >
                       <div className="mission-header">
                         <div className="mission-title-wrapper">
                           {completed && (
-                            <span className="completed-tag"><i className="bi bi-check-circle-fill" /> {t('Maimai2.ServerMissions.Completed')}</span>
+                            <span className="completed-tag"><CheckCircle size="1em" /> {t('Maimai2.ServerMissions.Completed')}</span>
                           )}
                           <h4 className="mission-title">{mission.missionTitle}</h4>
                         </div>
@@ -202,7 +203,7 @@ export function Maimai2ServerMissionsPage() {
                             {condition.total === 1 ? (
                               <div className="checkbox-container">
                                 <div className="checkbox-wrapper">
-                                  <div className={`custom-checkbox${condition.isDone ? ' checked' : ''}`} />
+                                  <div className={`custom-checkbox${condition.isDone ? 'checked' : ''}`} />
                                 </div>
                                 <div className="condition-desc">{condition.description}</div>
                               </div>
@@ -213,7 +214,7 @@ export function Maimai2ServerMissionsPage() {
                                   <div className="progress-wrapper">
                                     <div className="progress">
                                       <div
-                                        className={`progress-bar ${condition.isDone ? 'bg-success' : 'bg-warning'}`}
+                                        className={`progress-bar ${condition.isDone ? 'tone-success' : 'tone-warning'}`}
                                         style={{ width: `${(condition.current / condition.total) * 100}%` }}
                                         aria-valuenow={condition.current}
                                         aria-valuemax={condition.total}
@@ -241,7 +242,7 @@ export function Maimai2ServerMissionsPage() {
                 })}
               </div>
             ) : (
-              <div className="empty-state"><i className="bi bi-inbox" /><p>{t('Maimai2.ServerMissions.NoMissions')}</p></div>
+              <div className="empty-state"><Inbox size="1em" /><p>{t('Maimai2.ServerMissions.NoMissions')}</p></div>
             )}
           </div>
 
@@ -250,15 +251,15 @@ export function Maimai2ServerMissionsPage() {
               <h3>{t('Maimai2.ServerMissions.ChangelogTitle')}</h3>
               <div className="changelog-controls">
                 <span className="total-count">{t('Maimai2.ServerMissions.TotalRecords', { total: pointLogTotal })}</span>
-                <button className="btn btn-sm btn-outline-primary" onClick={() => void loadPoints(aimeId, pointLogPage)}>
-                  <i className="bi bi-arrow-repeat" /> {t('Maimai2.ServerMissions.Refresh')}
+                <button className="action action-outline-primary action-compact" onClick={() => void loadPoints(aimeId, pointLogPage)}>
+                  <RefreshCw size="1em" /> {t('Maimai2.ServerMissions.Refresh')}
                 </button>
               </div>
             </div>
             {pointLogs[0] && <div className="points-summary" />}
             {pointLogs.length > 0 ? (
               <div className="changelog-table-container">
-                <table className="table table-hover">
+                <table className="data-table highlight-rows">
                   <thead><tr><th>{t('Maimai2.ServerMissions.Table.Time')}</th><th>{t('Maimai2.ServerMissions.Table.Reason')}</th><th>{t('Maimai2.ServerMissions.Table.ChangedAmount')}</th></tr></thead>
                   <tbody>
                     {pointLogs.map((log, index) => (
@@ -274,20 +275,20 @@ export function Maimai2ServerMissionsPage() {
                 </table>
               </div>
             ) : (
-              <div className="empty-state"><i className="bi bi-journal-text" /><p>{t('Maimai2.ServerMissions.NoChangelog')}</p></div>
+              <div className="empty-state"><ScrollText size="1em" /><p>{t('Maimai2.ServerMissions.NoChangelog')}</p></div>
             )}
 
             {pointLogTotal > PAGE_SIZE && (
               <div className="pagination-container">
                 <nav aria-label={t('Maimai2.ServerMissions.PaginationLabel')}>
-                  <ul className="pagination justify-content-center">
-                    <li className={`page-item${pointLogPage === 0 ? ' disabled' : ''}`}>
+                  <ul className="pagination justify-center">
+                    <li className={`page-item${pointLogPage === 0 ? 'disabled' : ''}`}>
                       <a className="page-link" onClick={() => pointLogPage > 0 && void loadPoints(aimeId, pointLogPage - 1)}>{t('Maimai2.ServerMissions.PreviousPage')}</a>
                     </li>
                     <li className="page-item active">
                       <span className="page-link">{t('Maimai2.ServerMissions.PageIndicator', { page: pointLogPage + 1, total: totalPages })}</span>
                     </li>
-                    <li className={`page-item${pointLogPage >= totalPages - 1 ? ' disabled' : ''}`}>
+                    <li className={`page-item${pointLogPage >= totalPages - 1 ? 'disabled' : ''}`}>
                       <a className="page-link" onClick={() => pointLogPage < totalPages - 1 && void loadPoints(aimeId, pointLogPage + 1)}>{t('Maimai2.ServerMissions.NextPage')}</a>
                     </li>
                   </ul>

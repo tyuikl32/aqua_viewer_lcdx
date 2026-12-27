@@ -1,14 +1,9 @@
+import { ActionButton } from '@/components/shared/Actions';
+import { Check, CircleHelp, TriangleAlert, Users, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  CheckLg,
-  ExclamationTriangleFill,
-  People,
-  QuestionLg,
-  XLg,
-} from 'react-bootstrap-icons';
-import { BModal } from '@/components/shared/BModal';
+import { AppDialog } from '@/components/shared/AppDialog';
 import { confirm } from '@/components/shell/ConfirmDialog';
 import { api, lcdx } from '@/lib/api/client';
 import { notice } from '@/lib/message';
@@ -278,11 +273,11 @@ export function DashboardPage() {
   }, [states]);
 
   const announcementPlaceholder = (
-    <div className="placeholder-glow my-1">
+    <div className="skeleton-wave my-1">
       <div>
-        <span className="placeholder fw-light text-secondary" style={{ width: '8em' }} />
+        <span className="skeleton-block font-light text-muted-foreground" style={{ width: '8em' }} />
       </div>
-      <h4 className="placeholder" style={{ width: '12em' }} />
+      <h4 className="skeleton-block" style={{ width: '12em' }} />
     </div>
   );
 
@@ -303,7 +298,7 @@ export function DashboardPage() {
 
   const announcementEntry = (item: Announcement) => (
     <div className="my-1" onClick={() => showAnnouncement(item)}>
-      <div className="fw-light text-secondary mb-1">{item.updatedAt.toLocaleDateString()}</div>
+      <div className="font-light text-muted-foreground mb-1">{item.updatedAt.toLocaleDateString()}</div>
       <h4>{item.title}</h4>
     </div>
   );
@@ -331,17 +326,17 @@ export function DashboardPage() {
   return (
     <div className="content dashboard-page">
       <h1 className="page-heading">{t('DashboardPage.Title')}</h1>
-      <div className="row">
-        <div className="col-12 col-lg-8">
-          <div className="mb-3 d-flex justify-content-between align-items-end">
+      <div className="flow-row">
+        <div className="w-full min-[62rem]:w-2/3">
+          <div className="mb-4 flex justify-between items-end">
             <h3 className="m-0">{t('DashboardPage.LatestAnnouncement')}</h3>
             <Link className="more-announcements" to="/announcements">
               {t('DashboardPage.More')}
             </Link>
           </div>
 
-          <div className="card-btn card mb-3 user-select-none">
-            <div className="card-body py-2">
+          <div className="interactive-panel panel mb-4 select-none cursor-pointer">
+            <div className="panel-body py-2">
               {loadingAnnouncement ? announcementPlaceholder : announcement ? announcementEntry(announcement) : null}
               <hr />
               {loadingAnnouncement
@@ -352,13 +347,13 @@ export function DashboardPage() {
             </div>
           </div>
 
-          <h3 className="mb-3">{t('DashboardPage.QuickNavigate')}</h3>
-          <div className="row mb-3 g-2">
+          <h3 className="mb-4">{t('DashboardPage.QuickNavigate')}</h3>
+          <div className="flow-row mb-4 gap-2">
             {QUICK_NAV.map((item) => (
-              <div className="col-6 col-sm-4 col-md-3 col-lg-4 col-xxl-3" key={item.to}>
+              <div className="w-[calc(50%-0.25rem)] sm:w-[calc(33.333%-0.334rem)] md:w-[calc(25%-0.375rem)] min-[62rem]:w-[calc(33.333%-0.334rem)] min-[87.5rem]:w-[calc(25%-0.375rem)]" key={item.to}>
                 <Link
                   to={item.to}
-                  className={`card-btn rounded-3 quick-navigate ${item.className} user-select-none`}
+                  className={`interactive-panel rounded-lg quick-navigate ${item.className} select-none`}
                 >
                   {t('DashboardPage.' + item.label)}
                 </Link>
@@ -366,91 +361,91 @@ export function DashboardPage() {
             ))}
           </div>
 
-          <div className="mb-3 d-flex justify-content-between align-items-center gap-3">
-            <div className="d-flex align-items-center gap-2 flex-wrap">
+          <div className="mb-4 flex justify-between items-center gap-4">
+            <div className="flex items-center gap-2 flex-wrap">
               <h3 className="m-0">{t('DashboardPage.Profiles')}</h3>
-              {!loadingProfiles && maskedCard && <code className="small">({maskedCard})</code>}
+              {!loadingProfiles && maskedCard && <code className="fine-print">({maskedCard})</code>}
             </div>
             {!loadingProfiles && hasUnbindTarget && (
-              <button
-                type="button"
-                className="btn btn-outline-danger btn-sm flex-shrink-0"
+              <ActionButton
+                variant="outline-danger"
+                size="sm"
+                className="shrink-0"
                 disabled={unbinding}
                 onClick={() => void onUnbindCard()}
               >
                 {t('DashboardPage.UnbindGameAccount')}
-              </button>
+              </ActionButton>
             )}
           </div>
 
           {loadingProfiles && (
-            <div className="card mb-3 placeholder-wave">
-              <div className="card-header">
-                <span className="placeholder" style={{ width: '6em' }} />
+            <div className="panel mb-4 skeleton-wave">
+              <div className="panel-header">
+                <span className="skeleton-block" style={{ width: '6em' }} />
               </div>
-              <div className="card-body p-2">
-                <div className="hstack gap-2">
-                  <div className="placeholder profile-icon" />
+              <div className="panel-body p-2">
+                <div className="inline-row gap-2">
+                  <div className="skeleton-block profile-icon" />
                   <table className="profile-table">
                     <tbody>
                       <tr>
                         <th>
-                          <span className="placeholder" style={{ width: '3em' }} />
+                          <span className="skeleton-block" style={{ width: '3em' }} />
                         </th>
                         <td>
-                          <span className="placeholder" style={{ width: '2em' }} />
+                          <span className="skeleton-block" style={{ width: '2em' }} />
                         </td>
                       </tr>
                       <tr>
                         <th>
-                          <span className="placeholder" style={{ width: '4em' }} />
+                          <span className="skeleton-block" style={{ width: '4em' }} />
                         </th>
                         <td>
-                          <span className="placeholder" style={{ width: '5em' }} />
+                          <span className="skeleton-block" style={{ width: '5em' }} />
                         </td>
                       </tr>
                       <tr>
                         <th>
-                          <span className="placeholder" style={{ width: '3em' }} />
+                          <span className="skeleton-block" style={{ width: '3em' }} />
                         </th>
                         <td>
-                          <span className="placeholder" style={{ width: '3em' }} />
+                          <span className="skeleton-block" style={{ width: '3em' }} />
                         </td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
               </div>
-              <div className="card-footer">
-                <div className="float-end fw-bold small">
-                  <span className="placeholder" style={{ width: '14em' }} />
+              <div className="panel-footer">
+                <div className="float-end font-bold fine-print">
+                  <span className="skeleton-block" style={{ width: '14em' }} />
                 </div>
               </div>
             </div>
           )}
 
-          {/* 动作按钮用主题默认样式（btn），不要用 btn-warning：
-              液化主题暗色下 btn-warning 只有前景色、没有背景色，深底深字实测对比度 1.01；
-              主题默认按钮在 legacy/liquefy/animal-island × 明/暗 六种组合下都 ≥6.0。 */}
+          {/* 动作按钮用主题默认样式（action），不要用 action-warning：
+              液化主题暗色下 warning 对比度低；默认按钮在所有主题下均保证 ≥6.0。 */}
           {!loadingProfiles && verdict !== 'OK' && (
             <div
-              className="alert alert-warning d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3"
+              className="notice notice-warning flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               role="alert"
             >
-              <div className="d-flex align-items-center">
-                <ExclamationTriangleFill className="me-2 flex-shrink-0" />
+              <div className="flex items-center">
+                <TriangleAlert size="1em" className="me-2 shrink-0" />
                 <span>{t(VERDICT_TITLE[verdict], { games: otherGameNames(profiles) })}</span>
               </div>
               {verdict === 'UNKNOWN' ? (
                 <button
                   type="button"
-                  className="btn btn-sm flex-shrink-0"
+                  className="action action-compact shrink-0"
                   onClick={() => void retryAll()}
                 >
                   {t('DashboardPage.Verdict.Unknown.Action')}
                 </button>
               ) : VERDICT_ACTION[verdict] ? (
-                <Link className="btn btn-sm flex-shrink-0" to={VERDICT_ACTION[verdict]!.to}>
+                <Link className="action action-compact shrink-0" to={VERDICT_ACTION[verdict]!.to}>
                   {t(VERDICT_ACTION[verdict]!.label)}
                 </Link>
               ) : null}
@@ -458,15 +453,15 @@ export function DashboardPage() {
           )}
 
           {mai2Profile && (
-            <div className="card mb-3">
-              <div className="card-header fw-bold d-flex align-items-center gap-2">
+            <div className="panel mb-4">
+              <div className="panel-header font-bold flex items-center gap-2">
                 <svg width="1em" height="1em" fill="currentColor" viewBox="0 0 1024 1024">
                   <use href="assets/mai2.svg#icon" />
                 </svg>
                 {fullWidth(mai2Profile.userName ?? '')}
               </div>
-              <div className="card-body p-2">
-                <div className="hstack gap-2">
+              <div className="panel-body p-2">
+                <div className="inline-row gap-2">
                   {enableImages && (
                     <img
                       className="profile-icon"
@@ -492,8 +487,8 @@ export function DashboardPage() {
                   </table>
                 </div>
               </div>
-              <div className="card-footer">
-                <div className="float-end fw-bold small">
+              <div className="panel-footer">
+                <div className="float-end font-bold fine-print">
                   {t('DashboardPage.LastPlay')}
                   {t('Common.Colon')}
                   {new Date(mai2Profile.lastPlayDate ?? '').toLocaleString()}
@@ -503,36 +498,36 @@ export function DashboardPage() {
           )}
         </div>
 
-        <div className="col-12 col-lg-4">
-          <h3 className="mb-3">{t('DashboardPage.GameData')}</h3>
-          <div className="card mb-3">
-            <div className="card-body">
+        <div className="w-full min-[62rem]:w-1/3">
+          <h3 className="mb-4">{t('DashboardPage.GameData')}</h3>
+          <div className="panel mb-4">
+            <div className="panel-body">
               {checking === null && (
-                <div className="mb-2 text-body-secondary">{t('DashboardPage.NotStarted')}</div>
+                <div className="mb-2 text-muted-foreground">{t('DashboardPage.NotStarted')}</div>
               )}
               {checking === 'checking' && (
                 <div className="mb-2">
                   <span className="pe-2">{t('DashboardPage.CheckingUpdate')}</span>
-                  <span className="spinner-border spinner-border-sm" role="status">
-                    <span className="visually-hidden">Loading...</span>
+                  <span className="busy-indicator busy-small" role="status">
+                    <span className="sr-only">Loading...</span>
                   </span>
                 </div>
               )}
               {checking !== null && checking !== 'checking' && preloadStats.loadingDatabase && preloadStats.downloading > 0 && (
-                <div className="d-flex align-items-center mb-2">
+                <div className="flex items-center mb-2">
                   <span className="pe-2">
                     {t('DashboardPage.Downloading')}
                     {t('Common.Colon')}
                     {preloadStats.completed}/{preloadStats.total}
                   </span>
-                  <span className="spinner-border spinner-border-sm" role="status">
-                    <span className="visually-hidden">Loading...</span>
+                  <span className="busy-indicator busy-small" role="status">
+                    <span className="sr-only">Loading...</span>
                   </span>
                 </div>
               )}
               {checking === 'completed' && !preloadStats.loadingDatabase && preloadStats.error === 0 && (
-                <div className="d-flex align-items-center mb-2">
-                  <CheckLg className="d-flex align-items-center me-2 text-success" />
+                <div className="flex items-center mb-2">
+                  <Check size="1em" className="me-2 text-[var(--ui-success)]" />
                   <span>
                     {t('DashboardPage.Version')}
                     {t('Common.Colon')}
@@ -541,8 +536,8 @@ export function DashboardPage() {
                 </div>
               )}
               {checking === 'error' && !preloadStats.loadingDatabase && preloadStats.error === 0 && (
-                <div className="d-flex align-items-center mb-2">
-                  <QuestionLg className="d-flex align-items-center me-2 text-warning" />
+                <div className="flex items-center mb-2">
+                  <CircleHelp size="1em" className="me-2 text-[var(--ui-warning)]" />
                   <span>
                     {t('DashboardPage.Version')}
                     {t('Common.Colon')}
@@ -551,8 +546,8 @@ export function DashboardPage() {
                 </div>
               )}
               {checking !== null && checking !== 'checking' && !preloadStats.loadingDatabase && preloadStats.error > 0 && (
-                <div className="d-flex align-items-center mb-2">
-                  <XLg className="d-flex align-items-center me-2 text-danger" />
+                <div className="flex items-center mb-2">
+                  <X size="1em" className="me-2 text-destructive" />
                   <span>
                     {t('DashboardPage.DownloadFailed')}
                     {t('Common.Colon')}
@@ -560,31 +555,32 @@ export function DashboardPage() {
                   </span>
                 </div>
               )}
-              <button
-                type="button"
+              <ActionButton
+                variant="danger"
+                size="sm"
+                className="mt-1"
                 disabled={checking === 'checking' || preloadStats.loadingDatabase}
-                className="btn btn-danger btn-sm mt-1"
                 onClick={() => void reload()}
               >
                 {t('DashboardPage.Reload')}
-              </button>
+              </ActionButton>
             </div>
           </div>
 
-          <div className="card mb-3">
-            <div className="card-body">
-              <div className="d-flex align-items-center gap-2 mb-3">
-                <People />
-                <h3 className="h6 fw-semibold mb-0">{t('DashboardPage.GlobalPlayers')}</h3>
+          <div className="panel mb-4">
+            <div className="panel-body">
+              <div className="flex items-center gap-2 mb-4">
+                <Users size="1em" />
+                <h3 className="text-base font-semibold mb-0">{t('DashboardPage.GlobalPlayers')}</h3>
               </div>
               {globalPlayers === null ? (
-                <div className="placeholder-glow" aria-hidden="true">
-                  <span className="placeholder col-5 fs-2" />
+                <div className="skeleton-wave" aria-hidden="true">
+                  <span className="skeleton-block w-5/12 text-3xl" />
                 </div>
               ) : (
-                <div className="display-5 fw-semibold lh-1">{globalPlayers}</div>
+                <div className="text-[3rem] font-semibold leading-none">{globalPlayers}</div>
               )}
-              <div className="small text-body-secondary mt-2">
+              <div className="fine-print text-muted-foreground mt-2">
                 {t('DashboardPage.GlobalPlayersWindow', { minutes: globalPlayersWindow })}
               </div>
             </div>
@@ -592,11 +588,11 @@ export function DashboardPage() {
         </div>
       </div>
 
-      <BModal className="announcement-detail-dialog" open={!!detail} onClose={() => setDetail(null)} scrollable>
+      <AppDialog className="announcement-detail-dialog" open={!!detail} onClose={() => setDetail(null)} scrollable>
         {detail && (
           <AnnouncementContent content={detail.getLocalContent(getCurrentLang())} />
         )}
-      </BModal>
+      </AppDialog>
     </div>
   );
 }

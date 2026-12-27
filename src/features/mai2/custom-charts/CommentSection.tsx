@@ -11,22 +11,22 @@ import { getCurrentUser } from '@/lib/user';
 import { LcdxUserRoleRegisterModal } from './LcdxUserRoleRegisterModal';
 
 const DIFF_LABELS: Record<number, { label: string; className: string }> = {
-  0: { label: 'BASIC', className: 'bg-success' },
+  0: { label: 'BASIC', className: 'tone-success' },
   1: { label: 'ADVANCED', className: 'bg-warning text-dark' },
-  2: { label: 'EXPERT', className: 'bg-danger' },
-  3: { label: 'MASTER', className: 'bg-primary' },
+  2: { label: 'EXPERT', className: 'tone-danger' },
+  3: { label: 'MASTER', className: 'tone-primary' },
   4: { label: 'Re:MASTER', className: 'bg-info text-dark' },
-  5: { label: 'UTAGE', className: 'bg-secondary' },
+  5: { label: 'UTAGE', className: 'tone-secondary' },
 };
 
 const PAGE_SIZE = 20;
 
 function ScoreBadge({ snapshot }: { snapshot: ChartScoreSnapshot }) {
   const { t } = useTranslation();
-  const meta = DIFF_LABELS[snapshot.level] ?? { label: `Lv.${snapshot.level}`, className: 'bg-secondary' };
+  const meta = DIFF_LABELS[snapshot.level] ?? { label: `Lv.${snapshot.level}`, className: 'tone-secondary' };
   const ach = (snapshot.achievement / 10_000).toFixed(4);
   return (
-    <span className={`badge ${meta.className} ms-2`}>
+    <span className={`tag ${meta.className} ms-2`}>
       {t('customCharts:Comments.ScoreBadge', { diff: meta.label, ach })}
     </span>
   );
@@ -197,54 +197,54 @@ export function CommentSection({ chartId, musicId }: { chartId?: number; musicId
   }
 
   return (
-    <div className="card mt-4">
-      <div className="card-header d-flex flex-column gap-1">
+    <div className="panel mt-4">
+      <div className="panel-header flex flex-col gap-1">
         <h5 className="mb-0">{t('customCharts:Comments.Title')} ({totalCount})</h5>
-        <small className="text-muted">{t('customCharts:Comments.Subtitle')}</small>
+        <small className="text-muted-foreground">{t('customCharts:Comments.Subtitle')}</small>
       </div>
-      <div className="card-body">
+      <div className="panel-body">
         <form onSubmit={handlePostRoot} className="mb-4">
           <textarea
-            className="form-control mb-2"
+            className="field mb-2"
             rows={3}
             maxLength={2000}
             placeholder={t('customCharts:Comments.Placeholder')}
             value={newContent}
             onChange={(e) => setNewContent(e.target.value)}
           />
-          <div className="d-flex justify-content-end">
-            <button type="submit" className="btn btn-primary btn-sm" disabled={posting || !newContent.trim()}>
+          <div className="flex justify-end">
+            <button type="submit" className="action action-primary action-compact" disabled={posting || !newContent.trim()}>
               {t('customCharts:Comments.Post')}
             </button>
           </div>
         </form>
 
         {loading && comments.length === 0 ? (
-          <div className="text-muted small">Loading...</div>
+          <div className="text-muted-foreground fine-print">Loading...</div>
         ) : comments.length === 0 ? (
-          <div className="text-muted text-center py-3">{t('customCharts:Comments.Empty')}</div>
+          <div className="text-muted-foreground text-center py-3">{t('customCharts:Comments.Empty')}</div>
         ) : (
-          <div className="d-flex flex-column gap-3">
+          <div className="flex flex-col gap-3">
             {comments.map((root) => (
               <div key={root.id} className="border-bottom pb-3">
-                <div className="d-flex justify-content-between align-items-center mb-1">
+                <div className="flex justify-between items-center mb-1">
                   <div>
                     <strong>{root.authorUserName}</strong>
                     {root.scoreSnapshot && <ScoreBadge snapshot={root.scoreSnapshot} />}
                   </div>
-                  <small className="text-muted">{new Date(root.createdAt).toLocaleString()}</small>
+                  <small className="text-muted-foreground">{new Date(root.createdAt).toLocaleString()}</small>
                 </div>
 
                 {root.isDeleted ? (
-                  <div className="text-muted fst-italic small">{t('customCharts:Comments.DeletedPlaceholder')}</div>
+                  <div className="text-muted-foreground fst-italic fine-print">{t('customCharts:Comments.DeletedPlaceholder')}</div>
                 ) : (
                   <div className="mb-1" style={{ whiteSpace: 'pre-wrap' }}>{root.content}</div>
                 )}
 
-                <div className="d-flex gap-3 small">
+                <div className="flex gap-3 fine-print">
                   <button
                     type="button"
-                    className="btn btn-link btn-sm p-0 text-decoration-none"
+                    className="action action-link action-compact p-0 no-underline"
                     onClick={() => {
                       setReplyTarget({
                         rootId: root.id,
@@ -259,7 +259,7 @@ export function CommentSection({ chartId, musicId }: { chartId?: number; musicId
                   {root.canDelete && (
                     <button
                       type="button"
-                      className="btn btn-link btn-sm p-0 text-danger text-decoration-none"
+                      className="action action-link action-compact p-0 text-destructive no-underline"
                       onClick={() => void handleDelete(root.id)}
                     >
                       {t('customCharts:Comments.Delete')}
@@ -268,32 +268,32 @@ export function CommentSection({ chartId, musicId }: { chartId?: number; musicId
                 </div>
 
                 {root.replies.length > 0 && (
-                  <div className="custom-chart-reply-list mt-2 d-flex flex-column gap-2">
+                  <div className="custom-chart-reply-list mt-2 flex flex-col gap-2">
                     {root.replies.map((reply) => (
-                      <div key={reply.id} className="small">
-                        <div className="d-flex justify-content-between align-items-center">
+                      <div key={reply.id} className="fine-print">
+                        <div className="flex justify-between items-center">
                           <div>
                             <strong>{reply.authorUserName}</strong>
                             {reply.replyToUserName && (
-                              <span className="text-muted ms-1">
+                              <span className="text-muted-foreground ms-1">
                                 @{reply.replyToUserName}
                               </span>
                             )}
                             {reply.scoreSnapshot && <ScoreBadge snapshot={reply.scoreSnapshot} />}
                           </div>
-                          <small className="text-muted">{new Date(reply.createdAt).toLocaleString()}</small>
+                          <small className="text-muted-foreground">{new Date(reply.createdAt).toLocaleString()}</small>
                         </div>
 
                         {reply.isDeleted ? (
-                          <div className="text-muted fst-italic">{t('customCharts:Comments.DeletedPlaceholder')}</div>
+                          <div className="text-muted-foreground fst-italic">{t('customCharts:Comments.DeletedPlaceholder')}</div>
                         ) : (
                           <div style={{ whiteSpace: 'pre-wrap' }}>{reply.content}</div>
                         )}
 
-                        <div className="d-flex gap-3">
+                        <div className="flex gap-3">
                           <button
                             type="button"
-                            className="btn btn-link btn-sm p-0 text-decoration-none"
+                            className="action action-link action-compact p-0 no-underline"
                             onClick={() => {
                               setReplyTarget({
                                 rootId: root.id,
@@ -308,7 +308,7 @@ export function CommentSection({ chartId, musicId }: { chartId?: number; musicId
                           {reply.canDelete && (
                             <button
                               type="button"
-                              className="btn btn-link btn-sm p-0 text-danger text-decoration-none"
+                              className="action action-link action-compact p-0 text-destructive no-underline"
                               onClick={() => void handleDelete(reply.id)}
                             >
                               {t('customCharts:Comments.Delete')}
@@ -322,10 +322,10 @@ export function CommentSection({ chartId, musicId }: { chartId?: number; musicId
 
                 {replyTarget?.rootId === root.id && (
                   <form onSubmit={handlePostReply} className="mt-2 ms-3">
-                    <div className="input-group input-group-sm">
+                    <div className="field-group field-group-compact">
                       <input
                         type="text"
-                        className="form-control"
+                        className="field"
                         maxLength={2000}
                         placeholder={t('customCharts:Comments.ReplyPlaceholder', {
                           user: replyTarget.replyToUserName,
@@ -335,14 +335,14 @@ export function CommentSection({ chartId, musicId }: { chartId?: number; musicId
                       />
                       <button
                         type="submit"
-                        className="btn btn-primary"
+                        className="action action-primary"
                         disabled={posting || !replyContent.trim()}
                       >
                         {t('customCharts:Comments.PostReply')}
                       </button>
                       <button
                         type="button"
-                        className="btn btn-outline-secondary"
+                        className="action action-outline-secondary"
                         onClick={() => setReplyTarget(null)}
                       >
                         {t('customCharts:Comments.CancelReply')}

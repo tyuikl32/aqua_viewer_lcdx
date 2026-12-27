@@ -56,9 +56,9 @@ function ImportWarning() {
   }
 
   return (
-    <div className="card my-3">
-      <div className="card-header">{t('ImportPage.WarningTitle')}</div>
-      <div className="card-body">{t('ImportPage.WarningContent')}</div>
+    <div className="panel my-4">
+      <div className="panel-header">{t('ImportPage.WarningTitle')}</div>
+      <div className="panel-body">{t('ImportPage.WarningContent')}</div>
     </div>
   );
 }
@@ -86,7 +86,7 @@ function ImportPanel({
       id={inputId}
       ref={inputRef}
       accept=".json"
-      className={family === 'liquefy' || family === 'animal-island' ? 'visually-hidden' : 'form-control'}
+      className={family === 'liquefy' || family === 'animal-island' ? 'sr-only' : 'field'}
       type="file"
       onChange={(event) => onFileChange(event.target.files?.[0])}
     />
@@ -133,9 +133,9 @@ function ImportPanel({
   }
 
   return (
-    <div className="card my-3">
-      <div className="card-header">{title}</div>
-      <div className="card-body">{input}</div>
+    <div className="panel my-4">
+      <div className="panel-header">{title}</div>
+      <div className="panel-body">{input}</div>
     </div>
   );
 }

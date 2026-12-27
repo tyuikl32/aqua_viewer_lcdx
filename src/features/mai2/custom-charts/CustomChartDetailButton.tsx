@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChatLeftText } from 'react-bootstrap-icons';
+import { MessageSquareText } from 'lucide-react';
 import { customMusicStore, ensureCustomMusicLoaded } from '@/lib/customCharts/customMusic';
 import { useStore } from '@/lib/store';
 
@@ -29,13 +29,13 @@ export function CustomChartDetailButton({
     <div className="ms-4 mt-2 mb-1">
       <button
         type="button"
-        className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+        className="action action-outline-primary action-compact inline-flex items-center gap-1"
         onClick={() => {
           onNavigate();
           navigate(`/mai2/custom-charts/music/${musicId}`);
         }}
       >
-        <ChatLeftText size={13} />
+        <MessageSquareText size={13} />
         <span>{t('customCharts:SongDetail.ViewCommentsAndChart')}</span>
       </button>
     </div>

@@ -43,7 +43,7 @@ for (const finalStatus of ['done', 'pending']) {
     await page.clock.pauseAt(new Date());
     await page.locator('select').nth(1).selectOption('game-reboot');
     await page.getByRole('button', { name: 'Send', exact: true }).click();
-    await expect(page.locator('.badge').filter({ hasText: /^pending$/ })).toBeVisible();
+    await expect(page.locator('.tag').filter({ hasText: /^pending$/ })).toBeVisible();
     // clock.runFor 与请求解析是两条独立的异步链：第 i 次推进后 polls 可能恰好是 i-1
     // （上一次请求还在途），也可能一次推进触发多次。因此不按 i 断言，改为
     // "推进时钟直到累计 30 次轮询"，用真实时间片让在途请求有机会落地。
@@ -53,7 +53,7 @@ for (const finalStatus of ['done', 'pending']) {
       await page.waitForTimeout(20);
     }
     expect(polls).toBeGreaterThanOrEqual(30);
-    await expect(page.locator('.badge').filter({ hasText: finalStatus === 'done' ? /^done$/ : /^timeout$/ })).toBeVisible();
+    await expect(page.locator('.tag').filter({ hasText: finalStatus === 'done' ? /^done$/ : /^timeout$/ })).toBeVisible();
     const settledAt = polls;
     await page.clock.runFor(4000);
     // 语义要点：终态之后不再继续轮询
@@ -117,9 +117,9 @@ test('remote polling never overlaps requests for the same session', async ({ pag
   await page.clock.pauseAt(new Date());
   await page.locator('select').nth(1).selectOption('game-reboot');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
-  await expect(page.locator('.badge').filter({ hasText: /^pending$/ })).toBeVisible();
+  await expect(page.locator('.tag').filter({ hasText: /^pending$/ })).toBeVisible();
   for (let i = 0; i < 5; i++) { await page.clock.runFor(2000); await expect.poll(() => polls).toBeGreaterThan(0); await new Promise(resolve => setTimeout(resolve, 100)); }
   expect(polls).toBe(1);
   release();
-  await expect(page.locator('.badge').filter({ hasText: /^done$/ })).toBeVisible();
+  await expect(page.locator('.tag').filter({ hasText: /^done$/ })).toBeVisible();
 });

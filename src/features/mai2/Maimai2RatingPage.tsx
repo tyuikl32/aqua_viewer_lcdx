@@ -113,33 +113,33 @@ function RatingRecord({ item, index, onOpen }: {
   const { t } = useTranslation();
   const meta = difficulty(item.level);
   return (
-    <div className="col-12 col-md-6 col-xxl-4">
-      <div className="card card-btn rating-card" onClick={() => onOpen(item.music ?? null)}>
-        <div className="hstack">
+    <div className="w-full md:w-1/2 min-[87.5rem]:w-1/3 p-1">
+      <div className="panel interactive-panel cursor-pointer rating-card" onClick={() => onOpen(item.music ?? null)}>
+        <div className="inline-row">
           <img
-            className="jacket rounded-start"
+            className="jacket rounded-s-md"
             src={resolveMai2Jacket(item.musicId)} // LCDX custom-charts
             onError={(e) => handleMai2JacketError(e, item.musicId)} // LCDX custom-charts
             alt=""
           />
           {item.musicId !== 0 ? (
-            <div className="card-body overflow-hidden py-0 px-2">
-              <div className="text-truncate fw-bold m-0"><span>#{index + 1}</span> {item.musicName}</div>
-              <div className="text-truncate">{formatNumber(item.score / 10_000, 4, 4)}%</div>
-              <div className="text-truncate small rating-score">
+            <div className="panel-body overflow-hidden py-0 px-2">
+              <div className="truncate font-bold m-0"><span>#{index + 1}</span> {item.musicName}</div>
+              <div className="truncate">{formatNumber(item.score / 10_000, 4, 4)}%</div>
+              <div className="truncate fine-print rating-score">
                 {meta && (
-                  <span className={`${meta.className} badge rounded-pill`}>
+                  <span className={`${meta.className} tag rounded-full`}>
                     {meta.label} {item.scored ? formatNumber(item.ratingBase / 10, 1, 1) : '?'}
                   </span>
                 )}
                 <b>➛</b>
                 {item.scored
                   ? item.rating
-                  : <span className="text-warning" title={t('Maimai2.RatingPage.Unscored')}>—</span>}
+                  : <span className="text-[var(--ui-warning)]" title={t('Maimai2.RatingPage.Unscored')}>—</span>}
               </div>
             </div>
           ) : (
-            <div className="card-body overflow-hidden py-0 px-4 text-truncate">No Record</div>
+            <div className="panel-body overflow-hidden py-0 px-6 truncate">No Record</div>
           )}
         </div>
       </div>
@@ -234,12 +234,12 @@ export function Maimai2RatingPage() {
     <div className="maimai2-rating-page">
       <h1 className="page-heading">{t('Maimai2.RatingPage.Title')}</h1>
 
-      <div className="card p-1 mt-3">
-        <div className="row justify-content-between p-3 align-items-center" style={{ fontSize: '1.25rem' }}>
-          <span className="col-auto">Rating:</span>
-          <span className="col-auto">
+      <div className="panel p-1 mt-4">
+        <div className="flow-row justify-between p-4 items-center" style={{ fontSize: '1.25rem' }}>
+          <span className="w-auto">Rating:</span>
+          <span className="w-auto">
             {loading ? (
-              <span className="text-body-secondary">—</span>
+              <span className="text-muted-foreground">—</span>
             ) : (
               <>
                 <span className="player-rating" style={{ fontSize: '0.75rem' }}>{computedB35}+{computedB15}=</span>
@@ -249,24 +249,24 @@ export function Maimai2RatingPage() {
           </span>
         </div>
         {unscored > 0 && (
-          <div className="px-3 pb-2 small text-warning">
+          <div className="px-4 pb-2 fine-print text-[var(--ui-warning)]">
             {t('Maimai2.RatingPage.UnscoredNotice', { count: unscored, gap: unscoredGap })}
           </div>
         )}
       </div>
 
-      <div className="card mt-3 mb-3">
-        <div className="card-body">
-          <div className="d-flex flex-wrap align-items-center gap-2">
-            <span className="card-title" style={{ fontSize: '1.25rem' }}>
+      <div className="panel mt-4 mb-4">
+        <div className="panel-body">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="panel-title" style={{ fontSize: '1.25rem' }}>
               {t(pool === 'b35' ? 'Maimai2.RatingPage.ElevateRecommendB35' : 'Maimai2.RatingPage.ElevateRecommendB15')}
             </span>
-            <div className="btn-group btn-group-sm ms-auto" role="group" aria-label={t('Maimai2.RatingPage.ElevateRecommend')}>
+            <div className="inline-row gap-1 ms-auto" role="group" aria-label={t('Maimai2.RatingPage.ElevateRecommend')}>
               {(['b35', 'b15'] as const).map((key) => (
                 <button
                   key={key}
                   type="button"
-                  className={`btn ${pool === key ? 'btn-secondary' : 'btn-outline-secondary'}`}
+                  className={`action action-compact ${pool === key ? 'action-secondary' : 'action-outline-secondary'}`}
                   onClick={() => setPool(key)}
                 >
                   {t(key === 'b35' ? 'Maimai2.RatingPage.B35' : 'Maimai2.RatingPage.B15').trim()}
@@ -276,19 +276,19 @@ export function Maimai2RatingPage() {
           </div>
 
           {loading ? (
-            <div className="text-center py-4">
-              <div className="spinner-border" role="status">
-                <span className="visually-hidden">Loading...</span>
+            <div className="text-center py-6">
+              <div className="busy-indicator" role="status">
+                <span className="sr-only">Loading...</span>
               </div>
             </div>
           ) : catalogFailed ? (
-            <div className="text-body-secondary py-3">{t('Common.FailedToLoad')}</div>
+            <div className="text-muted-foreground py-4">{t('Common.FailedToLoad')}</div>
           ) : activePool.length === 0 ? (
-            <div className="text-body-secondary py-3">{t('Maimai2.RatingPage.Empty')}</div>
+            <div className="text-muted-foreground py-4">{t('Maimai2.RatingPage.Empty')}</div>
           ) : (
             <>
-              <div className="table-container d-block d-md-none">
-                <table className="table table-striped" style={{ textAlign: 'center' }}>
+              <div className="table-container block md:hidden">
+                <table className="data-table striped-rows" style={{ textAlign: 'center' }}>
                   <thead>
                     <tr>
                       <th />
@@ -310,8 +310,8 @@ export function Maimai2RatingPage() {
                 </table>
               </div>
 
-              <div className="table-container d-none d-md-block">
-                <table className="table table-striped" style={{ textAlign: 'center' }}>
+              <div className="table-container hidden md:block">
+                <table className="data-table striped-rows" style={{ textAlign: 'center' }}>
                   <thead>
                     <tr>
                       <th />
@@ -337,21 +337,21 @@ export function Maimai2RatingPage() {
 
       {!loading && (
         <>
-          <div className="mb-3 d-flex align-items-center mt-3">
+          <div className="mb-4 flex items-center mt-4">
             <h2 className="mb-0">{t('Maimai2.RatingPage.B35')}</h2>
-            <span className="badge bg-secondary text-bg-secondary rounded-pill ms-2">{computedB35}</span>
+            <span className="tag tone-secondary rounded-full ms-2">{computedB35}</span>
           </div>
-          <div className="row mb-4 g-2">
+          <div className="flow-row mb-6">
             {best35.map((item, index) => (
               <RatingRecord item={item} index={index} onOpen={setDetailMusic} key={`${item.musicId}-${item.level}-${index}`} />
             ))}
           </div>
 
-          <div className="mb-3 d-flex align-items-center mt-3">
+          <div className="mb-4 flex items-center mt-4">
             <h2 className="mb-0">{t('Maimai2.RatingPage.B15')}</h2>
-            <span className="badge bg-info text-bg-info rounded-pill ms-2">{computedB15}</span>
+            <span className="tag tone-info rounded-full ms-2">{computedB15}</span>
           </div>
-          <div className="row mb-4 g-2">
+          <div className="flow-row mb-6">
             {best15.map((item, index) => (
               <RatingRecord item={item} index={index} onOpen={setDetailMusic} key={`${item.musicId}-${item.level}-${index}`} />
             ))}

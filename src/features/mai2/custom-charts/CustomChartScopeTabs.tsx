@@ -16,12 +16,12 @@ export function CustomChartScopeTabs({
   const { t } = useTranslation();
 
   return (
-    <div className="btn-group btn-group-sm mb-2" role="group" aria-label="Song scope">
+    <div className="inline-row gap-1 mb-2" role="group" aria-label="Song scope">
       {SCOPES.map((item) => (
         <button
           key={item.value}
           type="button"
-          className={`btn ${value === item.value ? 'btn-primary' : 'btn-outline-secondary'}`}
+          className={`action ${value === item.value ? '' : ''}`}
           onClick={() => onChange(item.value)}
         >
           {t(item.labelKey)}

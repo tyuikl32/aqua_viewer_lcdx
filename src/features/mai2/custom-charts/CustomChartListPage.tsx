@@ -82,44 +82,44 @@ export function CustomChartListPage() {
 
   return (
     <div className="container-fluid px-0">
-      <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
         <div>
           <h1 className="page-heading mb-1">{t('customCharts:ListPage.Title')}</h1>
-          <div className="text-muted small">{t('customCharts:ListPage.Subtitle')}</div>
+          <div className="text-muted-foreground fine-print">{t('customCharts:ListPage.Subtitle')}</div>
         </div>
-        <div className="d-flex flex-wrap gap-2">
-          <button type="button" className="btn btn-primary btn-sm" onClick={handleClickSubmit}>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="action action-primary action-compact" onClick={handleClickSubmit}>
             {t('customCharts:ListPage.SubmitChart')}
           </button>
-          <Link to="/mai2/custom-charts/mine" className="btn btn-outline-secondary btn-sm">
+          <Link to="/mai2/custom-charts/mine" className="action action-outline-secondary action-compact">
             {t('customCharts:ListPage.MyCharts')}
           </Link>
           {isReviewer && (
-            <Link to="/mai2/custom-charts/review" className="btn btn-outline-info btn-sm">
+            <Link to="/mai2/custom-charts/review" className="action action-outline-primary action-compact">
               {t('customCharts:ListPage.ReviewWorkbench')}
             </Link>
           )}
         </div>
       </div>
 
-      <form onSubmit={handleSearch} className="row g-2 mb-3">
-        <div className="col-12 col-md-4">
-          <div className="input-group input-group-sm">
+      <form onSubmit={handleSearch} className="flow-row gap-2 mb-3">
+        <div className="w-full md:w-1/3">
+          <div className="field-group field-group-compact">
             <input
               type="text"
-              className="form-control"
+              className="field"
               placeholder={t('customCharts:ListPage.SearchPlaceholder')}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
             />
-            <button type="submit" className="btn btn-outline-primary">
+            <button type="submit" className="action action-outline-primary">
               {t('customCharts:ListPage.SearchButton')}
             </button>
           </div>
         </div>
-        <div className="col-4 col-md-3">
+        <div className="col-4 md:w-1/4">
           <select
-            className="form-select form-select-sm"
+            className="field-select field-compact"
             value={reviewStatus}
             onChange={(e) => {
               setPage(1);
@@ -134,9 +134,9 @@ export function CustomChartListPage() {
             ))}
           </select>
         </div>
-        <div className="col-4 col-md-3">
+        <div className="col-4 md:w-1/4">
           <select
-            className="form-select form-select-sm"
+            className="field-select field-compact"
             value={packageStatus}
             onChange={(e) => {
               setPage(1);
@@ -151,9 +151,9 @@ export function CustomChartListPage() {
             ))}
           </select>
         </div>
-        <div className="col-4 col-md-2">
+        <div className="w-1/3 md:w-2/12">
           <select
-            className="form-select form-select-sm"
+            className="field-select field-compact"
             value={chartType}
             onChange={(e) => {
               setPage(1);
@@ -171,15 +171,15 @@ export function CustomChartListPage() {
       </form>
 
       {loading && items.length === 0 ? (
-        <div className="text-muted py-4 text-center">Loading...</div>
+        <div className="text-muted-foreground py-4 text-center">Loading...</div>
       ) : items.length === 0 ? (
-        <div className="card">
-          <div className="card-body text-center text-muted py-4">
+        <div className="panel">
+          <div className="panel-body text-center text-muted-foreground py-4">
             {t('customCharts:ListPage.Empty')}
           </div>
         </div>
       ) : (
-        <div className="d-flex flex-column gap-2">
+        <div className="flex flex-col gap-2">
           {items.map((chart) => (
             <CustomChartCard key={chart.id} chart={chart} showLatestAdvice />
           ))}
