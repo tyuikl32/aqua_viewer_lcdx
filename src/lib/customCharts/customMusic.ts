@@ -38,7 +38,7 @@ function sanitizeMusic(song: Maimai2Music): Maimai2Music {
     ...song,
     name: typeof song.name === 'string' ? song.name : '',
     artistName: typeof song.artistName === 'string' ? song.artistName : '',
-    details: Array.isArray(song.details) ? song.details : [],
+    details: song.details ?? {},
   };
 }
 

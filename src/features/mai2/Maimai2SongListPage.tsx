@@ -10,6 +10,7 @@ import { CustomChartVersionFilter } from './custom-charts/CustomChartVersionFilt
 import { Maimai2Pagination } from './Maimai2Pagination';
 import { Maimai2SongDetail } from './Maimai2SongDetail';
 import type { Maimai2Music } from './models';
+import { musicDetailEntries } from './music-catalog';
 import './Maimai2SongListPage.css';
 
 const PAGE_SIZE = 20;
@@ -358,26 +359,24 @@ export function Maimai2SongListPage() {
                       <span>{song.artistName}</span>
                     </div>
                     <div className="flow-row m-0 items-center gap-2 flex-nowrap overflow-x-auto scrollbar-hidden">
-                      {song.details.map((detail, index) =>
-                        detail ? (
-                          <span
-                            className={`w-auto difficulty tag rounded-full ${
-                              index === 0 && type === 'utage'
-                                ? 'difficulty-utage'
-                                : [
-                                    'difficulty-basic',
-                                    'difficulty-advanced',
-                                    'difficulty-expert',
-                                    'difficulty-master',
-                                    'difficulty-remaster',
-                                  ][index] ?? 'difficulty-remaster'
-                            }`}
-                            key={index}
-                          >
-                            {detail.levelDecimal / 10}
-                          </span>
-                        ) : null,
-                      )}
+                      {musicDetailEntries(song.details).map(([index, detail]) => (
+                        <span
+                          className={`w-auto difficulty tag rounded-full ${
+                            index === 0 && type === 'utage'
+                              ? 'difficulty-utage'
+                              : [
+                                  'difficulty-basic',
+                                  'difficulty-advanced',
+                                  'difficulty-expert',
+                                  'difficulty-master',
+                                  'difficulty-remaster',
+                                ][index] ?? 'difficulty-remaster'
+                          }`}
+                          key={index}
+                        >
+                          {detail.levelDecimal / 10}
+                        </span>
+                      ))}
                     </div>
                   </div>
                 </div>
