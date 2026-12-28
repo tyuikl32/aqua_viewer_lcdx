@@ -10,7 +10,7 @@ import { notice } from '@/lib/message';
 import { StatusCode, isOk } from '@/lib/models';
 import { getCurrentLang, langStore, translate } from '@/lib/i18n';
 import { useStore } from '@/lib/store';
-import { enableImages, maiAssetsHost } from '@/lib/utils';
+import { enableImages, assetsHost } from '@/lib/utils';
 import { fullWidth, padDigits } from '@/lib/format';
 import { preloadStates, checkingUpdate, dbVersionStore, reload, checkDbUpdate } from '@/lib/db/preload';
 import { getAccount } from '@/lib/auth/account';
@@ -465,7 +465,7 @@ export function DashboardPage() {
                   {enableImages && (
                     <img
                       className="profile-icon"
-                      src={maiAssetsHost + `assets/mai2/icon/UI_Icon_${padDigits(mai2Profile.iconId ?? 0, 6)}.webp`}
+                      src={assetsHost + `assets/mai2/icon/UI_Icon_${padDigits(mai2Profile.iconId ?? 0, 6)}.webp`}
                       alt=""
                     />
                   )}

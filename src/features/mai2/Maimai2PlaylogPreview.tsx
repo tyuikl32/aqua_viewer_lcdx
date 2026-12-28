@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ActionButton } from '@/components/shared/Actions';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { resolveCustomJacketFallback, resolveMai2Jacket } from '@/lib/customCharts/customMusic'; // LCDX custom-charts
-import { assetsHost, maiAssetsHost } from '@/lib/utils';
+import { assetsHost } from '@/lib/utils';
 import { PlaylogImage } from './PlaylogImage';
 import type { Maimai2Playlog } from './models';
 import { combos, syncs, dxStars, isUtage, judgments, placementLabel, scoreRanks } from './playlog';
@@ -118,7 +118,7 @@ function TourMembers({ item }: { item: Maimai2Playlog }) {
               <div className="log-portrait-anchor">
                 <div className="log-portrait">
                   <PlaylogImage
-                    src={`${maiAssetsHost}assets/mai2/chara/UI_Chara_${String(id).padStart(6, '0')}.webp`}
+                    src={`${assetsHost}assets/mai2/chara/UI_Chara_${String(id).padStart(6, '0')}.webp`}
                     alt={`#${id}`}
                   />
                 </div>

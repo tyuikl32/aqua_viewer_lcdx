@@ -2,7 +2,7 @@ import type { SyntheticEvent } from 'react';
 import { dbGetAll, dbGetByKey } from '@/lib/db/db';
 import { isOk } from '@/lib/models';
 import { createStore } from '@/lib/store';
-import { maiAssetsHost } from '@/lib/utils';
+import { assetsHost } from '@/lib/utils';
 import type { Maimai2Music } from '@/features/mai2/models';
 import { customChartsApi, resolveLcdxAssetUrl } from './api';
 import { DEFAULT_CUSTOM_VERSIONS, type CustomMusicMeta, type CustomVersionOption } from './models';
@@ -148,10 +148,10 @@ function jacketId(input: number): string {
   return input.toString().slice(-4).padStart(6, '0');
 }
 
-const DEFAULT_JACKET = `${maiAssetsHost}assets/mai2/jacket/UI_Jacket_000000.webp`;
+const DEFAULT_JACKET = `${assetsHost}assets/mai2/jacket/UI_Jacket_000000.webp`;
 
 export function resolveMai2Jacket(musicId: number): string {
-  return `${maiAssetsHost}assets/mai2/jacket/UI_Jacket_${jacketId(musicId)}.webp`;
+  return `${assetsHost}assets/mai2/jacket/UI_Jacket_${jacketId(musicId)}.webp`;
 }
 
 export function resolveCustomJacketFallback(musicId: number): string | null {

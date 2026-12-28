@@ -5,7 +5,7 @@ import { api } from '@/lib/api/client';
 import { notice } from '@/lib/message';
 import type { Page } from '@/lib/models';
 import { getCurrentUser, loadUser } from '@/lib/user';
-import { maiAssetsHost } from '@/lib/utils';
+import { assetsHost } from '@/lib/utils';
 import type { Maimai2DxPass } from './models';
 import { Maimai2Pagination } from './Maimai2Pagination';
 import './Maimai2DxPassPage.css';
@@ -131,19 +131,19 @@ export function Maimai2DxPassPage() {
               <div className="w-full min-[75rem]:w-1/4 md:w-1/3 min-[36rem]:w-1/2" key={item.cardId}>
                 <div className="panel relative">
                   <img
-                    src={`${maiAssetsHost}assets/mai2/dxpass/base/UI_CardBase_000000${item.cardTypeId}_${sixDigits(item.mapId)}_S.webp`}
+                    src={`${assetsHost}assets/mai2/dxpass/base/UI_CardBase_000000${item.cardTypeId}_${sixDigits(item.mapId)}_S.webp`}
                     className="panel-cover max-w-full h-auto"
                     alt=""
                     onClick={() => setDetails((value) => ({ ...value, [index]: !value[index] }))}
                   />
                   <img
-                    src={`${maiAssetsHost}assets/mai2/dxpass/chara/UI_CardChara_${sixDigits(item.charaId)}_S.webp`}
+                    src={`${assetsHost}assets/mai2/dxpass/chara/UI_CardChara_${sixDigits(item.charaId)}_S.webp`}
                     className="panel-cover max-w-full h-auto maimai2-dxpass-overlay"
                     alt=""
                     onClick={() => setDetails((value) => ({ ...value, [index]: !value[index] }))}
                   />
                   <img
-                    src={`${maiAssetsHost}assets/mai2/dxpass/frame/UI_CardFrame_000000${item.cardTypeId}_S.webp`}
+                    src={`${assetsHost}assets/mai2/dxpass/frame/UI_CardFrame_000000${item.cardTypeId}_S.webp`}
                     className="panel-cover max-w-full h-auto maimai2-dxpass-overlay"
                     alt=""
                     onClick={() => setDetails((value) => ({ ...value, [index]: !value[index] }))}

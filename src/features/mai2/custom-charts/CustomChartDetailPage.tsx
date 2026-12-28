@@ -15,7 +15,7 @@ import {
 } from '@/lib/customCharts/models';
 import { notice } from '@/lib/message';
 import { isOk } from '@/lib/models';
-import { maiAssetsHost } from '@/lib/utils';
+import { assetsHost } from '@/lib/utils';
 import { ClaimSongOwnerModal } from './ClaimSongOwnerModal';
 import { CommentSection } from './CommentSection';
 import { EditCustomSongModal } from './EditCustomSongModal';
@@ -394,7 +394,7 @@ export function CustomChartDetailPage() {
             src={
               detail.musicId != null
                 ? resolveMai2Jacket(detail.musicId)
-                : resolveLcdxAssetUrl(detail.coverUrl) || `${maiAssetsHost}assets/mai2/jacket/UI_Jacket_000000.webp`
+                : resolveLcdxAssetUrl(detail.coverUrl) || `${assetsHost}assets/mai2/jacket/UI_Jacket_000000.webp`
             }
             onError={(e) =>
               handleMai2JacketError(

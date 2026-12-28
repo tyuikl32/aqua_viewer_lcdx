@@ -7,7 +7,7 @@ import { preloadStates } from '@/lib/db/preload';
 import { notice } from '@/lib/message';
 import { useStore } from '@/lib/store';
 import { getCurrentUser, loadUser } from '@/lib/user';
-import { maiAssetsHost, enableImages } from '@/lib/utils';
+import { assetsHost, enableImages } from '@/lib/utils';
 import { PlaylogImage } from './PlaylogImage';
 import { Maimai2Pagination } from './Maimai2Pagination';
 import { Maimai2PlaylogPreview } from './Maimai2PlaylogPreview';
@@ -186,7 +186,7 @@ export function Maimai2RecentPage() {
                             {rank && (
                               <PlaylogImage
                                 className="rank-icon"
-                                src={`${maiAssetsHost}assets/mai2/common/${rank}.webp`}
+                                src={`${assetsHost}assets/mai2/common/${rank}.webp`}
                                 alt={scoreRanks[item.scoreRank]}
                               />
                             )}
@@ -203,22 +203,22 @@ export function Maimai2RecentPage() {
                       <div className="flex flex-row gap-2" style={{ alignItems: 'center' }}>
                         {combo && (
                           <div className="min-w-0 flex-1 ms-1">
-                            <PlaylogImage className="honor-img" src={`${maiAssetsHost}assets/mai2/common/${combo}.webp`} alt={combos[item.comboStatus][1]} />
+                            <PlaylogImage className="honor-img" src={`${assetsHost}assets/mai2/common/${combo}.webp`} alt={combos[item.comboStatus][1]} />
                           </div>
                         )}
                         {hasMultiplayer && sync && (
                           <div className="min-w-0 flex-1">
-                            <PlaylogImage className="honor-img" src={`${maiAssetsHost}assets/mai2/common/${sync}.webp`} alt={syncs[item.syncStatus][1]} />
+                            <PlaylogImage className="honor-img" src={`${assetsHost}assets/mai2/common/${sync}.webp`} alt={syncs[item.syncStatus][1]} />
                           </div>
                         )}
                         {placement && (
                           <div className="min-w-0 flex-1">
-                            <PlaylogImage className="rival-img" src={`${maiAssetsHost}assets/mai2/common/${placement}.webp`} alt={placement} />
+                            <PlaylogImage className="rival-img" src={`${assetsHost}assets/mai2/common/${placement}.webp`} alt={placement} />
                           </div>
                         )}
                         {showClear && (
                           <div className="min-w-0 flex-1 ms-2">
-                            <PlaylogImage className="clear-img" src={`${maiAssetsHost}assets/mai2/common/clear.webp`} alt="CLEAR" />
+                            <PlaylogImage className="clear-img" src={`${assetsHost}assets/mai2/common/clear.webp`} alt="CLEAR" />
                           </div>
                         )}
                       </div>

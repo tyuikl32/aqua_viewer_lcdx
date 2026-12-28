@@ -6,7 +6,7 @@ import { api } from '@/lib/api/client';
 import { fullWidth, padDigits } from '@/lib/format';
 import { notice } from '@/lib/message';
 import { getCurrentUser, loadUser } from '@/lib/user';
-import { maiAssetsHost, enableImages } from '@/lib/utils';
+import { assetsHost, enableImages } from '@/lib/utils';
 import type { Maimai2Rival } from './models';
 import './Maimai2RivalPage.css';
 
@@ -129,7 +129,7 @@ export function Maimai2RivalPage() {
                 {enableImages && (
                   <img
                     className="profile-icon"
-                    src={`${maiAssetsHost}assets/mai2/icon/UI_Icon_${padDigits(item.iconId, 6)}.webp`}
+                    src={`${assetsHost}assets/mai2/icon/UI_Icon_${padDigits(item.iconId, 6)}.webp`}
                     alt=""
                   />
                 )}

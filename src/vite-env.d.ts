@@ -8,8 +8,6 @@ interface ImportMetaEnv {
   readonly VITE_ENABLE_IMAGES?: string;
   /** LCDX 业务后端（机台/权限/引继/公告；等价旧版 environment.lcdxApiServer。生产为同域 '/'，开发直连远程） */
   readonly VITE_LCDX_API_SERVER?: string;
-  /** maimai 专用资源 CDN（等价旧版 environment.maiAssetsHost；生产走 alist） */
-  readonly VITE_MAI_ASSETS_HOST?: string;
 }
 
 interface ImportMeta {

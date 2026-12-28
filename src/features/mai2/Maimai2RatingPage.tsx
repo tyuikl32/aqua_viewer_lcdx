@@ -8,7 +8,7 @@ import { notice } from '@/lib/message';
 import { StatusCode } from '@/lib/models';
 import { useStore } from '@/lib/store';
 import { getCurrentUser, loadUser } from '@/lib/user';
-import { maiAssetsHost } from '@/lib/utils';
+import { assetsHost } from '@/lib/utils';
 import { Maimai2SongDetail } from './Maimai2SongDetail';
 import type { Maimai2Music, Maimai2RatingEntry, Maimai2RatingItem, Maimai2RatingPool } from './models';
 import './Maimai2RatingPage.css';
@@ -300,7 +300,7 @@ export function Maimai2RatingPage() {
                   <tbody>
                     {rankIcons.map((icon, rowIndex) => (
                       <tr key={icon}>
-                        <td><img className="rank-icon" src={`${maiAssetsHost}assets/mai2/common/music_icon_${icon}.webp`} alt="" /></td>
+                        <td><img className="rank-icon" src={`${assetsHost}assets/mai2/common/music_icon_${icon}.webp`} alt="" /></td>
                         {table.headers.map((header, index) => (
                           <td key={index}>{recommendationValue(header, rowIndex)}</td>
                         ))}
@@ -316,7 +316,7 @@ export function Maimai2RatingPage() {
                     <tr>
                       <th />
                       {rankIcons.map((icon) => (
-                        <th key={icon}><img className="rank-icon" src={`${maiAssetsHost}assets/mai2/common/music_icon_${icon}.webp`} alt="" /></th>
+                        <th key={icon}><img className="rank-icon" src={`${assetsHost}assets/mai2/common/music_icon_${icon}.webp`} alt="" /></th>
                       ))}
                     </tr>
                   </thead>

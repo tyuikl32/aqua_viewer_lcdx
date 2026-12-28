@@ -8,9 +8,9 @@ import {
   reviewStatusBadgeClass,
   type CustomChartSummary,
 } from '@/lib/customCharts/models';
-import { maiAssetsHost } from '@/lib/utils';
+import { assetsHost } from '@/lib/utils';
 
-const FALLBACK_COVER = `${maiAssetsHost}assets/mai2/jacket/UI_Jacket_000000.webp`;
+const FALLBACK_COVER = `${assetsHost}assets/mai2/jacket/UI_Jacket_000000.webp`;
 
 export function CustomChartCard({
   chart,
