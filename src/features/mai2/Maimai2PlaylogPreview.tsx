@@ -2,10 +2,11 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActionButton } from '@/components/shared/Actions';
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { assetsHost } from '@/lib/utils';
+import { resolveCustomJacketFallback, resolveMai2Jacket } from '@/lib/customCharts/customMusic'; // LCDX custom-charts
+import { assetsHost, maiAssetsHost } from '@/lib/utils';
 import { PlaylogImage } from './PlaylogImage';
 import type { Maimai2Playlog } from './models';
-import { combos, syncs, dxStars, isUtage, jacketUrl, judgments, placementLabel, scoreRanks } from './playlog';
+import { combos, syncs, dxStars, isUtage, judgments, placementLabel, scoreRanks } from './playlog';
 import './Maimai2PlaylogPreview.css';
 
 const difficulties = ['basic', 'advanced', 'expert', 'master', 'remaster'];
@@ -67,7 +68,11 @@ function Result({ item }: { item: Maimai2Playlog }) {
         </div>
         <div className="log-overview">
           <div className="log-jacket">
-            <PlaylogImage src={jacketUrl(item.musicId)} fallback="NO IMAGE" />
+            <PlaylogImage
+              src={resolveMai2Jacket(item.musicId)}
+              fallbackSrc={resolveCustomJacketFallback(item.musicId)}
+              fallback="NO IMAGE"
+            />
           </div>
           {!utage && <Art className="log-kind" name={`music_${kind}`} alt={kind === 'dx' ? 'でらっくす' : 'スタンダード'} />}
           <div className="log-results">
@@ -113,7 +118,7 @@ function TourMembers({ item }: { item: Maimai2Playlog }) {
               <div className="log-portrait-anchor">
                 <div className="log-portrait">
                   <PlaylogImage
-                    src={`${assetsHost}assets/mai2/chara/UI_Chara_${String(id).padStart(6, '0')}.webp`}
+                    src={`${maiAssetsHost}assets/mai2/chara/UI_Chara_${String(id).padStart(6, '0')}.webp`}
                     alt={`#${id}`}
                   />
                 </div>

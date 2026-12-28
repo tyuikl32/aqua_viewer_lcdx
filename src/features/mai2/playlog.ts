@@ -1,4 +1,4 @@
-import { assetsHost } from '@/lib/utils';
+import { maiAssetsHost } from '@/lib/utils';
 import type { Maimai2Playlog } from './models';
 
 export function placementLabel(item: Maimai2Playlog) {
@@ -20,7 +20,7 @@ export function isUtage(level: number, musicId: number) {
 
 export function jacketUrl(musicId: number) {
   const id = String(musicId).slice(-4).padStart(6, '0');
-  return `${assetsHost}assets/mai2/jacket/UI_Jacket_${id}.webp`;
+  return `${maiAssetsHost}assets/mai2/jacket/UI_Jacket_${id}.webp`;
 }
 
 export function dxStars(item: Maimai2Playlog) {
