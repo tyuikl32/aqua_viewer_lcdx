@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { ActionButton } from '@/components/shared/Actions';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/lib/api/client';
 import { getMaimai2MusicById, handleMai2JacketError, resolveMai2Jacket } from '@/lib/customCharts/customMusic'; // LCDX custom-charts
@@ -7,7 +8,10 @@ import { notice } from '@/lib/message';
 import { useStore } from '@/lib/store';
 import { getCurrentUser, loadUser } from '@/lib/user';
 import { maiAssetsHost, enableImages } from '@/lib/utils';
+import { PlaylogImage } from './PlaylogImage';
 import { Maimai2Pagination } from './Maimai2Pagination';
+import { Maimai2PlaylogPreview } from './Maimai2PlaylogPreview';
+import { combos, syncs, dxStars, isUtage, judgments, placementLabel, scoreRanks } from './playlog';
 import { Maimai2SongDetail } from './Maimai2SongDetail';
 import type { Maimai2Music, Maimai2Playlog } from './models';
 import './Maimai2RecentPage.css';
@@ -36,26 +40,13 @@ function syncIcon(status: number): string {
 }
 
 function rankIcon(rank: number): string {
-  return [
-    'music_icon_d', 'music_icon_c', 'music_icon_b', 'music_icon_bb', 'music_icon_bbb',
-    'music_icon_a', 'music_icon_aa', 'music_icon_aaa', 'music_icon_s', 'music_icon_sp',
-    'music_icon_ss', 'music_icon_ssp', 'music_icon_sss', 'music_icon_sssp',
-  ][rank] ?? '';
-}
-
-function dxScoreStar(item: Maimai2Playlog): string {
-  const theoryDeluxe = item.totalCombo * 3;
-  if (item.deluxscore >= theoryDeluxe * 0.97) return '⭐⭐⭐⭐⭐';
-  if (item.deluxscore >= theoryDeluxe * 0.95) return '⭐⭐⭐⭐';
-  if (item.deluxscore >= theoryDeluxe * 0.93) return '⭐⭐⭐';
-  if (item.deluxscore >= theoryDeluxe * 0.9) return '⭐⭐';
-  if (item.deluxscore >= theoryDeluxe * 0.85) return '⭐';
-  return 'DXScore';
+  const label = scoreRanks[rank];
+  return label ? `music_icon_${label.toLowerCase().replace('+', 'p')}` : '';
 }
 
 function DifficultyBadge({ item }: { item: Maimai2Playlog }) {
   if (!item.songInfo) return null;
-  if (item.level === 9) {
+  if (isUtage(item.level, item.musicId)) {
     return <span className="difficulty difficulty-utage tag rounded-full">U﹒TA﹒GE</span>;
   }
   const label = difficultyLabels[item.level];
@@ -85,7 +76,7 @@ function DetailValue({ label, color, children }: { label: string; color?: string
       >
         {label}
       </div>
-      <div className="dx-rating-container p-1 bg-[var(--ui-muted-surface)] mt-1">
+      <div className="dx-rating-container p-1 bg-subdued-soft mt-1">
         <div className="dx-rating-textholder">{children}</div>
       </div>
     </div>
@@ -93,16 +84,7 @@ function DetailValue({ label, color, children }: { label: string; color?: string
 }
 
 function JudgmentRows({ item }: { item: Maimai2Playlog }) {
-  const rows: Array<[string, number, number, number, number, number]> = [
-    ['TAP', item.tapCriticalPerfect, item.tapPerfect, item.tapGreat, item.tapGood, item.tapMiss],
-    ['HOLD', item.holdCriticalPerfect, item.holdPerfect, item.holdGreat, item.holdGood, item.holdMiss],
-    ['SLIDE', item.slideCriticalPerfect, item.slidePerfect, item.slideGreat, item.slideGood, item.slideMiss],
-  ];
-  if (item.isTouch) {
-    rows.push(['TOUCH', item.touchCriticalPerfect, item.touchPerfect, item.touchGreat, item.touchGood, item.touchMiss]);
-  }
-  rows.push(['BREAK', item.breakCriticalPerfect, item.breakPerfect, item.breakGreat, item.breakGood, item.breakMiss]);
-  return rows.map(([label, ...values]) => (
+  return judgments(item).map(([label, present, ...values]) => label === 'TOUCH' && !present ? null : (
     <tr key={label}>
       <td>{label}</td>
       {values.map((value, index) => <td key={index}>{value}</td>)}
@@ -117,6 +99,7 @@ export function Maimai2RecentPage() {
   const [recent, setRecent] = useState<Maimai2Playlog[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalElements, setTotalElements] = useState(0);
+  const detailsId = useId();
   const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
   const [detailMusic, setDetailMusic] = useState<Maimai2Music | null>(null);
   const catalogReady = catalogStates.maimai2Music === 'OK';
@@ -155,9 +138,12 @@ export function Maimai2RecentPage() {
 
       <div className="record flex flex-col gap-4">
         {recent.map((item, index) => {
-          const hasCombo = item.comboStatus !== 0;
+          const combo = comboIcon(item.comboStatus);
+          const sync = syncIcon(item.syncStatus);
+          const placement = placementLabel(item);
+          const rank = rankIcon(item.scoreRank);
           const hasMultiplayer = item.playerNum > 1;
-          const showClear = !hasCombo && !hasMultiplayer && item.isClear;
+          const showClear = !combo && !hasMultiplayer && item.isClear;
           const expanded = expandedIndex === index;
           return (
             <div className="panel" key={`${item.playlogId}-${item.musicId}-${index}`}>
@@ -169,7 +155,7 @@ export function Maimai2RecentPage() {
               </div>
 
               <div className="panel-body gap-2 grid">
-                <div className="gap-2 flex items-center">
+                <div className="block gap-2 flex items-center">
                   <div>
                     {enableImages && (
                       <img
@@ -182,8 +168,8 @@ export function Maimai2RecentPage() {
                   </div>
                   <div className="grid gap-6 relative w-full">
                     <div className="overflow-hidden" style={{ textOverflow: 'ellipsis' }}>
-                      <h3 className="whitespace-nowrap font-bold m-0">{item.songInfo?.name ?? `musicId:${item.musicId}`}</h3>
-                      <div className="whitespace-nowrap font-light">{item.songInfo?.artistName ?? 'artist'}</div>
+                      <h3 className="truncate font-bold m-0">{item.songInfo?.name ?? `musicId:${item.musicId}`}</h3>
+                      <div className="truncate font-light">{item.songInfo?.artistName ?? 'artist'}</div>
                     </div>
                     <div>
                       <div className="flex justify-between h-full gap-1" style={{ flexFlow: 'column' }}>
@@ -197,11 +183,13 @@ export function Maimai2RecentPage() {
                             </div>
                           </div>
                           <div className="recent-rank-icon absolute">
-                            <img
-                              className="rank-icon"
-                              src={`${maiAssetsHost}assets/mai2/common/${rankIcon(item.scoreRank)}.webp`}
-                              alt=""
-                            />
+                            {rank && (
+                              <PlaylogImage
+                                className="rank-icon"
+                                src={`${maiAssetsHost}assets/mai2/common/${rank}.webp`}
+                                alt={scoreRanks[item.scoreRank]}
+                              />
+                            )}
                           </div>
                         </div>
                       </div>
@@ -209,28 +197,28 @@ export function Maimai2RecentPage() {
                   </div>
                 </div>
 
-                <div className="panel bg-[var(--ui-muted-surface)]">
+                <div className="panel bg-subdued-soft">
                   <div className="flow-row justify-between items-center no-wrap">
                     <div className="w-auto">
                       <div className="flex flex-row gap-2" style={{ alignItems: 'center' }}>
-                        {hasCombo && (
-                          <div className="ms-1">
-                            <img className="honor-img" src={`${maiAssetsHost}assets/mai2/common/${comboIcon(item.comboStatus)}.webp`} alt="" />
+                        {combo && (
+                          <div className="min-w-0 flex-1 ms-1">
+                            <PlaylogImage className="honor-img" src={`${maiAssetsHost}assets/mai2/common/${combo}.webp`} alt={combos[item.comboStatus][1]} />
                           </div>
                         )}
-                        {hasMultiplayer && (
-                          <>
-                            <div>
-                              <img className="honor-img" src={`${maiAssetsHost}assets/mai2/common/${syncIcon(item.syncStatus)}.webp`} alt="" />
-                            </div>
-                            <div>
-                              <img className="rival-img" src={`${maiAssetsHost}assets/mai2/common/${item.vsRank === 1 ? '1st' : '2nd'}.webp`} alt="" />
-                            </div>
-                          </>
+                        {hasMultiplayer && sync && (
+                          <div className="min-w-0 flex-1">
+                            <PlaylogImage className="honor-img" src={`${maiAssetsHost}assets/mai2/common/${sync}.webp`} alt={syncs[item.syncStatus][1]} />
+                          </div>
+                        )}
+                        {placement && (
+                          <div className="min-w-0 flex-1">
+                            <PlaylogImage className="rival-img" src={`${maiAssetsHost}assets/mai2/common/${placement}.webp`} alt={placement} />
+                          </div>
                         )}
                         {showClear && (
-                          <div className="ms-2">
-                            <img className="clear-img" src={`${maiAssetsHost}assets/mai2/common/clear.webp`} alt="" />
+                          <div className="min-w-0 flex-1 ms-2">
+                            <PlaylogImage className="clear-img" src={`${maiAssetsHost}assets/mai2/common/clear.webp`} alt="CLEAR" />
                           </div>
                         )}
                       </div>
@@ -240,60 +228,65 @@ export function Maimai2RecentPage() {
                         <span className="text-end mx-1">
                           {item.deluxscore}/<span style={{ fontSize: '0.75rem' }}>{item.totalCombo * 3}</span>
                         </span>
-                        <span className="text-end tiny-text mx-1">{dxScoreStar(item)}</span>
+                        <span className="text-end tiny-text mx-1">{'⭐'.repeat(dxStars(item)) || 'DXScore'}</span>
                       </div>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {expanded && (
-                <div className="panel-footer p-0">
-                  <div className="items-center px-4 py-2">
-                    <div className="flex gap-2 flex-wrap">
-                      <DetailValue label="FAST" color="#2973e0">{item.fastCount}</DetailValue>
-                      <DetailValue label="LATE" color="#f35015">{item.lateCount}</DetailValue>
-                      <DetailValue label="Combo">{item.maxCombo}/<span style={{ fontSize: '0.75rem' }}>{item.totalCombo}</span></DetailValue>
-                      {hasMultiplayer && (
-                        <>
-                          <DetailValue label="Sync">{item.maxSync}/<span style={{ fontSize: '0.75rem' }}>{item.totalSync}</span></DetailValue>
-                          <DetailValue label="2P Player">{item.playedUserName1}</DetailValue>
-                        </>
-                      )}
-                      <DetailValue label="DXRating">
-                        {item.afterRating}<span style={{ fontSize: '0.75rem' }}>(+{item.afterRating - item.beforeRating})</span>
-                      </DetailValue>
-                    </div>
-
-                    <table className="data-table detail-table striped-rows my-2 w-full" style={{ textAlign: 'center' }}>
-                      <thead className="table-grade-color">
-                        <tr>
-                          <th style={{ width: '15%' }} />
-                          <th style={{ width: '17%' }}>CRIT.PERF</th>
-                          <th style={{ width: '17%' }}>PERFECT</th>
-                          <th style={{ width: '17%' }}>GREAT</th>
-                          <th style={{ width: '17%' }}>GOOD</th>
-                          <th style={{ width: '17%' }}>MISS</th>
-                        </tr>
-                      </thead>
-                      <tbody className="table-first-col table-grade-color"><JudgmentRows item={item} /></tbody>
-                    </table>
+              <div id={detailsId + index} className="panel-footer play-details p-0" hidden={!expanded}>
+                <div className="items-center px-4 py-2">
+                  <div className="flex gap-2 flex-wrap">
+                    <DetailValue label="FAST" color="#2973e0">{item.fastCount}</DetailValue>
+                    <DetailValue label="LATE" color="#f35015">{item.lateCount}</DetailValue>
+                    <DetailValue label="Combo">{item.maxCombo}/<span style={{ fontSize: '0.75rem' }}>{item.totalCombo}</span></DetailValue>
+                    {hasMultiplayer && (
+                      <>
+                        <DetailValue label="Sync">{item.maxSync}/<span style={{ fontSize: '0.75rem' }}>{item.totalSync}</span></DetailValue>
+                        <DetailValue label="2P Player">{item.playedUserName1}</DetailValue>
+                      </>
+                    )}
+                    <DetailValue label="DXRating">
+                      {item.afterRating}<span style={{ fontSize: '0.75rem' }}>(+{item.afterRating - item.beforeRating})</span>
+                    </DetailValue>
                   </div>
+
+                  <table className="data-table detail-table striped-rows my-2 w-full" style={{ textAlign: 'center' }}>
+                    <thead className="table-grade-color">
+                      <tr>
+                        <th style={{ width: '15%' }} />
+                        <th style={{ width: '17%' }}>CRIT.PERF</th>
+                        <th style={{ width: '17%' }}>PERFECT</th>
+                        <th style={{ width: '17%' }}>GREAT</th>
+                        <th style={{ width: '17%' }}>GOOD</th>
+                        <th style={{ width: '17%' }}>MISS</th>
+                      </tr>
+                    </thead>
+                    <tbody className="table-first-col table-grade-color"><JudgmentRows item={item} /></tbody>
+                  </table>
                 </div>
-              )}
+              </div>
 
               <div className="panel-footer">
-                <div className="flex justify-between">
-                  <div className="items-center flex">{new Date(item.userPlayDate).toLocaleString()}</div>
-                  <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>{new Date(item.userPlayDate).toLocaleString()}</div>
+                  <div className="ms-auto flex flex-wrap justify-end gap-2">
+                    <Maimai2PlaylogPreview item={item} />
                     {item.songInfo && (
-                      <button className="action action-secondary action-compact me-2" type="button" onClick={() => setDetailMusic(item.songInfo ?? null)}>
+                      <ActionButton variant="secondary" size="sm" type="button" onClick={() => setDetailMusic(item.songInfo ?? null)}>
                         {t('Maimai2.RecentPage.ShowData')}
-                      </button>
+                      </ActionButton>
                     )}
-                    <button className="action action-primary action-compact" type="button" onClick={() => setExpandedIndex(expanded ? null : index)}>
+                    <ActionButton
+                      variant="primary"
+                      size="sm"
+                      aria-expanded={expanded}
+                      aria-controls={detailsId + index}
+                      onClick={() => setExpandedIndex(expanded ? null : index)}
+                    >
                       {t('Maimai2.RecentPage.Detailed')}
-                    </button>
+                    </ActionButton>
                   </div>
                 </div>
               </div>
