@@ -123,7 +123,7 @@ export function EditCustomSongModal({
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <div className="fine-print text-muted-foreground">{t('customCharts:EditSongModal.Hint')}</div>
 
-        <div className="flow-row gap-2">
+        <div className="flow-row [--gutter:0.5rem]">
           <div className="md:w-1/2">
             <label className="field-label font-semibold fine-print">{t('customCharts:EditSongModal.NameLabel')}</label>
             <input
@@ -168,7 +168,7 @@ export function EditCustomSongModal({
           <div className="md:w-1/2">
             <label className="field-label font-semibold fine-print">{t('customCharts:EditSongModal.AddVersionLabel')}</label>
             <select
-              className="field-select field-compact"
+              className="choice-field field-compact"
               value={addVersion}
               onChange={(e) => setAddVersion(Number(e.target.value))}
             >
@@ -182,7 +182,7 @@ export function EditCustomSongModal({
           <div className="md:w-1/2">
             <label className="field-label font-semibold fine-print">{t('customCharts:EditSongModal.GenreLabel')}</label>
             <select
-              className="field-select field-compact"
+              className="choice-field field-compact"
               value={genreId}
               onChange={(e) => setGenreId(Number(e.target.value))}
             >
@@ -199,7 +199,7 @@ export function EditCustomSongModal({
           <div className="md:w-1/3">
             <label className="field-label font-semibold fine-print">{t('customCharts:EditSongModal.ChartTypeLabel')}</label>
             <select
-              className="field-select field-compact"
+              className="choice-field field-compact"
               value={chartType}
               onChange={(e) => setChartType(Number(e.target.value))}
             >
@@ -231,7 +231,7 @@ export function EditCustomSongModal({
 
         <div>
           <label className="field-label font-semibold fine-print mb-1">{t('customCharts:EditSongModal.LevelsLabel')}</label>
-          <div className="flow-row gap-2">
+          <div className="flow-row [--gutter:0.5rem]">
             {DIFF_SLOT_LABELS.map((slot, idx) => (
               <div className="flex-1 min-w-0" key={slot}>
                 <div className="text-muted-foreground mb-1" style={{ fontSize: '0.72rem' }}>{slot}</div>

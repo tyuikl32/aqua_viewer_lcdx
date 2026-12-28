@@ -88,7 +88,7 @@ export function PackageChartModal({
         <div>
           <label className="field-label font-semibold">{t('customCharts:PackageModal.ResultLabel')}</label>
           <select
-            className="field-select"
+            className="choice-field"
             value={success ? '1' : '0'}
             onChange={(e) => setSuccess(e.target.value === '1')}
           >
@@ -108,12 +108,12 @@ export function PackageChartModal({
                 value={musicIdInput}
                 onChange={(e) => setMusicIdInput(e.target.value)}
               />
-              <div className="field-help">{t('customCharts:PackageModal.MusicIdHint')}</div>
+              <div className="fine-print text-muted-foreground mt-1">{t('customCharts:PackageModal.MusicIdHint')}</div>
             </div>
             <div>
               <label className="field-label font-semibold">{t('customCharts:PackageModal.AddVersionLabel')}</label>
               <select
-                className="field-select"
+                className="choice-field"
                 value={addVersion}
                 onChange={(e) => setAddVersion(Number(e.target.value))}
               >
@@ -123,7 +123,7 @@ export function PackageChartModal({
                   </option>
                 ))}
               </select>
-              <div className="field-help">{t('customCharts:PackageModal.AddVersionHint')}</div>
+              <div className="fine-print text-muted-foreground mt-1">{t('customCharts:PackageModal.AddVersionHint')}</div>
             </div>
           </>
         ) : (

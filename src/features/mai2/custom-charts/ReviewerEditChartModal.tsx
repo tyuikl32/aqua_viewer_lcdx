@@ -89,7 +89,7 @@ export function ReviewerEditChartModal({
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <div className="fine-print text-muted-foreground">{t('customCharts:ReviewerEditModal.Hint')}</div>
 
-        <div className="flow-row gap-2">
+        <div className="flow-row [--gutter:0.5rem]">
           <div className="md:w-1/2">
             <label className="field-label font-semibold fine-print">{t('customCharts:ReviewerEditModal.TitleLabel')}</label>
             <input
@@ -124,7 +124,7 @@ export function ReviewerEditChartModal({
           <div className="md:w-1/4">
             <label className="field-label font-semibold fine-print">{t('customCharts:ReviewerEditModal.ChartTypeLabel')}</label>
             <select
-              className="field-select field-compact"
+              className="choice-field field-compact"
               value={chartType}
               onChange={(e) => setChartType(Number(e.target.value))}
             >
@@ -146,7 +146,7 @@ export function ReviewerEditChartModal({
 
         <div>
           <label className="field-label font-semibold fine-print mb-1">{t('customCharts:ReviewerEditModal.LevelsLabel')}</label>
-          <div className="flow-row gap-2">
+          <div className="flow-row [--gutter:0.5rem]">
             {DIFF_SLOT_LABELS.map((slot, idx) => (
               <div className="flex-1 min-w-0" key={slot}>
                 <div className="text-muted-foreground mb-1" style={{ fontSize: '0.72rem' }}>{slot}</div>
@@ -178,7 +178,7 @@ export function ReviewerEditChartModal({
           <input
             id="reviewerEditHasVideo"
             type="checkbox"
-            className="field-check"
+            className="check-input"
             checked={hasVideo}
             onChange={(e) => setHasVideo(e.target.checked)}
           />

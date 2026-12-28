@@ -21,7 +21,7 @@ export function CustomChartScopeTabs({
         <button
           key={item.value}
           type="button"
-          className={`action ${value === item.value ? '' : ''}`}
+          className={`action ${value === item.value ? 'action-primary' : 'action-outline-secondary'}`}
           onClick={() => onChange(item.value)}
         >
           {t(item.labelKey)}

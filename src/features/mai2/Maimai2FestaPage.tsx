@@ -114,7 +114,7 @@ function CircleRanking({
         <span>{title}</span>
         <div className="flex items-center gap-2">
           <input
-            className="field-check me-1"
+            className="check-input me-1"
             type="checkbox"
             checked={global}
             onChange={(event) => onGlobalChange(event.target.checked)}
@@ -261,7 +261,7 @@ export function Maimai2FestaPage() {
                   {current.festaPhaseState.toLowerCase() === 'voteteam' && (
                     <div>
                       <strong>{t('Maimai2.FestaPage.TeamVote')}</strong>
-                      <ul className="list-panel mt-2">
+                      <ul className="item-list mt-2">
                         {currentData.festaSideDataList.map((side) => (
                           <li className="list-entry flex justify-between items-center" key={side.festaSideId}>
                             <span style={{ color: sideColor(side.festaSideId) }}>{sideName(current, side.festaSideId)}</span>
@@ -278,7 +278,7 @@ export function Maimai2FestaPage() {
                   <div className="mt-2">
                     <h6>{t('Maimai2.FestaPage.TeamRanking')}</h6>
                     <FestaProgress sides={currentData.festaSideDataList} />
-                    <ul className="list-panel mt-2">
+                    <ul className="item-list mt-2">
                       {currentData.festaSideDataList.map((side) => (
                         <li className="list-entry flex justify-between items-center" key={side.festaSideId}>
                           <span>{formatRank(side.rankInPlace)} <span style={{ color: sideColor(side.festaSideId) }}>{sideName(current, side.festaSideId)}</span></span>
@@ -359,7 +359,7 @@ export function Maimai2FestaPage() {
                   <div>
                     <h6>{t('Maimai2.FestaPage.FinalTeamRanking')}</h6>
                     <FestaProgress sides={resultData.resultFestaSideDataList} />
-                    <ul className="list-panel mt-2">
+                    <ul className="item-list mt-2">
                       {resultData.resultFestaSideDataList.map((side) => (
                         <li className="list-entry flex justify-between items-center" key={side.festaSideId}>
                           {formatRank(side.rank ?? 0)} {sideName(result, side.festaSideId)}

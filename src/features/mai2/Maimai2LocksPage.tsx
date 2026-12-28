@@ -396,7 +396,7 @@ export function Maimai2LocksPage() {
                 <h5 className="mb-0">{t('Maimai2.LocksPage.AuditCard')}</h5>
               </div>
               <div className="panel-body">
-                <div className="flow-row gap-2 mb-3">
+                <div className="flow-row [--gutter:0.5rem] mb-3">
                   <div className="w-full md:w-2/12">
                     <input
                       className="field"
@@ -418,7 +418,7 @@ export function Maimai2LocksPage() {
                   </div>
                   <div className="w-full md:w-2/12">
                     <select
-                      className="field-select"
+                      className="choice-field"
                       value={filterAction}
                       onChange={(event) => setFilterAction(event.target.value)}
                     >
@@ -519,7 +519,7 @@ export function Maimai2LocksPage() {
                 <h5 className="mb-0">{t('Maimai2.LocksPage.GrantsCard')}</h5>
               </div>
               <div className="panel-body">
-                <div className="flow-row gap-2 mb-3 items-end">
+                <div className="flow-row [--gutter:0.5rem] mb-3 items-end">
                   <div className="md:w-1/3">
                     <label className="field-label">{t('Maimai2.LocksPage.TargetQQ')}</label>
                     <input
@@ -534,7 +534,7 @@ export function Maimai2LocksPage() {
                   <div className="md:w-1/3 cabinet-select-col">
                     <label className="field-label">{t('Maimai2.Cabinets.SelectCabinet')}</label>
                     <select
-                      className="field-select cabinet-select"
+                      className="choice-field cabinet-select"
                       value={grantNick}
                       onChange={(event) => setGrantNick(event.target.value)}
                     >
@@ -565,7 +565,7 @@ export function Maimai2LocksPage() {
 
                 <p className="text-muted-foreground fine-print mb-3">{t('Maimai2.LocksPage.GrantAutoTierHint')}</p>
 
-                <div className="flow-row gap-2 mb-3">
+                <div className="flow-row [--gutter:0.5rem] mb-3">
                   <div className="md:w-1/3">
                     <input
                       className="field"
@@ -582,7 +582,7 @@ export function Maimai2LocksPage() {
                   </div>
                   <div className="md:w-1/3">
                     <select
-                      className="field-select"
+                      className="choice-field"
                       value={grantPageSize}
                       onChange={(event) => {
                         setGrantPageSize(Number(event.target.value));
@@ -666,7 +666,7 @@ export function Maimai2LocksPage() {
                   <h5 className="mb-0">{t('Maimai2.LocksPage.PermCard')}</h5>
                 </div>
                 <div className="panel-body">
-                  <div className="flow-row gap-2 mb-3 items-end">
+                  <div className="flow-row [--gutter:0.5rem] mb-3 items-end">
                     <div className="md:w-1/4">
                       <label className="field-label">{t('Maimai2.LocksPage.PermTargetQQ')}</label>
                       <input
@@ -681,7 +681,7 @@ export function Maimai2LocksPage() {
                     <div className="md:w-1/4">
                       <label className="field-label">{t('Maimai2.LocksPage.PermLevel')}</label>
                       <select
-                        className="field-select"
+                        className="choice-field"
                         value={permLevel ?? ''}
                         onChange={(event) =>
                           setPermLevel(event.target.value === '' ? null : Number(event.target.value))

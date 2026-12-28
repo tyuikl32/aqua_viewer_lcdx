@@ -102,7 +102,7 @@ export function CustomChartListPage() {
         </div>
       </div>
 
-      <form onSubmit={handleSearch} className="flow-row gap-2 mb-3">
+      <form onSubmit={handleSearch} className="flow-row [--gutter:0.5rem] mb-3">
         <div className="w-full md:w-1/3">
           <div className="field-group field-group-compact">
             <input
@@ -117,9 +117,9 @@ export function CustomChartListPage() {
             </button>
           </div>
         </div>
-        <div className="col-4 md:w-1/4">
+        <div className="w-1/3 md:w-1/4">
           <select
-            className="field-select field-compact"
+            className="choice-field field-compact"
             value={reviewStatus}
             onChange={(e) => {
               setPage(1);
@@ -134,9 +134,9 @@ export function CustomChartListPage() {
             ))}
           </select>
         </div>
-        <div className="col-4 md:w-1/4">
+        <div className="w-1/3 md:w-1/4">
           <select
-            className="field-select field-compact"
+            className="choice-field field-compact"
             value={packageStatus}
             onChange={(e) => {
               setPage(1);
@@ -153,7 +153,7 @@ export function CustomChartListPage() {
         </div>
         <div className="w-1/3 md:w-2/12">
           <select
-            className="field-select field-compact"
+            className="choice-field field-compact"
             value={chartType}
             onChange={(e) => {
               setPage(1);

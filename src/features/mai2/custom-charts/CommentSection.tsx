@@ -12,10 +12,10 @@ import { LcdxUserRoleRegisterModal } from './LcdxUserRoleRegisterModal';
 
 const DIFF_LABELS: Record<number, { label: string; className: string }> = {
   0: { label: 'BASIC', className: 'tone-success' },
-  1: { label: 'ADVANCED', className: 'bg-warning text-dark' },
+  1: { label: 'ADVANCED', className: 'tone-warning' },
   2: { label: 'EXPERT', className: 'tone-danger' },
   3: { label: 'MASTER', className: 'tone-primary' },
-  4: { label: 'Re:MASTER', className: 'bg-info text-dark' },
+  4: { label: 'Re:MASTER', className: 'tone-info' },
   5: { label: 'UTAGE', className: 'tone-secondary' },
 };
 
@@ -226,7 +226,7 @@ export function CommentSection({ chartId, musicId }: { chartId?: number; musicId
         ) : (
           <div className="flex flex-col gap-3">
             {comments.map((root) => (
-              <div key={root.id} className="border-bottom pb-3">
+              <div key={root.id} className="border-b pb-3">
                 <div className="flex justify-between items-center mb-1">
                   <div>
                     <strong>{root.authorUserName}</strong>
@@ -236,7 +236,7 @@ export function CommentSection({ chartId, musicId }: { chartId?: number; musicId
                 </div>
 
                 {root.isDeleted ? (
-                  <div className="text-muted-foreground fst-italic fine-print">{t('customCharts:Comments.DeletedPlaceholder')}</div>
+                  <div className="text-muted-foreground italic fine-print">{t('customCharts:Comments.DeletedPlaceholder')}</div>
                 ) : (
                   <div className="mb-1" style={{ whiteSpace: 'pre-wrap' }}>{root.content}</div>
                 )}
@@ -285,7 +285,7 @@ export function CommentSection({ chartId, musicId }: { chartId?: number; musicId
                         </div>
 
                         {reply.isDeleted ? (
-                          <div className="text-muted-foreground fst-italic">{t('customCharts:Comments.DeletedPlaceholder')}</div>
+                          <div className="text-muted-foreground italic">{t('customCharts:Comments.DeletedPlaceholder')}</div>
                         ) : (
                           <div style={{ whiteSpace: 'pre-wrap' }}>{reply.content}</div>
                         )}

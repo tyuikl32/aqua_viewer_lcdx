@@ -170,7 +170,7 @@ export function AnnouncementEditPage() {
             ))}
 
             <select
-              className="field-select mb-4"
+              className="choice-field mb-4"
               value={announcement.type}
               onChange={(event) => updateAnnouncement((draft) => { draft.type = event.target.value as AnnouncementType; })}
             >
@@ -182,7 +182,7 @@ export function AnnouncementEditPage() {
               <option value={AnnouncementType.OTHER}>{t('AnnouncementsPage.Other')}</option>
             </select>
             <select
-              className="field-select mb-4"
+              className="choice-field mb-4"
               value={announcement.priority}
               onChange={(event) => updateAnnouncement((draft) => { draft.priority = Number(event.target.value); })}
             >

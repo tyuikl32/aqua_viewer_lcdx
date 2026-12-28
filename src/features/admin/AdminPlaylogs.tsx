@@ -199,10 +199,10 @@ export function AdminPlaylogs() {
   return (
     <section aria-label={t('AdminPage.Playlogs.SectionLabel')}>
       <form className="mb-2" onSubmit={(event) => { event.preventDefault(); search(); }}>
-        <div className="flow-row gap-1 mb-2">
+        <div className="flow-row [--gutter:0.25rem] mb-2">
           <div className="w-full sm:w-[calc(25%-0.25rem)]">
             <label className="field-label fine-print" htmlFor="playlog-game">{t('AdminPage.Playlogs.Game')}</label>
-            <select id="playlog-game" className="field-select field-compact" value={game} onChange={(event) => {
+            <select id="playlog-game" className="choice-field field-compact" value={game} onChange={(event) => {
               const next = event.target.value as AdminPlaylogGame;
               setGame(next);
               setValidation('');
@@ -216,7 +216,7 @@ export function AdminPlaylogs() {
           </div>
           <div className="w-full sm:w-[calc(25%-0.25rem)]">
             <label className="field-label fine-print" htmlFor="playlog-field">{t('AdminPage.Playlogs.SearchField')}</label>
-            <select id="playlog-field" className="field-select field-compact" value={field} onChange={(event) => {
+            <select id="playlog-field" className="choice-field field-compact" value={field} onChange={(event) => {
               setField(event.target.value as AdminPlaylogSearchField);
               setValidation('');
             }}>

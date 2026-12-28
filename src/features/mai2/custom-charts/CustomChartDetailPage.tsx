@@ -239,7 +239,7 @@ export function CustomChartDetailPage() {
         </div>
 
         <div className="panel mb-3">
-          <div className="panel-body flex flex-col flex-md-row gap-4">
+          <div className="panel-body flex flex-col md:flex-row gap-4">
             <img
               src={resolveMai2Jacket(songDetail.musicId)}
               onError={(e) =>
@@ -255,15 +255,15 @@ export function CustomChartDetailPage() {
                 <span className="tag tone-secondary">
                   {t('customCharts:DetailPage.LegacyArchiveBadge')}
                 </span>
-                <span className="tag tone-info text-dark">
+                <span className="tag tone-info">
                   {songDetail.versionName}
                 </span>
-                <span className="tag bg-dark-subtle text-body border">
+                <span className="tag bg-[var(--ui-muted-surface)] text-[var(--ui-foreground)] border border-[var(--ui-border)]">
                   {t(`customCharts:ChartType.${songDetail.chartType}`)}
                 </span>
               </div>
 
-              <div className="flow-row gap-2 fine-print mb-3">
+              <div className="flow-row [--gutter:0.5rem] fine-print mb-3">
                 <div className="sm:w-1/2 min-[62rem]:w-1/3">
                   <strong>Artist: </strong>{songDetail.artistName || '-'}
                 </div>
@@ -276,7 +276,7 @@ export function CustomChartDetailPage() {
                 </div>
                 <div className="sm:w-1/2 min-[62rem]:w-1/3">
                   <strong>{t('customCharts:DetailPage.AddVersionLabel')}: </strong>
-                  <span className="tag tone-info text-dark">
+                  <span className="tag tone-info">
                     {songDetail.addVersion}: {songDetail.versionName}
                   </span>
                 </div>
@@ -311,7 +311,7 @@ export function CustomChartDetailPage() {
                   <strong className="fine-print me-1">{t('customCharts:DetailPage.Levels')}:</strong>
                   {songDetail.levels.map((lv, idx) =>
                     lv && lv !== '-' ? (
-                      <span key={`${idx}-${lv}`} className="tag bg-[var(--ui-muted-surface)] text-body custom-chart-level-pill">
+                      <span key={`${idx}-${lv}`} className="tag bg-[var(--ui-muted-surface)] text-[var(--ui-foreground)] custom-chart-level-pill">
                         {lv}
                       </span>
                     ) : null,
@@ -389,7 +389,7 @@ export function CustomChartDetailPage() {
 
       {/* 顶部主信息卡片 */}
       <div className="panel mb-3">
-        <div className="panel-body flex flex-col flex-md-row gap-4">
+        <div className="panel-body flex flex-col md:flex-row gap-4">
           <img
             src={
               detail.musicId != null
@@ -417,16 +417,16 @@ export function CustomChartDetailPage() {
                 {t(`customCharts:PackageStatus.${detail.packageStatus}`)}
               </span>
               {resolvedVersionName && (
-                <span className="tag tone-info text-dark">
+                <span className="tag tone-info">
                   {resolvedVersionName}
                 </span>
               )}
-              <span className="tag bg-dark-subtle text-body border">
+              <span className="tag bg-[var(--ui-muted-surface)] text-[var(--ui-foreground)] border border-[var(--ui-border)]">
                 {t(`customCharts:ChartType.${detail.chartType}`)}
               </span>
             </div>
 
-            <div className="flow-row gap-2 fine-print mb-3">
+            <div className="flow-row [--gutter:0.5rem] fine-print mb-3">
               <div className="sm:w-1/2 min-[62rem]:w-1/3">
                 <strong>Artist: </strong>{detail.artist || '-'}
               </div>
@@ -452,7 +452,7 @@ export function CustomChartDetailPage() {
               {resolvedAddVersion != null && resolvedVersionName && (
                 <div className="sm:w-1/2 min-[62rem]:w-1/3">
                   <strong>{t('customCharts:DetailPage.AddVersionLabel')}: </strong>
-                  <span className="tag tone-info text-dark">
+                  <span className="tag tone-info">
                     {resolvedAddVersion}: {resolvedVersionName}
                   </span>
                 </div>
@@ -470,7 +470,7 @@ export function CustomChartDetailPage() {
                 <strong className="fine-print me-1">{t('customCharts:DetailPage.Levels')}:</strong>
                 {detail.levels.map((lv, idx) =>
                   lv ? (
-                    <span key={`${idx}-${lv}`} className="tag bg-[var(--ui-muted-surface)] text-body custom-chart-level-pill">
+                    <span key={`${idx}-${lv}`} className="tag bg-[var(--ui-muted-surface)] text-[var(--ui-foreground)] custom-chart-level-pill">
                       {lv}
                     </span>
                   ) : null,
@@ -555,18 +555,18 @@ export function CustomChartDetailPage() {
 
       {/* 审核员工作区 */}
       {detail.canReview && (
-        <div className="panel mb-3 border-info">
+        <div className="panel mb-3 border-[var(--ui-info)]">
           <div className="panel-header font-semibold">
             {t('customCharts:DetailPage.ReviewSectionTitle')}
           </div>
           <div className="panel-body">
-            <form onSubmit={handleSubmitReview} className="flow-row gap-3">
+            <form onSubmit={handleSubmitReview} className="flow-row [--gutter:0.75rem]">
               <div className="md:w-1/3">
                 <label className="field-label fine-print font-semibold">
                   {t('customCharts:DetailPage.ReviewStatusSelect')}
                 </label>
                 <select
-                  className="field-select field-compact"
+                  className="choice-field field-compact"
                   value={targetStatus}
                   onChange={(e) => setTargetStatus(e.target.value)}
                 >

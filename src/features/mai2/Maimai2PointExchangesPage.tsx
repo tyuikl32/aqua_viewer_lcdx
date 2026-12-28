@@ -358,7 +358,7 @@ export function Maimai2PointExchangesPanel({ onClose }: { onClose?: () => void }
                 <div className="md:w-1/2">
                   <label className="field-label text-light font-bold">{t('Maimai2.PointExchangesPage.TypeFilter')}</label>
                   <select
-                    className="field-select bg-dark text-light border-secondary"
+                    className="choice-field bg-dark text-light border-secondary"
                     value={filterItemType ?? ''}
                     onChange={(event) => {
                       const type = event.target.value === '' ? null : Number(event.target.value);
@@ -394,7 +394,7 @@ export function Maimai2PointExchangesPanel({ onClose }: { onClose?: () => void }
                 <div className="md:w-1/3 flex items-end">
                   <div className="flex items-center gap-2 form-switch hide-completed-toggle">
                     <input
-                      className="field-check"
+                      className="check-input"
                       type="checkbox"
                       role="switch"
                       id="onlyEnable"
@@ -413,7 +413,7 @@ export function Maimai2PointExchangesPanel({ onClose }: { onClose?: () => void }
         </div>
       </div>
 
-      <div className="flow-row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 gap-4 mb-3">
+      <div className="flow-row *:w-full min-[36rem]:*:w-1/2 md:*:w-1/3 min-[62rem]:*:w-1/4 min-[75rem]:*:w-1/5 [--gutter:1.5rem] mb-4">
         {items.map((item) => (
           <div className={`flex-1 min-w-0 ${cardSizeClass(item)}`} key={item.id}>
             <div className="panel h-full bg-dark text-light border-secondary exchange-card">

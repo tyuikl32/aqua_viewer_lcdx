@@ -79,10 +79,10 @@ const VERDICT_ACTION: Partial<Record<Verdict, { to: string; label: string }>> = 
 
 /** 快速导航色块（等价旧版 dashboard.component.html 的 quick-navigate 区） */
 const QUICK_NAV = [
-  { to: '/mai2/recent', label: 'PlayRecord', className: 'mai2-playlog' },
-  { to: '/mai2/rating', label: 'Rating', className: 'mai2-rating' },
-  { to: '/mai2/profile', label: 'Profile', className: 'mai2-profile' },
-  { to: '/mai2/photos', label: 'Photos', className: 'mai2-photo' },
+  { to: '/mai2/recent', label: 'PlayRecord', className: 'quick-nav-playlog' },
+  { to: '/mai2/rating', label: 'Rating', className: 'quick-nav-rating' },
+  { to: '/mai2/profile', label: 'Profile', className: 'quick-nav-profile' },
+  { to: '/mai2/photos', label: 'Photos', className: 'quick-nav-photo' },
 ] as const;
 
 /** 等价旧版 dashboard.component */
@@ -348,12 +348,12 @@ export function DashboardPage() {
           </div>
 
           <h3 className="mb-4">{t('DashboardPage.QuickNavigate')}</h3>
-          <div className="flow-row mb-4 gap-2">
+          <div className="flow-row mb-4 [--gutter:0.5rem]">
             {QUICK_NAV.map((item) => (
-              <div className="w-[calc(50%-0.25rem)] sm:w-[calc(33.333%-0.334rem)] md:w-[calc(25%-0.375rem)] min-[62rem]:w-[calc(33.333%-0.334rem)] min-[87.5rem]:w-[calc(25%-0.375rem)]" key={item.to}>
+              <div className="w-1/2 sm:w-1/3 md:w-1/4 min-[62rem]:w-1/3 min-[87.5rem]:w-1/4" key={item.to}>
                 <Link
                   to={item.to}
-                  className={`interactive-panel rounded-lg quick-navigate ${item.className} select-none`}
+                  className={`rounded-lg quick-navigate ${item.className} select-none`}
                 >
                   {t('DashboardPage.' + item.label)}
                 </Link>

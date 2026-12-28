@@ -222,7 +222,7 @@ export function Maimai2KopRankingPage() {
           <div className="md:w-1/3">
             <select
               id="kop-tournament-select"
-              className="field-select"
+              className="choice-field"
               value={selectedId ?? ''}
               onChange={(event) => {
                 setSelectedId(Number(event.target.value));

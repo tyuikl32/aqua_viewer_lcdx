@@ -162,9 +162,9 @@ export function AnnouncementsPage() {
         </Link>
       )}
 
-      <div className="flow-row mb-2 gap-1">
+      <div className="flow-row mb-2 [--gutter:0.25rem]">
         <div className="w-full sm:flex-1">
-          <div className="flow-row justify-start items-center gap-1">
+          <div className="flow-row justify-start items-center [--gutter:0.25rem]">
             {chips.map(([value, label]) => (
               <div className="w-auto" key={label}>
                 <button
@@ -209,7 +209,7 @@ export function AnnouncementsPage() {
       {!loading && announcements && announcements.length > 0 && (
         <div>
           <div className="panel select-none mb-2">
-            <ul className="list-panel flush-list">
+            <ul className="item-list inset-list">
               {announcements.map((announcement) => (
                 <li
                   key={announcement.id}

@@ -162,7 +162,7 @@ export function Maimai2ServerMissionsPage() {
               <h3>{t('Maimai2.ServerMissions.MissionList')}</h3>
               <div className="flex items-center gap-2 form-switch hide-completed-toggle">
                 <input
-                  className="field-check"
+                  className="check-input"
                   type="checkbox"
                   role="switch"
                   id="hideCompleted"

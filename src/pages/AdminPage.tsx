@@ -346,7 +346,7 @@ function GameBanRow({
   return (
     <div className={`field-group field-group-compact${game === 'ONGEKI' ? '' : ' mb-1'}`}>
       <span className="field-addon">{label}</span>
-      <select className="field-select" value={status} onChange={(event) => setStatus(event.target.value)}>
+      <select className="choice-field" value={status} onChange={(event) => setStatus(event.target.value)}>
         <option value="0">0</option>
         <option value="1">1</option>
         <option value="2">2</option>
@@ -850,7 +850,7 @@ export function AdminPage() {
     <div className="admin-page">
       <h1 className="page-heading">{t('AdminPage.Title')}</h1>
 
-      <div className="flow-row justify-start items-center gap-1 mb-2">
+      <div className="flow-row justify-start items-center [--gutter:0.25rem] mb-2">
         <div className="w-auto">
           <button type="button" className={`tab-selector${tab === 'users' ? ' tab-selector-active' : ''}`} onClick={() => setTab('users')}>{t('AdminPage.Tab.Users')}</button>
         </div>
@@ -866,10 +866,10 @@ export function AdminPage() {
 
       {tab === 'users' && (
         <div>
-          <div className="flow-row mb-2 gap-1">
+          <div className="flow-row mb-2 [--gutter:0.25rem]">
             <div className="w-full p-0">
               <div className="field-group field-group-compact">
-                <select className="field-select grow-0 w-auto" value={field} onChange={(event) => setField(event.target.value)}>
+                <select className="choice-field grow-0 w-auto" value={field} onChange={(event) => setField(event.target.value)}>
                   <option value="all">{t('AdminPage.Field.All')}</option>
                   <option value="username">{t('AdminPage.Field.Username')}</option>
                   <option value="name">{t('AdminPage.Field.Name')}</option>
@@ -891,12 +891,12 @@ export function AdminPage() {
             </div>
           </div>
           {field === 'keychipId' && <p className="fine-print text-muted-foreground">{t('AdminPage.KeychipSearchHint')}</p>}
-          <div className="flow-row mb-2 gap-1">
+          <div className="flow-row mb-2 [--gutter:0.25rem]">
             <div className="w-full p-0">
               <ActionButton variant="primary" size="sm" className="w-full" onClick={() => void loadUsers(0, pattern, field)}>{t('AdminPage.Search')}</ActionButton>
             </div>
           </div>
-          <div className="flow-row mb-2 gap-1">
+          <div className="flow-row mb-2 [--gutter:0.25rem]">
             <div className="w-full p-0">
               <ActionButton variant="outline-primary" size="sm" className="w-full" onClick={() => setCreateUserOpen(true)}>{t('AdminPage.CreateUser')}</ActionButton>
             </div>

@@ -303,7 +303,7 @@ export function Maimai2CabmodePage() {
           <div className="flow-row mb-3">
             <div className="w-full md:w-5/12 cabinet-select-col">
               <select
-                className="field-select cabinet-select"
+                className="choice-field cabinet-select"
                 value={selectedNick}
                 onChange={(event) => setSelectedNick(event.target.value)}
               >
@@ -347,7 +347,7 @@ export function Maimai2CabmodePage() {
                         <button
                           type="button"
                           key={m.mode}
-                          className={`action cab-mode-btn ${ selectedMode === m.mode ? '' : '' }`}
+                          className={`action cab-mode-btn ${selectedMode === m.mode ? 'action-primary' : 'action-outline-primary'}`}
                           onClick={() => setSelectedMode(m.mode)}
                         >
                           {m.label ? m.label : t(`Maimai2.Cabinets.Mode${m.mode}`)}
@@ -396,7 +396,7 @@ export function Maimai2CabmodePage() {
                   </div>
                   <div className="panel-body">
                     <select
-                      className="field-select w-full max-w-full min-w-0 mb-2"
+                      className="choice-field w-full max-w-full min-w-0 mb-2"
                       value={lcsetKey}
                       onChange={(event) => setLcsetKey(event.target.value)}
                     >
@@ -416,7 +416,7 @@ export function Maimai2CabmodePage() {
                       placeholder={currentLcsetNote ?? t('Maimai2.CabinetControl.ValuePlaceholder')}
                     />
                     {currentLcsetNote && (
-                      <div className="field-help mb-2">
+                      <div className="fine-print text-muted-foreground mt-1 mb-2">
                         {t('Maimai2.CabinetControl.ValueFormatHint')}: {currentLcsetNote}
                       </div>
                     )}
@@ -466,7 +466,7 @@ export function Maimai2CabmodePage() {
                       {t('Maimai2.CabinetControl.CurrentLevel')}: {info?.level}
                     </div>
                     <select
-                      className="field-select w-full max-w-full min-w-0 mb-2"
+                      className="choice-field w-full max-w-full min-w-0 mb-2"
                       value={selectedLevel}
                       onChange={(event) => setSelectedLevel(Number(event.target.value))}
                     >

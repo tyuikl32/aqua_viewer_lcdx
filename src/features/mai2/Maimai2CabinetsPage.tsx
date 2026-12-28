@@ -173,7 +173,7 @@ export function Maimai2CabinetsPage() {
           <div className="flow-row mb-3 items-center">
             <div className="w-full md:w-5/12">
               <select
-                className="field-select"
+                className="choice-field"
                 value={selectedNick}
                 onChange={(event) => setSelectedNick(event.target.value)}
               >
@@ -196,7 +196,7 @@ export function Maimai2CabinetsPage() {
             <div className="md:w-auto">
               <div className="flex items-center gap-2 form-switch ms-2">
                 <input
-                  className="field-check"
+                  className="check-input"
                   type="checkbox"
                   id="autoRefresh"
                   checked={autoRefresh}
@@ -286,25 +286,25 @@ export function Maimai2CabinetsPage() {
                   {players ? (
                     <>
                       <div className="flow-row text-center mb-3">
-                        <div className="col-3">
+                        <div className="w-1/4">
                           <div className="text-2xl">{players.today.players}</div>
                           <div className="text-muted-foreground fine-print">
                             {t('Maimai2.Cabinets.Today')} ({players.today.plays})
                           </div>
                         </div>
-                        <div className="col-3">
+                        <div className="w-1/4">
                           <div className="text-2xl">{players.halfHour.players}</div>
                           <div className="text-muted-foreground fine-print">
                             {t('Maimai2.Cabinets.HalfHour')} ({players.halfHour.plays})
                           </div>
                         </div>
-                        <div className="col-3">
+                        <div className="w-1/4">
                           <div className="text-2xl">{players.oneHour.players}</div>
                           <div className="text-muted-foreground fine-print">
                             {t('Maimai2.Cabinets.OneHour')} ({players.oneHour.plays})
                           </div>
                         </div>
-                        <div className="col-3">
+                        <div className="w-1/4">
                           <div className="text-2xl">{players.twoHour.players}</div>
                           <div className="text-muted-foreground fine-print">
                             {t('Maimai2.Cabinets.TwoHour')} ({players.twoHour.plays})

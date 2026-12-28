@@ -207,33 +207,33 @@ export interface CustomChartComment {
 export function reviewStatusBadgeClass(status: number): string {
   switch (status) {
     case CHART_REVIEW_STATUS.Rejected:
-      return 'bg-danger';
+      return 'tone-danger';
     case CHART_REVIEW_STATUS.NeedsImprovement:
     case CHART_REVIEW_STATUS.NeedsRevision:
-      return 'bg-warning text-dark';
+      return 'tone-warning';
     case CHART_REVIEW_STATUS.PendingReview:
-      return 'bg-secondary';
+      return 'tone-secondary';
     case CHART_REVIEW_STATUS.PendingCabinetTest:
-      return 'bg-info text-dark';
+      return 'tone-info';
     case CHART_REVIEW_STATUS.Approved:
-      return 'bg-success';
+      return 'tone-success';
     default:
-      return 'bg-secondary';
+      return 'tone-secondary';
   }
 }
 
 export function packageStatusBadgeClass(status: number): string {
   switch (status) {
     case CHART_PACKAGE_STATUS.None:
-      return 'bg-light text-dark border';
+      return 'bg-[var(--ui-muted-surface)] text-[var(--ui-foreground)] border border-[var(--ui-border)]';
     case CHART_PACKAGE_STATUS.Queued:
-      return 'bg-primary';
+      return 'tone-primary';
     case CHART_PACKAGE_STATUS.Packaged:
-      return 'bg-success';
+      return 'tone-success';
     case CHART_PACKAGE_STATUS.Failed:
-      return 'bg-danger';
+      return 'tone-danger';
     default:
-      return 'bg-secondary';
+      return 'tone-secondary';
   }
 }
 

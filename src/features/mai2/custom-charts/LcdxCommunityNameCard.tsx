@@ -64,7 +64,7 @@ export function LcdxCommunityNameCard() {
           </div>
         )}
 
-        <form onSubmit={handleSave} className="flex flex-col sm:flex-row gap-2 align-items-sm-end">
+        <form onSubmit={handleSave} className="flex flex-col sm:flex-row gap-2 sm:items-end">
           <div className="grow">
             <label className="field-label fine-print font-semibold mb-1">
               {t('customCharts:SettingCard.Label')}

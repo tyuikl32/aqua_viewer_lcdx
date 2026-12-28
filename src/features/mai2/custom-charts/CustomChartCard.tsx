@@ -25,7 +25,7 @@ export function CustomChartCard({
 
   return (
     <div className="panel">
-      <div className="panel-body flex flex-col flex-md-row gap-3 items-start align-items-md-center">
+      <div className="panel-body flex flex-col md:flex-row gap-3 items-start md:items-center">
         <img
           src={resolveLcdxAssetUrl(chart.coverUrl) || FALLBACK_COVER}
           onError={(e) => {
@@ -49,7 +49,7 @@ export function CustomChartCard({
             <span className={`tag ${packageStatusBadgeClass(chart.packageStatus)}`}>
               {t(`customCharts:PackageStatus.${chart.packageStatus}`)}
             </span>
-            <span className="tag bg-dark-subtle text-body border">
+            <span className="tag bg-[var(--ui-muted-surface)] text-[var(--ui-foreground)] border border-[var(--ui-border)]">
               {t(`customCharts:ChartType.${chart.chartType}`)}
             </span>
             {chart.musicId != null && (
@@ -67,7 +67,7 @@ export function CustomChartCard({
             <div className="flex flex-wrap gap-1 mt-1">
               {chart.levels.map((lv, idx) =>
                 lv ? (
-                  <span key={`${idx}-${lv}`} className="tag bg-[var(--ui-muted-surface)] text-body custom-chart-level-pill">
+                  <span key={`${idx}-${lv}`} className="tag bg-[var(--ui-muted-surface)] text-[var(--ui-foreground)] custom-chart-level-pill">
                     {lv}
                   </span>
                 ) : null,

@@ -98,7 +98,7 @@ export function CustomChartReviewPage() {
           <li className="" key={key}>
             <button
               type="button"
-              className={`tab-button${tab === key ? 'active' : ''}`}
+              className={`tab-button${tab === key ? ' active' : ''}`}
               onClick={() => {
                 setPage(1);
                 setTab(key);

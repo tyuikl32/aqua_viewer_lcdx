@@ -246,14 +246,14 @@ export function Maimai2RemoteControlPage() {
         <>
           <div className="panel shadow mb-4">
             <div className="panel-body">
-              <div className="flow-row gap-2 items-start">
+              <div className="flow-row [--gutter:0.5rem] items-start">
                 <div className="md:w-1/3 cabinet-select-col">
                   <label className="field-label" htmlFor="remote-cabinet">
                     {t('Maimai2.Cabinets.SelectCabinet')}
                   </label>
                   <select
                     id="remote-cabinet"
-                    className="field-select cabinet-select"
+                    className="choice-field cabinet-select"
                     value={selectedNick}
                     onChange={(event) => setSelectedNick(event.target.value)}
                   >
@@ -274,7 +274,7 @@ export function Maimai2RemoteControlPage() {
                   </label>
                   <select
                     id="remote-command"
-                    className="field-select"
+                    className="choice-field"
                     value={selectedCommand}
                     onChange={(event) => setSelectedCommand(event.target.value)}
                     aria-describedby={selectedCommandDef ? 'remote-args-hint' : undefined}
@@ -289,7 +289,7 @@ export function Maimai2RemoteControlPage() {
                     ))}
                   </select>
                   {selectedCommandDef && (
-                    <div className="field-help" id="remote-args-hint">
+                    <div className="fine-print text-muted-foreground mt-1" id="remote-args-hint">
                       {argSpec
                         ? t(argSpec.hintKey)
                         : t('Maimai2.RemoteControl.NoArgCommand')}

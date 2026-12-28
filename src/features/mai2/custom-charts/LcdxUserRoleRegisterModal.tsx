@@ -82,7 +82,7 @@ export function LcdxUserRoleRegisterModal({
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
           />
-          <div className="field-help">{t('customCharts:RoleRegisterModal.Hint')}</div>
+          <div className="fine-print text-muted-foreground mt-1">{t('customCharts:RoleRegisterModal.Hint')}</div>
         </div>
 
         <div className="flex justify-end gap-2">

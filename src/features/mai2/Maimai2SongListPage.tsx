@@ -176,7 +176,7 @@ export function Maimai2SongListPage() {
           </h2>
           {genreOpen && (
             <div id="collapseOne" className="px-4 pb-3">
-              <div className="flow-row justify-start mb-2 gap-2">
+              <div className="flow-row justify-start mb-2 [--gutter:0.5rem]">
                 {GENRES.map((genre, index) => (
                   <div className="w-auto" key={genre.id}>
                     <input
@@ -215,7 +215,7 @@ export function Maimai2SongListPage() {
           </h2>
           {versionOpen && (
             <div id="collapseTwo" className="px-4 pb-3">
-              <div className="flow-row justify-start mb-2 gap-2">
+              <div className="flow-row justify-start mb-2 [--gutter:0.5rem]">
                 {VERSIONS.map((version, index) => (
                   <div className="w-auto" key={version}>
                     <input
@@ -257,7 +257,7 @@ export function Maimai2SongListPage() {
       >
         <div className="w-full grow md:grow-0 mt-0">
           <div className="field input-container field-compact">
-            <div className="flow-row gap-2">
+            <div className="flow-row [--gutter:0.5rem]">
               <div className="flex-1 min-w-0">
                 <input
                   className="w-full bg-transparent border-0 outline-none p-0"
@@ -273,7 +273,7 @@ export function Maimai2SongListPage() {
         <div className="ms-auto shrink-0 flex gap-2 mt-0">
           <div>
             <select
-              className="field-select field-compact"
+              className="choice-field field-compact"
               value={sortOption}
               onChange={(event) => setSortOption(Number(event.target.value))}
             >

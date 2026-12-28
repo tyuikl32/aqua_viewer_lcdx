@@ -149,7 +149,7 @@ export function SignUpPage() {
                 {touched.qqNumber && !qqNumberValid && (
                   <div className="field-error">{t('SignUpPage.QQNumberInvalid')}</div>
                 )}
-                <div className="field-help">{t('SignUpPage.QQMailTip')}</div>
+                <div className="fine-print text-muted-foreground mt-1">{t('SignUpPage.QQMailTip')}</div>
               </div>
 
               <div>

@@ -96,13 +96,13 @@ export function SubmitChartModal({
             value={majdataUrl}
             onChange={(e) => setMajdataUrl(e.target.value)}
           />
-          <div className="field-help">{t('customCharts:SubmitModal.MajdataUrlHelp')}</div>
+          <div className="fine-print text-muted-foreground mt-1">{t('customCharts:SubmitModal.MajdataUrlHelp')}</div>
         </div>
 
         <div>
           <label className="field-label font-semibold">{t('customCharts:SubmitModal.ChartTypeLabel')}</label>
           <select
-            className="field-select"
+            className="choice-field"
             value={chartType}
             onChange={(e) => setChartType(Number(e.target.value))}
           >
