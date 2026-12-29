@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ExternalLink, Clipboard } from 'lucide-react';
+import { Play, Clipboard } from 'lucide-react';
 import { customChartsApi, resolveLcdxAssetUrl } from '@/lib/customCharts/api';
 import { handleMai2JacketError, resolveMai2Jacket } from '@/lib/customCharts/customMusic';
+import {
+  buildMajdataPreviewUrl,
+  mapLcdxBadgeIndexToMajdataLevel,
+} from '@/lib/majdataPreview/navigation';
 import {
   CHART_REVIEW_STATUS,
   formatDuration,
@@ -465,14 +469,22 @@ export function CustomChartDetailPage() {
               )}
             </div>
 
-            {detail.levels.some((lv) => Boolean(lv)) && (
+            {detail.levels.some((lv) => Boolean(lv) && lv.trim() !== '-') && (
               <div className="flex flex-wrap items-center gap-1 mb-3">
                 <strong className="fine-print me-1">{t('customCharts:DetailPage.Levels')}:</strong>
                 {detail.levels.map((lv, idx) =>
-                  lv ? (
-                    <span key={`${idx}-${lv}`} className="tag bg-[var(--ui-muted-surface)] text-[var(--ui-foreground)] custom-chart-level-pill">
+                  lv && lv.trim() !== '-' ? (
+                    <Link
+                      key={`${idx}-${lv}`}
+                      to={buildMajdataPreviewUrl({
+                        chartId: detail.id,
+                        level: mapLcdxBadgeIndexToMajdataLevel(detail.levels.length, idx),
+                      })}
+                      title={t('customCharts:DetailPage.PreviewLevelHint')}
+                      className="tag bg-[var(--ui-muted-surface)] text-[var(--ui-foreground)] custom-chart-level-pill hover:opacity-85 transition-opacity no-underline"
+                    >
                       {lv}
-                    </span>
+                    </Link>
                   ) : null,
                 )}
               </div>
@@ -493,15 +505,13 @@ export function CustomChartDetailPage() {
             )}
 
             <div className="flex flex-wrap gap-2">
-              <a
-                href={detail.majdataUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to={buildMajdataPreviewUrl({ chartId: detail.id })}
                 className="action action-primary action-compact inline-flex items-center gap-1"
               >
-                <ExternalLink size={13} />
-                <span>{t('customCharts:DetailPage.OpenMajdata')}</span>
-              </a>
+                <Play size={13} />
+                <span>{t('customCharts:DetailPage.OpenInPreview')}</span>
+              </Link>
               <button
                 type="button"
                 className="action action-outline-secondary action-compact inline-flex items-center gap-1"

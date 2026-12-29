@@ -69,6 +69,8 @@
     "Title": "Custom Chart Details",
     "BackToList": "Back to Custom Charts",
     "OpenMajdata": "Preview on Majdata.Net",
+    "OpenInPreview": "Open in Chart Preview",
+    "PreviewLevelHint": "Click to open this difficulty in Chart Preview",
     "CopyMajdataUrl": "Copy Link",
     "CopiedUrl": "MajdataNet link copied",
     "RefreshMetadata": "Refresh Metadata",

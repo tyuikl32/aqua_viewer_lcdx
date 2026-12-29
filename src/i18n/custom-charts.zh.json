@@ -69,6 +69,8 @@
     "Title": "自制谱详情",
     "BackToList": "返回自制谱广场",
     "OpenMajdata": "在 Majdata.Net 打开预览",
+    "OpenInPreview": "在谱面预览中打开",
+    "PreviewLevelHint": "点击在谱面预览中打开该难度",
     "CopyMajdataUrl": "复制链接",
     "CopiedUrl": "已复制 MajdataNet 链接",
     "RefreshMetadata": "刷新元数据",

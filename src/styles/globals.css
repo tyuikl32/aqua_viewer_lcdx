@@ -4,6 +4,7 @@
 @import "animal-island-ui/style";
 @import "animal-island-ui/es/components/Cursor/cursor.css";
 @import "tailwindcss";
+@source "../../vendor/majview/src";
 @import "tw-animate-css";
 @import "./theme/contract.css";
 @import "./theme/tailwind-adapter.css";

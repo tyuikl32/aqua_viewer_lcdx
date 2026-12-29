@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useState, type ReactNode } from 'react';
 import { Navigate, createBrowserRouter, useLocation, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '@/components/shell/AppShell';
@@ -57,6 +57,11 @@ import { Maimai2PointExchangesPage } from '@/features/mai2/Maimai2PointExchanges
 import { Maimai2CirclePage } from '@/features/mai2/Maimai2CirclePage';
 import { Maimai2FestaPage } from '@/features/mai2/Maimai2FestaPage';
 import { customChartRoutes } from '@/features/mai2/custom-charts/routes'; // LCDX custom-charts
+const MajdataPreviewPage = lazy(() =>
+  import('@/features/mai2/majdata-preview/MajdataPreviewPage').then((m) => ({
+    default: m.MajdataPreviewPage,
+  })),
+); // LCDX M5 (route-level code-split)
 import { ChuniV2ProfilePage } from '@/features/chuni/ChuniV2ProfilePage';
 import { ChuniV2UserRankingPage } from '@/features/chuni/ChuniV2UserRankingPage';
 import { ChuniV2RatingPage } from '@/features/chuni/ChuniV2RatingPage';
@@ -306,6 +311,16 @@ export const router = createBrowserRouter([
               </RequireDxnumAccess>
             ),
             handle: { title: 'Maimai2.DxnumPage.Title' },
+          },
+          // LCDX M5 谱面预览：所有登录用户可访问（在 customChartRoutes 之前挂载，按需分包加载）
+          {
+            path: 'majdata-preview',
+            element: (
+              <Suspense fallback={null}>
+                <MajdataPreviewPage />
+              </Suspense>
+            ),
+            handle: { title: 'majdataPreview:Page.Title' },
           },
           ...customChartRoutes, // LCDX custom-charts
         ],

@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { majViewSkin } from './vite.majview.ts';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 
@@ -17,6 +18,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    majViewSkin(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'assets/laochan.svg'],
@@ -40,8 +42,19 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,ico,woff,woff2}'],
+        globIgnores: ['**/majview/skin/**'],
         navigateFallback: '/index.html',
-        // /api 走网络（等价旧版 ngsw 的空缓存 dataGroup），不额外配置 runtimeCaching。
+        runtimeCaching: [
+          {
+            urlPattern: /\/majview\/skin\/.*\.(?:webp|png|mp3|woff2?|json)$/i,
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'majview-skin-v1',
+              expiration: { maxEntries: 64, maxAgeSeconds: 2592000 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
       },
     }),
   ],
@@ -49,6 +62,7 @@ export default defineConfig({
     alias: {
       '@': path.join(root, 'src'),
     },
+    dedupe: ['react', 'react-dom'],
   },
   server: hasCert
     ? {

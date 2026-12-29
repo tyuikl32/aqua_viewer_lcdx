@@ -1,0 +1,3 @@
+[submodule "vendor/majview"]
+	path = vendor/majview
+	url = https://github.com/XaviorShen/MajdataView-js.git

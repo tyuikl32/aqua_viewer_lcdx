@@ -63,6 +63,7 @@ export const menu = new Map<string, Menu[]>([
       { id: 6, name: 'MusicList', url: 'mai2/songlist', displayCondition: DisplayCondition.Always },
       // LCDX custom-charts
       { id: 18, name: 'customCharts:Sidebar.CustomCharts', url: 'mai2/custom-charts', displayCondition: DisplayCondition.AfterLogin },
+      { id: 20, name: 'majdataPreview:Sidebar.MajdataPreview', url: 'mai2/majdata-preview', displayCondition: DisplayCondition.AfterLogin },
       { id: 19, name: 'customCharts:Sidebar.CustomChartReview', url: 'mai2/custom-charts/review', displayCondition: DisplayCondition.AfterLogin, requiredFumenTeam: true },
       { id: 1, name: 'Setting', url: 'mai2/setting', displayCondition: DisplayCondition.HasProfile },
     ],
