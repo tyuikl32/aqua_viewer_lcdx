@@ -123,3 +123,49 @@ test('remote polling never overlaps requests for the same session', async ({ pag
   release();
   await expect(page.locator('.tag').filter({ hasText: /^done$/ })).toBeVisible();
 });
+
+test('locks page filters and formats card-qr-special audit rows and shows P6 caution hint', async ({
+  page,
+}) => {
+  const requests = await setup(page, 10);
+  await page.route('**/lcdx/cabinet/locks/**', (route) => {
+    const url = new URL(route.request().url());
+    requests.push(url.pathname + url.search);
+    return route.fulfill({
+      json: ok({
+        total: 1,
+        items: [
+          {
+            qqNumber: 777006,
+            fullKeychip: null,
+            action: 'card-qr-special',
+            params: JSON.stringify({
+              cardId: '24**4430************',
+              mode: 6,
+              modeName: 'test',
+            }),
+            result: 'success',
+            detail: 'mode=6(test); clientId=10000000; ivMinute=12300440',
+            time: '2026-12-30T04:40:00Z',
+          },
+        ],
+      }),
+    });
+  });
+
+  await page.goto('/mai2/locks');
+  await expect(page.locator('table').getByText('Special Cabinet QR', { exact: true })).toBeVisible();
+  await expect(page.getByText('Enter Test Mode (test) · 24**4430************')).toBeVisible();
+
+  // Action 下拉可按 card-qr-special 精确筛选
+  await page.locator('select').first().selectOption('card-qr-special');
+  await page.getByRole('button', { name: 'Filter', exact: true }).click();
+  await expect.poll(() => requests.some((r) => r.includes('action=card-qr-special'))).toBe(true);
+
+  // Admin 授权卡片选择等级 6 时展示特殊二维码风险提示
+  const permSelect = page.locator('select').last();
+  await permSelect.selectOption('6');
+  await expect(
+    page.getByText(/Level 6 additionally unlocks special cabinet operation QR codes/),
+  ).toBeVisible();
+});

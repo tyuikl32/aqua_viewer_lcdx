@@ -13,7 +13,7 @@ const GENERIC_FAILURE = 'Failed to generate the QR code';
 
 /** 打开玩家二维码页，并为每个 luid 造一张主卡（i=0 为默认卡）。 */
 async function openPlayerQr(page: Page, luids: string[]) {
-  await page.route('**/api/user/me', route =>
+  await page.route('**/api/user/me', (route) =>
     route.fulfill({
       json: ok({
         username: '123456',
@@ -33,22 +33,35 @@ async function openPlayerQr(page: Page, luids: string[]) {
   await page.goto('/mai2/playerqr');
 }
 
-/** 记录所有 cardQr 请求体，便于断言 resume 语义。 */
+/** 记录所有 cardQr 请求体，并默认回显请求的 mode。 */
 async function stubPayload(
   page: Page,
-  options: { payload?: string; resumed?: boolean; onBody?: (body: any) => void } = {},
+  options: {
+    payload?: string;
+    resumed?: boolean;
+    echoMode?: number | null;
+    onBody?: (body: any) => void;
+  } = {},
 ) {
   const payload = options.payload ?? 'NCBTCMDDA1C492FF43D14A47BCE8FFBB4EAD5CF5';
-  await page.route('**/lcdx/cardQr/**', route => {
-    options.onBody?.(route.request().postDataJSON());
+  await page.route('**/lcdx/cardQr/**', (route) => {
+    const body = route.request().postDataJSON();
+    options.onBody?.(body);
+    const mode =
+      options.echoMode === null ? undefined : (options.echoMode ?? body?.mode ?? 1);
     return route.fulfill({
-      json: ok({ payload, expiresInSeconds: 540, resumed: options.resumed ?? false }),
+      json: ok({
+        payload,
+        ...(mode !== undefined ? { mode } : {}),
+        expiresInSeconds: 540,
+        resumed: options.resumed ?? false,
+      }),
     });
   });
 }
 
 test('sidebar exposes the Player QR entry and routes to the page', async ({ page }) => {
-  await setup(page);
+  await setup(page, 0);
   await stubPayload(page);
   await openPlayerQr(page, [CN_CARD]);
 
@@ -57,78 +70,186 @@ test('sidebar exposes the Player QR entry and routes to the page', async ({ page
   await expect(page).toHaveURL(/\/mai2\/playerqr$/);
 });
 
-/** 核心：进入页面即 resume，拿回同一枚码，不需要用户再点一次。 */
-test('opening the page resumes and renders the QR', async ({ page }) => {
-  await setup(page);
+/** 核心：进入页面默认不自动发请求，用户点击按钮才生成二维码。 */
+test('opening the page stays idle until the user clicks Generate QR', async ({ page }) => {
+  await setup(page, 0);
   const bodies: any[] = [];
-  await stubPayload(page, { resumed: true, onBody: body => bodies.push(body) });
+  await stubPayload(page, { onBody: (body) => bodies.push(body) });
   await openPlayerQr(page, [CN_CARD]);
+
+  await expect(page.getByText('No QR generated yet')).toBeVisible();
+  await expect(page.locator(`img[alt="${PAGE_TITLE}"]`)).toHaveCount(0);
+  const saveLink = page.locator('a', { hasText: 'Save image' });
+  await expect(saveLink).toHaveAttribute('aria-disabled', 'true');
+  await expect(saveLink).not.toHaveAttribute('href', /.+/);
+  expect(bodies).toHaveLength(0);
+
+  await page.getByRole('button', { name: 'Generate QR', exact: true }).click();
 
   await expect(page.locator(`img[alt="${PAGE_TITLE}"]`)).toBeVisible();
   await expect(page.getByText('09:00 left')).toBeVisible();
   await expect(page.getByText('Do not share this QR code.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Save image' })).toHaveAttribute(
+    'download',
+    'lcdx-qr-normal-1.png',
+  );
 
-  // 挂载必须是 resume 请求
   expect(bodies).toHaveLength(1);
-  expect(bodies[0]).toMatchObject({ cardId: CN_CARD, resume: true });
+  expect(bodies[0]).toMatchObject({ cardId: CN_CARD, mode: 1, resume: false });
 });
 
-/** 用户点「刷新」= 明确要求发新码。 */
-test('refresh button asks for a fresh code', async ({ page }) => {
-  await setup(page);
+/** 首次生成后进入 10s 冷却；冷却结束后点击 Refresh 请求新码。 */
+test('refresh button asks for a fresh code after the 10s cooldown', async ({ page }) => {
+  await page.clock.install();
+  await setup(page, 0);
   const bodies: any[] = [];
-  await stubPayload(page, { resumed: true, onBody: body => bodies.push(body) });
+  await stubPayload(page, { onBody: (body) => bodies.push(body) });
   await openPlayerQr(page, [CN_CARD]);
-  await expect(page.locator(`img[alt="${PAGE_TITLE}"]`)).toBeVisible();
 
-  await page.getByRole('button', { name: 'Refresh', exact: true }).click();
+  await page.getByRole('button', { name: 'Generate QR', exact: true }).click();
+  await expect(page.locator(`img[alt="${PAGE_TITLE}"]`)).toBeVisible();
+  await expect(page.getByRole('button', { name: /Refresh in \d+s/ })).toBeDisabled();
+
+  await page.clock.fastForward(10_500);
+  const refreshBtn = page.getByRole('button', { name: 'Refresh', exact: true });
+  await expect(refreshBtn).toBeEnabled();
+  await refreshBtn.click();
 
   await expect.poll(() => bodies.length).toBe(2);
-  expect(bodies[1]).toMatchObject({ cardId: CN_CARD, resume: false });
+  expect(bodies[1]).toMatchObject({ cardId: CN_CARD, mode: 1, resume: false });
 });
 
-test('legacy CN card is accepted too', async ({ page }) => {
-  await setup(page);
+test('legacy CN card is accepted on click too', async ({ page }) => {
+  await setup(page, 0);
   await stubPayload(page);
   await openPlayerQr(page, [LEGACY_CARD]);
 
+  await page.getByRole('button', { name: 'Generate QR', exact: true }).click();
   await expect(page.locator(`img[alt="${PAGE_TITLE}"]`)).toBeVisible();
 });
 
-test('physical card shows the unsupported hint instead of a QR', async ({ page }) => {
-  await setup(page);
+test('physical card shows the unsupported hint and hides mode selector even for P>=6', async ({
+  page,
+}) => {
+  await setup(page, 6, true, 'bound', false);
   let calls = 0;
-  await page.route('**/lcdx/cardQr/**', route => {
+  await page.route('**/lcdx/cardQr/**', (route) => {
     calls += 1;
-    return route.fulfill({ json: ok({ payload: 'X', expiresInSeconds: 540 }) });
+    return route.fulfill({ json: ok({ payload: 'X', mode: 1, expiresInSeconds: 540 }) });
   });
   await openPlayerQr(page, [PHYSICAL_CARD]);
 
   await expect(page.locator(`img[alt="${PAGE_TITLE}"]`)).toHaveCount(0);
-  await expect(page.getByText('Your primary card is not a CN card, so a login QR cannot be generated.')).toBeVisible();
+  await expect(page.getByTestId('qr-mode-selector')).toHaveCount(0);
+  await expect(
+    page.getByText('Your primary card is not a CN card, so a login QR cannot be generated.'),
+  ).toBeVisible();
   expect(calls).toBe(0);
 });
 
 test('account without a card shows the bind hint', async ({ page }) => {
-  await setup(page);
+  await setup(page, 0);
   await stubPayload(page);
   await openPlayerQr(page, []);
 
-  await expect(page.getByText('No card bound yet. Bind a card before generating a login QR.')).toBeVisible();
+  await expect(
+    page.getByText('No card bound yet. Bind a card before generating a login QR.'),
+  ).toBeVisible();
+});
+
+test('mode selector is hidden for P<6 and visible with 5 modes for P>=6 without hasManage', async ({
+  page,
+}) => {
+  await setup(page, 5, true, 'bound', true);
+  await stubPayload(page);
+  await openPlayerQr(page, [CN_CARD]);
+  await expect(page.getByText('No QR generated yet')).toBeVisible();
+  await expect(page.getByTestId('qr-mode-selector')).toHaveCount(0);
+
+  // P=6 且无任何机台管理授权行（hasManage = false）也应能切换并生成特殊码
+  await setup(page, 6, true, 'bound', false);
+  const bodies: any[] = [];
+  await stubPayload(page, { onBody: (body) => bodies.push(body) });
+  await openPlayerQr(page, [CN_CARD]);
+
+  const selector = page.getByTestId('qr-mode-selector');
+  await expect(selector).toBeVisible();
+  for (const key of ['normal', 'reboot', 'reset', 'test', 'switch']) {
+    await expect(selector.locator(`button[data-mode-key="${key}"]`)).toBeVisible();
+  }
+
+  // 先切换为 test 模式，再点击生成（默认未发任何请求）
+  await selector.locator('button[data-mode-key="test"]').click();
+  expect(bodies).toHaveLength(0);
+
+  await page.getByRole('button', { name: 'Generate Enter Test Mode QR', exact: true }).click();
+
+  await expect(page.locator(`img[alt="${PAGE_TITLE}"]`)).toBeVisible();
+  await expect(page.getByText('Cabinet action QR: Enter Test Mode')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Save image' })).toHaveAttribute(
+    'download',
+    'lcdx-qr-test-1.png',
+  );
+  expect(bodies).toHaveLength(1);
+  expect(bodies[0]).toMatchObject({ cardId: CN_CARD, mode: 6, resume: false });
+});
+
+test('switching mode clears the displayed QR immediately and preserves the shared 10s cooldown', async ({
+  page,
+}) => {
+  await setup(page, 6, true, 'bound', false);
+  await stubPayload(page);
+  await openPlayerQr(page, [CN_CARD]);
+
+  await page.getByRole('button', { name: 'Generate QR', exact: true }).click();
+  await expect(page.locator(`img[alt="${PAGE_TITLE}"]`)).toBeVisible();
+
+  await page.getByTestId('qr-mode-selector').locator('button[data-mode-key="reboot"]').click();
+
+  await expect(page.locator(`img[alt="${PAGE_TITLE}"]`)).toHaveCount(0);
+  await expect(
+    page.getByText('Switched to Hard Reboot Cabinet — click below to generate a new QR code'),
+  ).toBeVisible();
+  const saveLink = page.locator('a', { hasText: 'Save image' });
+  await expect(saveLink).toHaveAttribute('aria-disabled', 'true');
+  await expect(saveLink).not.toHaveAttribute('href', /.+/);
+  // 切换模式不能绕过或清零 10 秒冷却
+  await expect(page.getByRole('button', { name: /Generate in \d+s/ })).toBeDisabled();
+});
+
+test('rejects special QR when backend response omits or mismatches echoed mode', async ({
+  page,
+}) => {
+  await setup(page, 6, true, 'bound', false);
+  await stubPayload(page, { echoMode: 1 });
+  await openPlayerQr(page, [CN_CARD]);
+
+  await page.getByTestId('qr-mode-selector').locator('button[data-mode-key="switch"]').click();
+  await page.getByRole('button', { name: 'Generate Restart Game QR', exact: true }).click();
+
+  await expect(page.locator(`img[alt="${PAGE_TITLE}"]`)).toHaveCount(0);
+  await expect(
+    page.getByText(
+      'The server does not support this special QR mode yet. Please contact an administrator.',
+    ),
+  ).toBeVisible();
 });
 
 for (const [code, message] of [
   [94032, 'Too frequent, please try again later.'],
   [94001, 'This card cannot be used for a login QR.'],
   [94031, 'This card does not belong to your account.'],
+  [94033, 'Insufficient permission to generate this QR mode (Permission ≥ 6 required).'],
   [95001, 'Unable to verify card ownership, please retry.'],
 ] as const) {
   test(`${code} shows exactly one error message and no generic failure copy`, async ({ page }) => {
-    await setup(page);
-    await page.route('**/lcdx/cardQr/**', route =>
+    await setup(page, 6, true, 'bound', false);
+    await page.route('**/lcdx/cardQr/**', (route) =>
       route.fulfill({ json: { status: { code, message: 'stubbed' } } }),
     );
     await openPlayerQr(page, [CN_CARD]);
+
+    await page.getByRole('button', { name: 'Generate QR', exact: true }).click();
 
     await expect(page.getByText(message)).toHaveCount(1);
     await expect(page.getByText(GENERIC_FAILURE)).toHaveCount(0);
@@ -136,20 +257,23 @@ for (const [code, message] of [
 }
 
 /**
- * 暗色主题下二维码必须仍是**白底黑块**：机台的 ZXing 解码不保证能反色识别，
- * 而这个问题在代码层面完全看不出来，只能靠像素判定。
+ * 暗色主题下二维码必须仍是**白底黑块**（含 legacy / liquefy / ba 三套主题），且带 data-ba-fx="off"。
  */
-for (const family of ['legacy', 'liquefy']) {
+for (const family of ['legacy', 'liquefy', 'ba']) {
   test(`QR stays black-on-white in ${family} dark theme`, async ({ page }) => {
-    await setup(page);
-    await page.addInitScript(({ family }) => {
-      localStorage.setItem('themeFamily', family);
-      localStorage.setItem('colorTheme', 'dark');
-    }, { family });
-    await stubPayload(page, { resumed: true });
+    await setup(page, 0);
+    await page.addInitScript(
+      ({ family }) => {
+        localStorage.setItem('themeFamily', family);
+        localStorage.setItem('colorTheme', 'dark');
+      },
+      { family },
+    );
+    await stubPayload(page);
     await openPlayerQr(page, [CN_CARD]);
 
     await expect(page.locator('html')).toHaveAttribute('data-color-scheme', 'dark');
+    await page.getByRole('button', { name: 'Generate QR', exact: true }).click();
     await expect(page.locator(`img[alt="${PAGE_TITLE}"]`)).toBeVisible();
 
     const measured = await page.evaluate(async (alt) => {
@@ -174,6 +298,7 @@ for (const family of ['legacy', 'liquefy']) {
 
       return {
         containerBg: getComputedStyle(container).backgroundColor,
+        baFx: container.getAttribute('data-ba-fx'),
         midRatio: mid / (bmp.width * bmp.height),
         minL,
         maxL,
@@ -182,6 +307,7 @@ for (const family of ['legacy', 'liquefy']) {
 
     expect(measured).not.toBeNull();
     expect(measured!.containerBg).toBe('rgb(255, 255, 255)');
+    expect(measured!.baFx).toBe('off');
     expect(measured!.midRatio).toBeLessThan(0.02);
     expect(measured!.minL).toBeLessThanOrEqual(8);
     expect(measured!.maxL).toBeGreaterThanOrEqual(247);
