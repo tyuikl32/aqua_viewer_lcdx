@@ -1,7 +1,7 @@
-# Arcade Login QR (NCBT) — Frontend Entry
+# Arcade Login & Special Cabinet QR (NCBT) — Frontend Entry
 
-> Knowledge captured by tasks `10-25-card-qr-login-frontend` and `10-26-player-qr-page`. Backend counterpart:
-> `LCDXNetApi/.trellis/spec/backend/card-qr-ncbt.md`.
+> Knowledge captured by tasks `10-25-card-qr-login-frontend`, `10-26-player-qr-page`, and the special
+> cabinet QR migration. Backend counterpart: `LCDXNetApi/.trellis/spec/backend/card-qr-ncbt.md`.
 
 ---
 
@@ -10,15 +10,13 @@
 | Piece | Path |
 |---|---|
 | Card-number decode / eligibility | `src/lib/guofuCard.ts` (`decodeGuofuCardId`, `isGuofuCardNumber`) |
+| Allowed QR modes (`1/4/5/6/8`) | `src/lib/cardQrModes.ts` (`CARD_QR_MODES`, `getCardQrModeSpec`) |
 | API wrapper | `src/lib/api/cardQr.ts` (`fetchCardQr`) |
-| Inline panel (QR + countdown + cooldown) | `src/features/cards/CardQrPanel.tsx` |
-| Page | `src/pages/PlayerQrPage.tsx` (route `/mai2/playerqr`) |
+| Mode selector (`Permission >= 6`) | `src/features/cards/QrModeSelector.tsx` |
+| Inline panel (QR + countdown + phase machine) | `src/features/cards/CardQrPanel.tsx` |
+| Page + shared 10s cooldown | `src/pages/PlayerQrPage.tsx` (route `/mai2/playerqr`) |
 | Sidebar entry | `src/lib/menu.ts` → `{ id: 17, name: 'PlayerQr', url: 'mai2/playerqr' }` |
 | Regression spec | `tests/lcdx-regression/player-qr.spec.ts` |
-
-**Why a dedicated page and not a button on `/cards`:** `/cards` has no sidebar entry at all (only the
-direct URL reaches it), so an entry placed there is invisible to real users. The QR feature must live on
-a page that is reachable from the sidebar; do not re-attach it to the cards page or the dashboard card row.
 
 ---
 
@@ -27,87 +25,50 @@ a page that is reachable from the sidebar; do not re-attach it to the cards page
 ### 1. The QR must be black-on-white, regardless of theme
 
 `colorTheme` defaults to `'auto'` and follows the OS, so a large share of users are in dark mode. The
-QR is rendered inside a forced `bg-white` container with `color: { dark: '#000000ff', light: '#ffffffff' }`.
-If you let it inherit theme colors, the cabinet's ZXing reader is not guaranteed to retry with inverted
-colors and scanning silently fails.
+QR is rendered inside a forced `bg-white` container with `data-ba-fx="off"` (blocks Blue Archive click
+effects from overlapping the modules) and `color: { dark: '#000000ff', light: '#ffffffff' }`.
 
-### 2. Only primary cards get an entry
+### 2. Only primary CN cards get an entry
 
-`cards[].luid` is eligible; `cards[].cardExternalList[]` is **not**. Aliases never carry a `2430…`
-number in practice, and the backend ownership check rejects them anyway — keep both layers aligned.
+`cards[].luid` is eligible when `decodeGuofuCardId(luid) !== null`; `cards[].cardExternalList[]` is
+**not**. Even for `Permission >= 6` users, the mode selector only renders when at least one eligible
+primary CN card exists (`NCBTCMDD` encodes an 8-digit CN `clientId`).
 
-### 3. The 10-second cooldown follows the server, not the click
+### 3. Click-to-generate (never auto-fetch on mount)
 
-The backend throttles on the audit table with a 10s window, and **any request that mints a new code**
-consumes it. Two consequences:
+Opening `/mai2/playerqr` makes **zero** calls to `POST lcdx/cardQr`. Users explicitly click Generate
+(`resume: false`) so `Permission >= 6` members can switch to a special cabinet operation mode
+(`reboot=4`, `reset=5`, `test=6`, `switch=8`) before minting a code and consuming the 10-second
+per-QQ throttle window.
 
-- the cooldown must be driven by the response, not by "the user clicked": `if (!resp.data.resumed)`
-  start the 10s cooldown. A `resumed: true` response reused an already-issued code and did **not**
-  consume the window, so disabling the button would be wrong;
-- the panel auto-requests on mount with `resume: true`, so there is no "close and reopen" path that
-  could bypass the window — a reload just gets the same code back.
+### 4. Switching mode immediately destroys any displayed QR
 
-If a future UI adds a modal/entry layer around the panel, keep the cooldown above that layer.
+Whenever `mode`, `cardId`, or `userName` changes:
+- increment `requestSeqRef` so any in-flight response for the previous mode is discarded;
+- clear `dataUrl`, reset `remain = 0`, disable `Save image`, and return to `phase = 'idle'`;
+- keep the page-level 10-second cooldown running (`cooldownUntil` lives in `PlayerQrPage`, matching
+  the backend's per-QQ `CardQrThrottle` across all cards and modes).
 
-### 3b. `resume` is the only correct way to survive a reload
+### 5. Verify echoed `mode` for special QR requests
 
-`POST lcdx/cardQr` takes `resume`. On mount the panel always sends `resume: true`; the「刷新」button
-always sends `resume: false`. Do **not** try to cache the payload in the browser (module scope,
-`sessionStorage`, …) to survive a reload: the server is the authority for "which code is currently
-issued", and a second local copy drifts (e.g. the server may decide the remaining time is under 60s and
-mint a new code while the client still shows the old one).
+When requesting a special mode (`mode !== 1`), `CardQrPanel` requires `resp.data.mode === requestedMode`
+before rendering the QR. This prevents an un-upgraded backend (which would ignore `mode` and mint a
+normal login QR) from displaying a normal login code under a special-mode banner.
 
-### 4. Payload is never persisted
+### 6. Payload is never persisted
 
 The 40-character payload exists only in component state. Do not put it in `localStorage`,
 `sessionStorage`, the URL, or a React Query cache entry — it is a bearer credential for ~10 minutes.
-`vite-plugin-pwa` has no `runtimeCaching` for `/lcdx`, so the service worker will not keep it either;
-do not add one.
-
-### 5. Countdown and validity
-
-`expiresInSeconds` is 540 — the exact worst case, because the cabinet decoder aligns to whole minutes
-and looks back 10 of them. Do not "round up" to 600 when wiring a new UI.
-
-### 6. Legacy card numbers are first-class
-
-`243044306799` + 8 digits is a valid CN card and must render both the login QR entry and the merge
-("引继") entry. The discriminator is the 11th digit (`'9'` legacy, `'0'`/`'1'` new), identical to
-`LCDXNetApi/Helper/NcbtQrGenerator.TryResolveClientId`. If you change one side, change the other —
-otherwise you get a button that always fails.
+Download filenames include the mode key (`lcdx-qr-${modeKey}-${card.id}.png`) so saved PNGs cannot be
+confused in a photo gallery.
 
 ### 7. The error state must REPLACE the QR container, not stack on top of it
 
-The dialog used to render two independent branches:
+`CardQrPanel` uses an explicit `phase` union (`'idle' | 'loading' | 'ready' | 'expired' | 'error'`)
+and clears `dataUrl` as soon as a new request starts or fails, ensuring mutually exclusive rendering
+and disabling the download link on error.
 
-```tsx
-<div className="bg-white …">{showQr ? <img/> : <span>{failedCopy}</span>}</div>
-{errorKey && <div className="text-danger">{t(errorKey)}</div>}   // ← also renders
-```
-
-On every error `dataUrl` is null, so `expired && dataUrl` is false and the placeholder fell through to
-`QrRenderFailed`. Users therefore saw *"Failed to render, please refresh"* next to *"Too frequent"* — and
-the refresh button was disabled for 10 s at that exact moment, i.e. the copy told them to do the one
-thing that could not work.
-
-Keep the two mutually exclusive: `errorKey ? <error> : <white container>`. Tests must assert the generic
-copy has `count === 0`; asserting only that the specific message is visible passes even with the bug.
-
-### 8. Countdown comes from `expiresAt`, not from `expiresInSeconds`
-
-`expiresInSeconds` starts counting when the **response arrives**, while the code actually expires
-`540 s` after the server captured `now`. The backend now also returns an absolute `expiresAt`
-(ISO 8601 with offset) which is authoritative:
-
-```ts
-const target = data.expiresAt ? Date.parse(data.expiresAt) : NaN;
-return Number.isFinite(target)
-  ? clamp(Math.round((target - Date.now()) / 1000))
-  : clamp(data.expiresInSeconds || 540);
-```
-
-Keep the fallback — the frontend must still work against a backend that predates `expiresAt`.
-`clamp` to `[0, 540]` so clock skew cannot display a remaining time that never existed.
+### 8. Countdown comes from `expiresAt`, falling back to `expiresInSeconds` (clamped to `[0, 540]`)
 
 ---
 
@@ -116,19 +77,20 @@ Keep the fallback — the frontend must still work against a backend that predat
 | code | meaning | i18n key |
 |---|---|---|
 | 92001 | ok | — |
-| 94001 | card number cannot be encoded (or user not registered) | `CardsPage.QrUnsupported` |
-| 94031 | card is not the caller's primary card | `CardsPage.QrNotOwner` |
-| 94032 | throttled (10s) | `CardsPage.QrTooFrequent` |
-| 95001 | ownership unverifiable (Rinnet down) | `CardsPage.QrUnavailable` |
+| 94001 | card number or mode unsupported | `PlayerQrPage.Unsupported` |
+| 94031 | card is not the caller's primary card | `PlayerQrPage.NotOwner` |
+| 94032 | throttled (10s per QQ across all modes) | `PlayerQrPage.TooFrequent` |
+| 94033 | insufficient permission for special mode (`Permission < 6`) | `PlayerQrPage.PermissionDenied` |
+| 95001 | ownership unverifiable (Rinnet down) | `PlayerQrPage.Unavailable` |
 
 ---
 
-## Automated guards
+## Automated guards (`tests/lcdx-regression/player-qr.spec.ts`)
 
-| Concern | Where |
-|---|---|
-| entry visibility (new / legacy / physical / no card) | `cards-qr.spec.ts` |
-| one message per error state | `cards-qr.spec.ts` — "shows exactly one error message" |
-| black-on-white under dark theme (pixel statistics) | `cards-qr.spec.ts` — "QR stays black-on-white in …" |
-| `expiresAt` vs `expiresInSeconds` | `cards-qr.spec.ts` — two countdown cases |
-
+- Zero auto-requests on mount; explicit click-to-generate & refresh after cooldown
+- Entry visibility (new CN / legacy CN / physical / unbound)
+- Mode selector hidden for `Permission < 6`, visible for `Permission >= 6` (without requiring `hasManage`)
+- Switching mode clears displayed QR, disables download, and keeps shared 10s cooldown
+- Backend `mode` echo mismatch rejected for special modes
+- One message per error state (`94001`, `94031`, `94032`, `94033`, `95001`)
+- Black-on-white pixel check under dark theme across `legacy`, `liquefy`, and `ba`
