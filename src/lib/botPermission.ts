@@ -14,11 +14,11 @@ import { createStore, useStore } from '@/lib/store';
  * 与后端 LCDXNetApi/Services/PermissionLevels.cs 对齐）。2026-08-23 v2 定案：
  *   0     普通用户（注册/登录自动落行；持授权行 = 休眠，需 ≥1 激活）
  *   1-3   二级负责人（机台负责人二次分发，EP-16 授权自动升至 P3；不能继续分发）
- *   4-6   机台负责人（7+/10 授机台自动升至 P4；P5/P6 手动；可授/撤自己辖区内目标 P≤3 的二级授权）
+ *   4-6   机台负责人（7+/10 授机台自动升至 P4；P5/P6 手动；可授/撤自己辖区内目标 P≤3 的二级授权；P6 额外可生成机台特殊二维码）
  *   7-9   管理员（Admin 授权 ≤ 自身、不可操作更高成员；EP-16/17 任意机台、目标 ≤ 自身）
  *   10    超级管理员，所有操作都可以（无视机台权限）
  * 规则：只能授权别人 ≤ 自己的等级；EP-16 自动档位只升不降（4-6 授→P3，7-10 授→P4，不产生 5/6）；
- * B1：LCset 完整键 P≥4；远程指令完整仅 P=10；档内细分为远端预留，阈值只在 0/1/4/7/10
+ * B1：LCset 完整键 P≥4；远程指令完整仅 P=10；功能阈值在 0/1/4/6/7/10（其余档内细分为预留）
  */
 export const PERMISSION_NONE = 0;
 /** ≥1：激活门槛（A2；授权行生效的最低等级） */
@@ -27,6 +27,8 @@ export const PERMISSION_ACTIVATED = 1;
 export const PERMISSION_SECONDARY = 3;
 /** ≥4：机台负责人下限 / 机台管理授权（locks 页入口）/ LCset 完整键（B1） */
 export const MANAGE_GRANTS = 4;
+/** ≥6：机台特殊操作二维码（reboot/reset/test/switch，不叠加机台授权行校验） */
+export const SPECIAL_QR = 6;
 /** ≥7：Admin 授权 */
 export const MANAGE_PERMISSIONS = 7;
 /** =10：超级管理员 */

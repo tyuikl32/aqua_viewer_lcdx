@@ -35,6 +35,8 @@ export enum StatusCode {
   CARD_NOT_BELONG_TO_YOU = 94031,
   /** 卡号登入二维码：同一账号 10 秒内重复请求（后端 card-qr 频控）。 */
   CARD_QR_TOO_FREQUENT = 94032,
+  /** 特殊机台操作二维码：调用者 LCDXMemberPermissions.Permission < 6。 */
+  CARD_QR_PERMISSION_DENIED = 94033,
   BIND_CARD_SUCCESS = 12004,
   BIND_CARD_ERROR = 15004,
   UNBIND_CARD_SUCCESS = 12005,

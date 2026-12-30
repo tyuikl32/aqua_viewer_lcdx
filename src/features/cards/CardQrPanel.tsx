@@ -2,33 +2,33 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import QRCode from 'qrcode';
 import { fetchCardQr, type CardQrPayload } from '@/lib/api/cardQr';
+import { getCardQrModeSpec, type CardQrModeId } from '@/lib/cardQrModes';
 import { isOk, StatusCode } from '@/lib/models';
 
 /**
- * 机台登入二维码面板（NCBT 40 字符码），内联渲染。
+ * 机台二维码面板（NCBT 40 字符码：普通游玩或特殊机台操作），内联渲染。
  *
  * 硬约束：
  * - 二维码**固定白底黑块**，不跟随主题：应用默认 colorTheme='auto'，暗色下若让
  *   浅色模块画在深底上，机台的 ZXing 解码不保证能反色识别。
- * - payload 只存在于组件内存，卸载即销毁；不写 localStorage / URL / 查询缓存。
+ * - payload 只存在于组件内存，卸载或切换模式即销毁；不写 localStorage / URL / 查询缓存。
  * - 倒计时 540s 是后端可用时长下界（码按分钟对齐，生成于 HH:MM:SS 时最晚可用到
  *   HH:MM+9:59）；服务端给了绝对 `expiresAt` 时以它为准。
- *
- * **点击生成，不在挂载时自动取码**：
- * 路由的 auth 包装用 `Fragment key={username}`，用户名到达时整棵子树会重挂载；
- * 若挂载即取码，一次进入会发两次请求，第二次必然撞上后端 10 秒窗口返回 94032，
- * 把已经拿到的码替换成"操作太频繁"。改为用户显式点击后，请求次数完全可预测。
+ * - **默认不自动生成，用户显式点击后才请求**：支持高权限用户先切换二维码类型再生成，
+ *   切换模式时立即清空已展示的旧二维码并禁用保存，避免误扫旧码。
  */
 
 const COUNTDOWN_SECONDS = 540;
 const QR_SIZE = 320;
-const COOLDOWN_MS = 10_000;
+
+type QrPhase = 'idle' | 'loading' | 'ready' | 'expired' | 'error';
 
 /** 后端返回码 → i18n key。 */
 const ERROR_KEYS: Record<number, string> = {
   [StatusCode.BAD_REQUEST]: 'PlayerQrPage.Unsupported',
   [StatusCode.CARD_NOT_BELONG_TO_YOU]: 'PlayerQrPage.NotOwner',
   [StatusCode.CARD_QR_TOO_FREQUENT]: 'PlayerQrPage.TooFrequent',
+  [StatusCode.CARD_QR_PERMISSION_DENIED]: 'PlayerQrPage.PermissionDenied',
   [StatusCode.INTERNAL_SERVER_ERROR]: 'PlayerQrPage.Unavailable',
 };
 
@@ -40,10 +40,7 @@ function formatRemain(seconds: number): string {
 
 /**
  * 剩余秒数。优先用服务端的绝对失效时刻 `expiresAt`（权威，已含请求耗时），
- * 缺失时回退 `expiresInSeconds`。
- *
- * 钳制到 [0, 540]：客户端时钟比服务器慢时不会显示「10:30」这种不存在的余量；
- * 快时立刻显示失效，而不是展示一个机台已拒收的码。
+ * 缺失时回退 `expiresInSeconds`。钳制到 [0, 540]。
  */
 function remainingSeconds(data: CardQrPayload): number {
   const clamp = (n: number) => Math.max(0, Math.min(COUNTDOWN_SECONDS, n));
@@ -57,161 +54,210 @@ function remainingSeconds(data: CardQrPayload): number {
 export function CardQrPanel({
   userName,
   cardId,
+  mode,
+  cooldownLeft,
+  onStartCooldown,
   fileName,
 }: {
   /** 当前登录用户名（`/lcdx/cardQr/{user}` 的第一段）。 */
   userName: string;
   /** 主卡完整卡号。调用方需保证 `decodeGuofuCardId` 非 null。 */
   cardId: string;
-  /** 保存图片时的文件名。 */
+  /** 当前选中的二维码模式（1/4/5/6/8）。 */
+  mode: CardQrModeId;
+  /** 页面级共享的 10 秒冷却剩余秒数。 */
+  cooldownLeft: number;
+  /** 请求触发后端 10 秒窗口时通知父级开启冷却。 */
+  onStartCooldown: () => void;
+  /** 保存图片时的文件名（带模式标识）。 */
   fileName: string;
 }) {
   const { t } = useTranslation();
+  const [phase, setPhase] = useState<QrPhase>('idle');
   const [dataUrl, setDataUrl] = useState<string | null>(null);
   const [remain, setRemain] = useState(0);
-  const [busy, setBusy] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
-  const [cooldownUntil, setCooldownUntil] = useState(0);
-  const [cooldownLeft, setCooldownLeft] = useState(0);
+  const [modeSwitched, setModeSwitched] = useState(false);
 
-  // 10 秒刷新冷却：后端按窗口限流，冷却放在面板内
+  const requestSeqRef = useRef(0);
+  const hadGeneratedRef = useRef(false);
+  const prevTargetRef = useRef({ userName, cardId, mode });
+
+  // 切换账号、卡片或二维码类型时：作废在途请求、立即销毁旧码并回到待生成态
   useEffect(() => {
-    if (cooldownUntil <= 0) {
-      setCooldownLeft(0);
+    const prev = prevTargetRef.current;
+    if (prev.userName === userName && prev.cardId === cardId && prev.mode === mode) {
       return;
     }
+    const modeOnlyChanged =
+      prev.userName === userName && prev.cardId === cardId && prev.mode !== mode;
+    const switchedAfterQr = modeOnlyChanged && hadGeneratedRef.current;
 
-    let timer = 0;
-    const tick = () => {
-      const left = Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000));
-      setCooldownLeft(left);
-      if (left === 0) window.clearInterval(timer);
-    };
-    tick();
-    timer = window.setInterval(tick, 250);
-    return () => window.clearInterval(timer);
-  }, [cooldownUntil]);
+    prevTargetRef.current = { userName, cardId, mode };
+    requestSeqRef.current += 1;
+    hadGeneratedRef.current = false;
+    setDataUrl(null);
+    setRemain(0);
+    setErrorKey(null);
+    setPhase('idle');
+    setModeSwitched(switchedAfterQr);
+  }, [userName, cardId, mode]);
 
-  // 倒计时：每秒递减，归零即停止
+  // 组件卸载时作废任何尚未返回的请求
   useEffect(() => {
+    return () => {
+      requestSeqRef.current += 1;
+    };
+  }, []);
+
+  // 倒计时：仅在 ready 阶段每秒递减，归零即切入 expired
+  useEffect(() => {
+    if (phase !== 'ready') {
+      return;
+    }
     if (remain <= 0) {
+      setPhase('expired');
       return;
     }
 
     const timer = window.setTimeout(() => setRemain((value) => value - 1), 1000);
     return () => window.clearTimeout(timer);
-  }, [remain]);
+  }, [phase, remain]);
 
-  const generate = useCallback(
-    async (resume: boolean) => {
-      if (busy || !userName || !cardId) {
-        return;
-      }
-      // 手动发新码才受冷却约束；resume（刷新页面/重挂载）不占后端窗口
-      if (!resume && cooldownLeft > 0) {
-        return;
-      }
-
-      setBusy(true);
-      setErrorKey(null);
-
-      try {
-        const resp = await fetchCardQr(userName, cardId, resume);
-
-        if (!isOk(resp)) {
-          const code = resp?.status?.code ?? StatusCode.INTERNAL_SERVER_ERROR;
-          setErrorKey(ERROR_KEYS[code] ?? 'PlayerQrPage.RenderFailed');
-          // 除「卡号不支持」外，请求都已占用后端 10 秒窗口
-          if (code !== StatusCode.BAD_REQUEST) {
-            setCooldownUntil(Date.now() + COOLDOWN_MS);
-          }
-          return;
-        }
-
-        const url = await QRCode.toDataURL(resp.data.payload, {
-          width: QR_SIZE,
-          margin: 2,
-          errorCorrectionLevel: 'H',
-          color: { dark: '#000000ff', light: '#ffffffff' },
-        });
-
-        setDataUrl(url);
-        setRemain(remainingSeconds(resp.data));
-
-        // 只有真正发了新码才进入冷却；服务端复用旧码（resumed=true）时窗口没被占用
-        if (!resp.data.resumed) {
-          setCooldownUntil(Date.now() + COOLDOWN_MS);
-        }
-      } catch {
-        setErrorKey('PlayerQrPage.RenderFailed');
-      } finally {
-        setBusy(false);
-      }
-    },
-    [busy, cooldownLeft, userName, cardId],
-  );
-
-  /**
-   * 进入页面即「恢复」：resume=true。
-   * 服务端存着未过期的发行记录就返回**同一枚码**（刷新页面不再换码、也不撞频控），
-   * 没有则顺带发一枚并写入缓存。
-   */
-  const autoResumedRef = useRef(false);
-  useEffect(() => {
-    if (autoResumedRef.current || !userName || !cardId) {
+  const generate = useCallback(async () => {
+    if (phase === 'loading' || !userName || !cardId || cooldownLeft > 0) {
       return;
     }
-    autoResumedRef.current = true;
-    void generate(true);
-    // 只在卡片/用户变化时触发一次；generate 随状态重建，不参与依赖
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userName, cardId]);
 
-  const expired = remain <= 0;
-  const showQr = Boolean(dataUrl) && !expired;
-  const idle = !dataUrl && !errorKey && !busy;
+    const seq = ++requestSeqRef.current;
+    const requestedMode = mode;
+    const requestedSpec = getCardQrModeSpec(requestedMode);
 
-  // 占位文案只覆盖「没有二维码也没有错误」的状态：errorKey 存在时整块容器让位给
-  // 具体原因，避免「生成失败」和「操作太频繁」同时出现。
-  const placeholder = busy
-    ? t('PlayerQrPage.Loading')
-    : expired && dataUrl
-      ? t('PlayerQrPage.Expired')
-      : t('PlayerQrPage.RenderFailed');
+    // 开始生成即清空旧码，避免刷新失败时仍保留旧 dataUrl 可被保存或误扫
+    hadGeneratedRef.current = false;
+    setDataUrl(null);
+    setRemain(0);
+    setErrorKey(null);
+    setModeSwitched(false);
+    setPhase('loading');
 
-  const refreshLabel =
+    try {
+      const resp = await fetchCardQr(userName, cardId, requestedMode, false);
+      if (seq !== requestSeqRef.current) {
+        return;
+      }
+
+      if (!isOk(resp)) {
+        const code = resp?.status?.code ?? StatusCode.INTERNAL_SERVER_ERROR;
+        setErrorKey(ERROR_KEYS[code] ?? 'PlayerQrPage.RenderFailed');
+        setPhase('error');
+        // 除「卡号/模式参数不支持」外，请求均已占用后端 10 秒窗口
+        if (code !== StatusCode.BAD_REQUEST) {
+          onStartCooldown();
+        }
+        return;
+      }
+
+      // 防错配：请求特殊模式时服务端必须回显一致的 mode，防止旧后端静默签发普通码
+      if (requestedSpec.isSpecial && resp.data.mode !== requestedMode) {
+        setErrorKey('PlayerQrPage.BackendModeMismatch');
+        setPhase('error');
+        // 服务端成功响应已占用 10 秒窗口，前端冷却必须同步开启
+        onStartCooldown();
+        return;
+      }
+
+      // 只要服务端签发了新码就立即进入冷却（即使后续本地渲染失败也不放开重试）
+      if (!resp.data.resumed) {
+        onStartCooldown();
+      }
+
+      const url = await QRCode.toDataURL(resp.data.payload, {
+        width: QR_SIZE,
+        margin: 2,
+        errorCorrectionLevel: 'H',
+        color: { dark: '#000000ff', light: '#ffffffff' },
+      });
+
+      if (seq !== requestSeqRef.current) {
+        return;
+      }
+
+      const secs = remainingSeconds(resp.data);
+      hadGeneratedRef.current = true;
+      setDataUrl(url);
+      setRemain(secs);
+      setPhase(secs > 0 ? 'ready' : 'expired');
+    } catch {
+      if (seq !== requestSeqRef.current) {
+        return;
+      }
+      setErrorKey('PlayerQrPage.RenderFailed');
+      setPhase('error');
+    }
+  }, [phase, userName, cardId, cooldownLeft, mode, onStartCooldown]);
+
+  const modeSpec = getCardQrModeSpec(mode);
+  const modeLabel = t(modeSpec.labelKey);
+  const showQr = phase === 'ready' && Boolean(dataUrl) && remain > 0;
+  const hasCode = (phase === 'ready' || phase === 'expired') && Boolean(dataUrl);
+
+  const placeholder =
+    phase === 'loading'
+      ? t('PlayerQrPage.Loading')
+      : phase === 'expired'
+        ? t('PlayerQrPage.Expired')
+        : t('PlayerQrPage.RenderFailed');
+
+  const buttonLabel =
     cooldownLeft > 0
-      ? t('PlayerQrPage.RefreshCooldown', { n: cooldownLeft })
-      : busy
+      ? t(hasCode ? 'PlayerQrPage.RefreshCooldown' : 'PlayerQrPage.GenerateCooldown', {
+          n: cooldownLeft,
+        })
+      : phase === 'loading'
         ? t('PlayerQrPage.Loading')
-        : dataUrl
-          ? t('PlayerQrPage.Refresh')
-          : t('PlayerQrPage.Generate');
+        : hasCode
+          ? modeSpec.isSpecial
+            ? t('PlayerQrPage.RefreshMode', { mode: modeLabel })
+            : t('PlayerQrPage.Refresh')
+          : modeSpec.isSpecial
+            ? t('PlayerQrPage.GenerateMode', { mode: modeLabel })
+            : t('PlayerQrPage.Generate');
 
   return (
     <div className="flex flex-col items-center">
-      {errorKey ? (
+      {phase === 'error' && errorKey ? (
         <div className="text-destructive fine-print text-center py-6">{t(errorKey)}</div>
-      ) : idle ? (
-        /* 空闲态不占位：给一个明确的生成按钮，避免挂载即发请求 */
-        <div
-          className="flex items-center justify-center rounded-md bg-[var(--ui-muted-surface)] text-muted-foreground fine-print"
-          style={{ width: QR_SIZE + 24, height: QR_SIZE + 24 }}
-        >
-          {t('PlayerQrPage.NotGenerated')}
+      ) : phase === 'idle' ? (
+        /* 默认不自动发请求：明确展示待生成占位提示 */
+        <div className="flex items-center justify-center rounded-md bg-[var(--ui-muted-surface)] text-muted-foreground fine-print text-center px-4 qr-code-box">
+          {modeSwitched
+            ? t('PlayerQrPage.ModeSwitchedIdle', { mode: modeLabel })
+            : t('PlayerQrPage.NotGenerated')}
         </div>
       ) : (
         /* 白底容器是硬约束：暗色主题下也必须让码是深模块 + 白底；禁掉点击特效避免遮挡扫码 */
         <div
-          className="bg-white flex items-center justify-center rounded-md"
+          className="bg-white flex items-center justify-center rounded-md qr-code-box"
           data-ba-fx="off"
-          style={{ width: QR_SIZE + 24, height: QR_SIZE + 24 }}
         >
           {showQr && dataUrl ? (
-            <img src={dataUrl} width={QR_SIZE} height={QR_SIZE} alt={t('PlayerQrPage.Title')} />
+            <img
+              className="qr-code-img"
+              src={dataUrl}
+              width={QR_SIZE}
+              height={QR_SIZE}
+              alt={t('PlayerQrPage.Title')}
+            />
           ) : (
             <span className="text-muted-foreground fine-print">{placeholder}</span>
           )}
+        </div>
+      )}
+
+      {showQr && modeSpec.isSpecial && (
+        <div className="tag tag-warning mt-2">
+          {t('PlayerQrPage.ActiveSpecialBadge', { mode: modeLabel })}
         </div>
       )}
 
@@ -222,15 +268,24 @@ export function CardQrPanel({
       )}
 
       <div className="notice notice-warning fine-print mt-4 mb-2 w-full text-center">
-        <div className="font-bold">{t('PlayerQrPage.WarningTitle')}</div>
-        <div>{t('PlayerQrPage.WarningBody')}</div>
+        <div className="font-bold">
+          {t(modeSpec.isSpecial ? 'PlayerQrPage.SpecialWarningTitle' : 'PlayerQrPage.WarningTitle')}
+        </div>
+        <div>
+          {modeSpec.isSpecial
+            ? t('PlayerQrPage.SpecialWarningBody', { mode: modeLabel })
+            : t('PlayerQrPage.WarningBody')}
+        </div>
       </div>
 
       <div className="text-muted-foreground fine-print text-center">{t('PlayerQrPage.Hint')}</div>
 
-      <div className="inline-row gap-2 mt-4">
+      <div className="inline-row gap-2 mt-4 flex-wrap justify-center">
         <a
-          className={'action action-outline-secondary action-compact' + (showQr ? '' : ' pointer-events-none opacity-60')}
+          className={
+            'action action-outline-secondary action-compact' +
+            (showQr ? '' : ' pointer-events-none opacity-60')
+          }
           href={showQr && dataUrl ? dataUrl : undefined}
           download={fileName}
           aria-disabled={!showQr}
@@ -239,11 +294,13 @@ export function CardQrPanel({
         </a>
         <button
           type="button"
-          className="action action-primary action-compact"
-          disabled={busy || cooldownLeft > 0}
-          onClick={() => void generate(false)}
+          className={`action action-compact ${
+            modeSpec.isSpecial ? 'action-warning' : 'action-primary'
+          }`}
+          disabled={phase === 'loading' || cooldownLeft > 0}
+          onClick={() => void generate()}
         >
-          {refreshLabel}
+          {buttonLabel}
         </button>
       </div>
     </div>

@@ -10,8 +10,10 @@ import {
   MANAGE_GRANTS,
   MANAGE_PERMISSIONS,
   roleBand,
+  SPECIAL_QR,
   useBotPermission,
 } from '@/lib/botPermission';
+import { findCardQrModeByKey, getCardQrModeSpec } from '@/lib/cardQrModes';
 import type {
   CabinetSummary,
   GrantItem,
@@ -41,7 +43,17 @@ const ACTIONS = [
   'dxnum-query',
   // dxnum 外部入口（专用 token 调用）溯源：与上面区分来源，便于按 action 直接筛选
   'dxnum-token-query',
+  // 机台二维码签发与拒绝溯源
+  'card-qr',
+  'card-qr-special',
+  'card-qr-denied',
 ];
+
+const ACTION_LABEL_KEYS: Record<string, string> = {
+  'card-qr': 'Maimai2.LocksPage.ActionCardQr',
+  'card-qr-special': 'Maimai2.LocksPage.ActionCardQrSpecial',
+  'card-qr-denied': 'Maimai2.LocksPage.ActionCardQrDenied',
+};
 
 type MemberSortKey = 'qqNumber' | 'permission' | 'note' | 'addedSince';
 
@@ -97,6 +109,37 @@ export function Maimai2LocksPage() {
   /** 等级下拉选项文案：`0（无任何权限）` / `3（二级用户）` / `4（机台管理员）` */
   const permLevelLabel = (level: number) => t('Maimai2.LocksPage.PermLevelOptionFormat', { level, band: roleBandLabel(level) });
 
+  const formatLockParams = (action: string, params: string | null): string => {
+    if (!params) return '-';
+    if (!action.startsWith('card-qr')) return params;
+    try {
+      const parsed = JSON.parse(params) as {
+        cardId?: unknown;
+        mode?: unknown;
+        modeName?: unknown;
+      };
+      if (!parsed || typeof parsed !== 'object') return params;
+      const modeSpec =
+        typeof parsed.modeName === 'string'
+          ? findCardQrModeByKey(parsed.modeName)
+          : typeof parsed.mode === 'number'
+            ? getCardQrModeSpec(parsed.mode)
+            : undefined;
+      const parts: string[] = [];
+      if (modeSpec) {
+        parts.push(`${t(modeSpec.labelKey)} (${modeSpec.key})`);
+      } else if (typeof parsed.modeName === 'string') {
+        parts.push(parsed.modeName);
+      }
+      if (typeof parsed.cardId === 'string' && parsed.cardId) {
+        parts.push(parsed.cardId);
+      }
+      return parts.length > 0 ? parts.join(' · ') : params;
+    } catch {
+      return params;
+    }
+  };
+
   // ==================== 卡A：EP-14 ====================
 
   const loadLocks = useCallback(async (targetPage: number, resetPage = false) => {
@@ -123,7 +166,9 @@ export function Maimai2LocksPage() {
 
   // Filter drafts must not retrigger all permission/member initialization.
   const loadLocksRef = useRef(loadLocks);
-  loadLocksRef.current = loadLocks;
+  useEffect(() => {
+    loadLocksRef.current = loadLocks;
+  }, [loadLocks]);
 
   // ==================== 卡B：EP-15/16/17 ====================
 
@@ -425,7 +470,9 @@ export function Maimai2LocksPage() {
                       <option value="">{t('Maimai2.LocksPage.AllActions')}</option>
                       {ACTIONS.map((action) => (
                         <option key={action} value={action}>
-                          {action}
+                          {ACTION_LABEL_KEYS[action]
+                            ? `${t(ACTION_LABEL_KEYS[action])} (${action})`
+                            : action}
                         </option>
                       ))}
                     </select>
@@ -471,7 +518,14 @@ export function Maimai2LocksPage() {
                           <td className="whitespace-nowrap">{formatFullDateTime(lock.time)}</td>
                           <td>{lock.qqNumber}</td>
                           <td>
-                            <code>{lock.action}</code>
+                            {ACTION_LABEL_KEYS[lock.action] ? (
+                              <>
+                                <span>{t(ACTION_LABEL_KEYS[lock.action])}</span>{' '}
+                                <code className="opacity-75">{lock.action}</code>
+                              </>
+                            ) : (
+                              <code>{lock.action}</code>
+                            )}
                           </td>
                           <td className="whitespace-nowrap">{lock.fullKeychip || '-'}</td>
                           <td
@@ -479,7 +533,7 @@ export function Maimai2LocksPage() {
                             style={{ maxWidth: 220 }}
                             title={lock.params || ''}
                           >
-                            {lock.params || '-'}
+                            {formatLockParams(lock.action, lock.params)}
                           </td>
                           <td>
                             <span className={`tag ${resultBadge(lock.result)}`}>{lock.result}</span>
@@ -728,6 +782,12 @@ export function Maimai2LocksPage() {
                       </button>
                     </div>
                   </div>
+
+                  {permLevel === SPECIAL_QR && (
+                    <div className="notice notice-warning fine-print mb-3">
+                      {t('Maimai2.LocksPage.PermLevelHintSpecialQr')}
+                    </div>
+                  )}
 
                   <div className="table-scroll">
                     <table className="data-table dense-table highlight-rows align-middle">
