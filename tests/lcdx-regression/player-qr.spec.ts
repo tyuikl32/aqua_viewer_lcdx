@@ -177,6 +177,10 @@ test('mode selector is hidden for P<6 and visible with 5 modes for P>=6 without 
   for (const key of ['normal', 'reboot', 'reset', 'test', 'switch']) {
     await expect(selector.locator(`button[data-mode-key="${key}"]`)).toBeVisible();
   }
+  for (const key of ['reboot', 'reset', 'test', 'switch'] as const) {
+    await expect(selector.locator(`button[data-mode-key="${key}"]`)).toContainText(key);
+  }
+  await expect(selector).not.toContainText(/mode\s+\d/i);
 
   // 先切换为 test 模式，再点击生成（默认未发任何请求）
   await selector.locator('button[data-mode-key="test"]').click();

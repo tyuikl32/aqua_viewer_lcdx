@@ -39,7 +39,8 @@ primary CN card exists (`NCBTCMDD` encodes an 8-digit CN `clientId`).
 Opening `/mai2/playerqr` makes **zero** calls to `POST lcdx/cardQr`. Users explicitly click Generate
 (`resume: false`) so `Permission >= 6` members can switch to a special cabinet operation mode
 (`reboot=4`, `reset=5`, `test=6`, `switch=8`) before minting a code and consuming the 10-second
-per-QQ throttle window.
+per-QQ throttle window. UI mode buttons display human-readable labels and command keys
+(`reboot`/`reset`/`test`/`switch`) without internal numeric mode IDs (mode 4/5/6/8).
 
 ### 4. Switching mode immediately destroys any displayed QR
 
