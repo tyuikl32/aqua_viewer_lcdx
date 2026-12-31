@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LcdxMajdataPlayer } from '@/components/majdata';
 import type { CustomChartDetail } from '@/lib/customCharts/models';
 import {
@@ -28,7 +29,6 @@ function isAbortError(error: unknown): boolean {
 }
 
 const PREVIEW_TICKET_RENEW_BEFORE_SECONDS = 120;
-const PREVIEW_TICKET_EXPIRED_MESSAGE = '预览授权已过期，请刷新或重新展开';
 
 function detailResolveKeyOf(detail: CustomChartDetail | null): string | null {
   return detail != null
@@ -68,6 +68,7 @@ export function MajdataInlineWorkbench({
   sourceResetKey,
   className,
 }: MajdataInlineWorkbenchProps) {
+  const { t } = useTranslation();
   const externalChartMode = chart !== undefined;
   const editingEnabled = allowEdit === true;
   const autoLoadRemoteText = autoLoadRemoteTextOnExpand !== false;
@@ -109,6 +110,7 @@ export function MajdataInlineWorkbench({
     key: string;
     promise: Promise<ResolvedMajdataChart>;
   } | null>(null);
+  const ticketGenerationRef = useRef(0);
   const prevActiveRef = useRef<boolean>(active);
   useEffect(() => {
     detailRef.current = detail ?? null;
@@ -116,6 +118,46 @@ export function MajdataInlineWorkbench({
   useEffect(() => {
     levelRef.current = level;
   }, [level]);
+
+  // 初始领票与续签统一走同一个单飞 Promise + generation 保护，避免折叠/重展开竞态与旧票覆盖新票。
+  const renewDetailTicket = useCallback(
+    (key: string): Promise<ResolvedMajdataChart> => {
+      const pending = ticketRenewPromiseRef.current;
+      if (pending !== null && pending.key === key) return pending.promise;
+      const target = detailRef.current;
+      if (externalChartMode || !target) {
+        return Promise.reject(new Error('当前不在详情页模式，无法续签谱面预览授权'));
+      }
+      detailRenewAbortRef.current?.abort();
+      const controller = new AbortController();
+      detailRenewAbortRef.current = controller;
+      const generation = ticketGenerationRef.current + 1;
+      ticketGenerationRef.current = generation;
+      setDetailErrorState((prev) => (prev !== null && prev.key === key ? null : prev));
+      const promise = resolveFromCustomChartDetail(target, levelRef.current, controller.signal)
+        .then((resolved) => {
+          if (
+            !controller.signal.aborted &&
+            generation === ticketGenerationRef.current &&
+            detailResolveKeyOf(detailRef.current) === key
+          ) {
+            effectiveChartRef.current = resolved;
+            setDetailErrorState(null);
+            setResolvedDetailState({ key, chart: resolved });
+          }
+          return resolved;
+        })
+        .finally(() => {
+          if (detailRenewAbortRef.current === controller) {
+            detailRenewAbortRef.current = null;
+            ticketRenewPromiseRef.current = null;
+          }
+        });
+      ticketRenewPromiseRef.current = { key, promise };
+      return promise;
+    },
+    [externalChartMode],
+  );
 
   useEffect(() => {
     if (externalChartMode) {
@@ -130,31 +172,19 @@ export function MajdataInlineWorkbench({
       setDetailErrorState(null);
       return;
     }
-    const controller = new AbortController();
-    setDetailErrorState(null);
-    resolveFromCustomChartDetail(target, levelRef.current, controller.signal)
-      .then((resolved) => {
-        if (controller.signal.aborted) return;
-        effectiveChartRef.current = resolved;
-        setResolvedDetailState({ key, chart: resolved });
-      })
-      .catch((error: unknown) => {
-        if (controller.signal.aborted || isAbortError(error)) return;
+    void renewDetailTicket(key).catch((error: unknown) => {
+      if (isAbortError(error)) return;
+      if (detailResolveKeyOf(detailRef.current) === key) {
         setDetailErrorState({ key, message: errorMessageOf(error) });
-      });
+      }
+    });
     return () => {
-      controller.abort();
-    };
-  }, [detailResolveKey, externalChartMode]);
-
-  // 详情/外部模式切换或详情标识变化时，中止旧的静默续签请求。
-  useEffect(() => {
-    return () => {
+      ticketGenerationRef.current += 1;
       detailRenewAbortRef.current?.abort();
       detailRenewAbortRef.current = null;
       ticketRenewPromiseRef.current = null;
     };
-  }, [detailResolveKey, externalChartMode]);
+  }, [detailResolveKey, externalChartMode, renewDetailTicket]);
 
   // 详情页模式必须等待带签名门票解析完成后再挂载播放器，禁止在拿票前回退到未签名地址。
   const detailChart =
@@ -205,41 +235,7 @@ export function MajdataInlineWorkbench({
     [level, onLevelChange],
   );
 
-  // 静默续签当前详情页门票；同一详情标识下并发调用复用同一个续签 Promise。
-  const renewDetailTicket = useCallback(
-    (key: string): Promise<ResolvedMajdataChart> => {
-      const pending = ticketRenewPromiseRef.current;
-      if (pending !== null && pending.key === key) return pending.promise;
-      const target = detailRef.current;
-      if (externalChartMode || !target) {
-        return Promise.reject(new Error('当前不在详情页模式，无法续签谱面预览授权'));
-      }
-      detailRenewAbortRef.current?.abort();
-      const controller = new AbortController();
-      detailRenewAbortRef.current = controller;
-      setDetailErrorState((prev) => (prev !== null && prev.key === key ? null : prev));
-      const promise = resolveFromCustomChartDetail(target, levelRef.current, controller.signal)
-        .then((resolved) => {
-          if (!controller.signal.aborted && detailResolveKeyOf(detailRef.current) === key) {
-            effectiveChartRef.current = resolved;
-            setDetailErrorState(null);
-            setResolvedDetailState({ key, chart: resolved });
-          }
-          return resolved;
-        })
-        .finally(() => {
-          if (detailRenewAbortRef.current === controller) {
-            detailRenewAbortRef.current = null;
-            ticketRenewPromiseRef.current = null;
-          }
-        });
-      ticketRenewPromiseRef.current = { key, promise };
-      return promise;
-    },
-    [externalChartMode],
-  );
-
-  // 折叠卡片重新展开时（active: false -> true），若此前领票失败或门票临期/已过期，自动重新领票。
+  // 折叠卡片重新展开时（active: false -> true），若此前领票失败或门票临期/已过期，自动重新领票（与初始领票共享单飞 Promise）。
   useEffect(() => {
     const wasActive = prevActiveRef.current;
     prevActiveRef.current = active;
@@ -347,12 +343,10 @@ export function MajdataInlineWorkbench({
     setEditorLoadError(null);
     try {
       let chartUrlToFetch = remoteChartUrl;
-      let renewedOnce = false;
       const detailKey = !externalChartMode ? detailResolveKeyOf(detailRef.current) : null;
       if (!externalChartMode && detailKey !== null) {
         let targetChart = effectiveChartRef.current;
         if (isTicketNearExpiry(targetChart?.ticketExpiresAtUnix)) {
-          renewedOnce = true;
           targetChart = await renewDetailTicket(detailKey);
         }
         if (controller.signal.aborted) return;
@@ -363,17 +357,19 @@ export function MajdataInlineWorkbench({
         return;
       }
       let text: string;
+      let retriedAfter403 = false;
       try {
         text = await fetchChartText(chartUrlToFetch, controller.signal);
       } catch (error: unknown) {
-        // 后端重启轮换密钥时旧票可能未到壁钟过期时间却返回 403；此处最多强制续签重试 1 次。
+        // 即使先前做过临期主动续签，若随后仍因时钟偏差或后端轮换密钥返回 403，仍允许强制续签重试 1 次。
         if (
           !externalChartMode &&
           detailKey !== null &&
-          !renewedOnce &&
+          !retriedAfter403 &&
           !controller.signal.aborted &&
           isHttpForbiddenError(error)
         ) {
+          retriedAfter403 = true;
           const renewed = await renewDetailTicket(detailKey);
           if (controller.signal.aborted) return;
           if (!renewed.chartUrl) {
@@ -392,14 +388,14 @@ export function MajdataInlineWorkbench({
     } catch (error: unknown) {
       if (controller.signal.aborted || isAbortError(error)) return;
       if (!externalChartMode && isHttpForbiddenError(error)) {
-        setEditorLoadError(PREVIEW_TICKET_EXPIRED_MESSAGE);
+        setEditorLoadError(t('majdataPreview:Workbench.TicketExpired'));
       } else {
         setEditorLoadError(errorMessageOf(error));
       }
     } finally {
       if (!controller.signal.aborted) setRemoteTextLoading(false);
     }
-  }, [editingEnabled, externalChartMode, remoteChartUrl, remoteTextLoading, renewDetailTicket]);
+  }, [editingEnabled, externalChartMode, remoteChartUrl, remoteTextLoading, renewDetailTicket, t]);
 
   const handleToggleEditor = useCallback(() => {
     if (!editingEnabled) return;

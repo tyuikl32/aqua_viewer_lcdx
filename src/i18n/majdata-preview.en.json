@@ -134,6 +134,7 @@
     "TabLocal": "Local Chart",
     "TabMajdata": "Majdata.Net Link / ID",
     "TabPlaza": "Chart Plaza",
+    "TicketExpired": "Preview authorization has expired. Refresh or re-open the preview panel.",
     "UrlHint": "The current chart and difficulty stay synced with the address bar for shareable deep links"
   }
 }

@@ -134,6 +134,7 @@
     "TabLocal": "本地传谱",
     "TabMajdata": "Majdata.Net 链接 / ID",
     "TabPlaza": "自制谱广场选谱",
+    "TicketExpired": "预览授权已过期，请刷新或重新展开",
     "UrlHint": "当前谱面与难度会同步到浏览器地址栏，可直接复制链接分享深链"
   }
 }
