@@ -10,7 +10,7 @@
 | Piece | Path |
 |---|---|
 | Card-number decode / eligibility | `src/lib/guofuCard.ts` (`decodeGuofuCardId`, `isGuofuCardNumber`) |
-| Allowed QR modes (`1/4/5/6/8`) | `src/lib/cardQrModes.ts` (`CARD_QR_MODES`, `getCardQrModeSpec`) |
+| Allowed QR modes (`1/4/5/6/8`) | `src/lib/cardQrModes.ts` (`CARD_QR_MODES`, `getCardQrModeSpec`, `findCardQrModeByKey`, `findCardQrModeById`) |
 | API wrapper | `src/lib/api/cardQr.ts` (`fetchCardQr`) |
 | Mode selector (`Permission >= 6`) | `src/features/cards/QrModeSelector.tsx` |
 | Inline panel (QR + countdown + phase machine) | `src/features/cards/CardQrPanel.tsx` |
@@ -45,22 +45,33 @@ per-QQ throttle window.
 
 Whenever `mode`, `cardId`, or `userName` changes:
 - increment `requestSeqRef` so any in-flight response for the previous mode is discarded;
-- clear `dataUrl`, reset `remain = 0`, disable `Save image`, and return to `phase = 'idle'`;
+- clear `issued`, reset `remain = 0`, disable `Save image`, and return to `phase = 'idle'`;
+- **render-time synchronous gate**: the QR image, special-mode badge, countdown, save-link `href`
+  and `download` are all gated on `issued.mode === mode` in the same render pass, so a mode switch
+  can never paint an old QR with the new mode's badge, warning, or filename even before `useEffect`
+  runs;
 - keep the page-level 10-second cooldown running (`cooldownUntil` lives in `PlayerQrPage`, matching
   the backend's per-QQ `CardQrThrottle` across all cards and modes).
+- Changing `user?.username` on the same page resets `selectedMode` to `NORMAL_QR_MODE` and clears
+  both `cooldownUntil` and `cooldownLeft`; `startCooldown` also sets `cooldownLeft` synchronously
+  (`Math.ceil(COOLDOWN_MS / 1000)`) so there is no one-frame enabled window.
 
 ### 5. Verify echoed `mode` for special QR requests
 
 When requesting a special mode (`mode !== 1`), `CardQrPanel` requires `resp.data.mode === requestedMode`
 before rendering the QR. This prevents an un-upgraded backend (which would ignore `mode` and mint a
 normal login QR) from displaying a normal login code under a special-mode banner.
+This also rejects responses that omit `mode` entirely (`echoMode: null` in the regression stub), and
+starts the page-level cooldown because the server has already consumed its 10-second window.
 
 ### 6. Payload is never persisted
 
-The 40-character payload exists only in component state. Do not put it in `localStorage`,
-`sessionStorage`, the URL, or a React Query cache entry — it is a bearer credential for ~10 minutes.
-Download filenames include the mode key (`lcdx-qr-${modeKey}-${card.id}.png`) so saved PNGs cannot be
-confused in a photo gallery.
+The 40-character payload exists only in component state (`issued`, bound to the issuing `mode`). Do
+not put it in `localStorage`, `sessionStorage`, the URL, or a React Query cache entry — it is a
+bearer credential for ~10 minutes. Download filenames include the mode key
+(`lcdx-qr-${modeKey}-${card.id}.png`) and the `download` attribute is only present while
+`issued.mode === mode` and the QR is actually visible, so saved PNGs cannot be confused in a photo
+gallery.
 
 ### 7. The error state must REPLACE the QR container, not stack on top of it
 
@@ -69,6 +80,27 @@ and clears `dataUrl` as soon as a new request starts or fails, ensuring mutually
 and disabling the download link on error.
 
 ### 8. Countdown comes from `expiresAt`, falling back to `expiresInSeconds` (clamped to `[0, 540]`)
+
+When an absolute `expiresAt` exists, `issued.expiresAtMs` is kept and every timer tick recomputes
+`Math.round((expiresAtMs - Date.now()) / 1000)` so background tabs or device sleep cannot keep
+showing stale remaining time. Without `expiresAt`, the fallback uses
+`Number.isFinite(expiresInSeconds) ? expiresInSeconds : 540` — `expiresInSeconds: 0` means expired
+immediately, not 9 minutes.
+
+### 9. Warning styling uses shared semantic classes
+
+The active special-mode badge uses `tag tone-warning` (`src/styles/surfaces.css`), not a
+non-existent `tag-warning`. `.action-warning` is defined in `src/styles/controls.css` using
+`--ui-warning` / `--ui-warning-control-foreground` with hover/border mixes, so `legacy` and
+`liquefy` special-mode selections and generate buttons have a readable warning state; `ba.css`
+keeps its own higher-priority `--ba-button-*` rule.
+
+### 10. Audit log mode formatting never defaults to `normal`
+
+`Maimai2LocksPage.formatLockParams` resolves `modeName` with `findCardQrModeByKey` first, then
+falls back to `findCardQrModeById(mode)` when the key is missing/unknown. If neither matches, it
+renders the original `modeName` or `mode ${mode}` (e.g. historical `mode=9` → `mode 9`) and never
+falls back to `normal` / `Player Sign-in`.
 
 ---
 
@@ -91,6 +123,11 @@ and disabling the download link on error.
 - Entry visibility (new CN / legacy CN / physical / unbound)
 - Mode selector hidden for `Permission < 6`, visible for `Permission >= 6` (without requiring `hasManage`)
 - Switching mode clears displayed QR, disables download, and keeps shared 10s cooldown
-- Backend `mode` echo mismatch rejected for special modes
+- Backend `mode` echo mismatch or missing `mode` (`echoMode: null`) rejected for special modes and starts cooldown
+- Out-of-order in-flight response from the previous mode is discarded after switching
+- Multiple cards share the page-level 10s cooldown
+- `normal` → `test` switch immediately removes the old QR and disables the save link/download name
 - One message per error state (`94001`, `94031`, `94032`, `94033`, `95001`)
 - Black-on-white pixel check under dark theme across `legacy`, `liquefy`, and `ba`
+- `legacy` light/dark `.tone-warning` badge has a non-transparent warning background and ≥ 4.5:1 contrast
+- Locks audit log renders `card-qr`, `card-qr-denied`, fallback by valid `mode` id, and unknown historical `mode=9` without mislabeling it as `normal`
