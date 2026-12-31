@@ -159,7 +159,7 @@ test('cabmode isolates modes by gameType and ignores late mode responses', async
   await expect(select.locator('option')).toHaveText([
     'Cabinet Maimai',
     'Cabinet Card [CardMaker]',
-    'Cabinet Exp [MaimaiExp]',
+    'Cabinet Exp [maimai（EXP）]',
   ]);
 
   await select.selectOption('Cabinet Card');
@@ -175,6 +175,7 @@ test('cabmode isolates modes by gameType and ignores late mode responses', async
   await expect(currentMode).not.toContainText('Unknown');
   await expect(currentMode).not.toContainText('未知');
   await expect(currentMode).not.toContainText('Maimai');
+  await expect(currentMode).not.toContainText('maimai（EXP）');
   await expect(page.getByText('No available modes for this cabinet', { exact: true })).toBeVisible();
   await expect(page.locator('button.cab-mode-btn')).toHaveCount(0);
   await expect(page.locator('button.cab-mode-submit')).toBeDisabled();

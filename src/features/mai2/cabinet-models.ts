@@ -189,12 +189,12 @@ export interface MemberPermissionList {
 const GAME_TYPE_LABELS: Record<number, string> = {
   1: 'MaimaiChn',
   2: 'CardMaker',
-  4: 'MaimaiJpn',
-  8: 'MaimaiExp',
-  16: 'ChusanChn',
-  32: 'ChusanExp',
-  64: 'ChusanJpn',
-  128: 'Ongeki',
+  4: 'maimai（JPN）',
+  8: 'maimai（EXP）',
+  16: 'chu（CHN）',
+  32: 'chu（EXP）',
+  64: 'chu（JPN）',
+  128: 'ONGEKI',
 };
 
 /** 机台游戏类型标注：undefined / 1（MaimaiChn）不标注；未知位或 0 显示原始数值 */
