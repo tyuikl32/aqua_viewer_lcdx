@@ -357,7 +357,6 @@ export function MajdataInlineWorkbench({
         return;
       }
       let text: string;
-      let retriedAfter403 = false;
       try {
         text = await fetchChartText(chartUrlToFetch, controller.signal);
       } catch (error: unknown) {
@@ -365,11 +364,9 @@ export function MajdataInlineWorkbench({
         if (
           !externalChartMode &&
           detailKey !== null &&
-          !retriedAfter403 &&
           !controller.signal.aborted &&
           isHttpForbiddenError(error)
         ) {
-          retriedAfter403 = true;
           const renewed = await renewDetailTicket(detailKey);
           if (controller.signal.aborted) return;
           if (!renewed.chartUrl) {
