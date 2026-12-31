@@ -23,6 +23,13 @@ const QR_SIZE = 320;
 
 type QrPhase = 'idle' | 'loading' | 'ready' | 'expired' | 'error';
 
+interface IssuedQr {
+  mode: CardQrModeId;
+  dataUrl: string;
+  expiresAtMs: number | null;
+  fallbackRemain: number;
+}
+
 /** 后端返回码 → i18n key。 */
 const ERROR_KEYS: Record<number, string> = {
   [StatusCode.BAD_REQUEST]: 'PlayerQrPage.Unsupported',
@@ -39,16 +46,20 @@ function formatRemain(seconds: number): string {
 }
 
 /**
- * 剩余秒数。优先用服务端的绝对失效时刻 `expiresAt`（权威，已含请求耗时），
- * 缺失时回退 `expiresInSeconds`。钳制到 [0, 540]。
+ * 签发时刻的剩余秒数。优先用服务端的绝对失效时刻 `expiresAt`（权威，已含请求耗时），
+ * 缺失时回退 `expiresInSeconds`（仅当它不是有限数时才用 540，避免 0 被误当成缺省值）。
+ * 钳制到 [0, 540]。
  */
-function remainingSeconds(data: CardQrPayload): number {
-  const clamp = (n: number) => Math.max(0, Math.min(COUNTDOWN_SECONDS, n));
+function resolveIssuedTiming(data: CardQrPayload): { expiresAtMs: number | null; remain: number } {
+  const clamp = (n: number) => Math.max(0, Math.min(COUNTDOWN_SECONDS, Math.round(n)));
   const target = data.expiresAt ? Date.parse(data.expiresAt) : Number.NaN;
   if (Number.isFinite(target)) {
-    return clamp(Math.round((target - Date.now()) / 1000));
+    return { expiresAtMs: target, remain: clamp((target - Date.now()) / 1000) };
   }
-  return clamp(data.expiresInSeconds || COUNTDOWN_SECONDS);
+  const fallback = Number.isFinite(data.expiresInSeconds)
+    ? data.expiresInSeconds
+    : COUNTDOWN_SECONDS;
+  return { expiresAtMs: null, remain: clamp(fallback) };
 }
 
 export function CardQrPanel({
@@ -74,7 +85,7 @@ export function CardQrPanel({
 }) {
   const { t } = useTranslation();
   const [phase, setPhase] = useState<QrPhase>('idle');
-  const [dataUrl, setDataUrl] = useState<string | null>(null);
+  const [issued, setIssued] = useState<IssuedQr | null>(null);
   const [remain, setRemain] = useState(0);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [modeSwitched, setModeSwitched] = useState(false);
@@ -96,7 +107,7 @@ export function CardQrPanel({
     prevTargetRef.current = { userName, cardId, mode };
     requestSeqRef.current += 1;
     hadGeneratedRef.current = false;
-    setDataUrl(null);
+    setIssued(null);
     setRemain(0);
     setErrorKey(null);
     setPhase('idle');
@@ -110,19 +121,38 @@ export function CardQrPanel({
     };
   }, []);
 
-  // 倒计时：仅在 ready 阶段每秒递减，归零即切入 expired
+  // 倒计时：仅在 ready 阶段运行；有绝对 expiresAt 时按当前时钟重算，
+  // 避免后台标签页/设备休眠后仍展示超过实际失效时间的余量。
   useEffect(() => {
-    if (phase !== 'ready') {
-      return;
-    }
-    if (remain <= 0) {
-      setPhase('expired');
+    if (phase !== 'ready' || !issued) {
       return;
     }
 
-    const timer = window.setTimeout(() => setRemain((value) => value - 1), 1000);
-    return () => window.clearTimeout(timer);
-  }, [phase, remain]);
+    const expiresAtMs = issued.expiresAtMs;
+    let fallbackRemain = issued.fallbackRemain;
+    let timer = 0;
+
+    const tick = () => {
+      let next: number;
+      if (expiresAtMs !== null) {
+        next = Math.max(
+          0,
+          Math.min(COUNTDOWN_SECONDS, Math.round((expiresAtMs - Date.now()) / 1000)),
+        );
+      } else {
+        fallbackRemain = Math.max(0, fallbackRemain - 1);
+        next = fallbackRemain;
+      }
+      setRemain(next);
+      if (next <= 0) {
+        window.clearInterval(timer);
+        setPhase('expired');
+      }
+    };
+
+    timer = window.setInterval(tick, expiresAtMs !== null ? 250 : 1000);
+    return () => window.clearInterval(timer);
+  }, [phase, issued]);
 
   const generate = useCallback(async () => {
     if (phase === 'loading' || !userName || !cardId || cooldownLeft > 0) {
@@ -135,7 +165,7 @@ export function CardQrPanel({
 
     // 开始生成即清空旧码，避免刷新失败时仍保留旧 dataUrl 可被保存或误扫
     hadGeneratedRef.current = false;
-    setDataUrl(null);
+    setIssued(null);
     setRemain(0);
     setErrorKey(null);
     setModeSwitched(false);
@@ -183,11 +213,16 @@ export function CardQrPanel({
         return;
       }
 
-      const secs = remainingSeconds(resp.data);
+      const timing = resolveIssuedTiming(resp.data);
       hadGeneratedRef.current = true;
-      setDataUrl(url);
-      setRemain(secs);
-      setPhase(secs > 0 ? 'ready' : 'expired');
+      setIssued({
+        mode: requestedMode,
+        dataUrl: url,
+        expiresAtMs: timing.expiresAtMs,
+        fallbackRemain: timing.remain,
+      });
+      setRemain(timing.remain);
+      setPhase(timing.remain > 0 ? 'ready' : 'expired');
     } catch {
       if (seq !== requestSeqRef.current) {
         return;
@@ -199,8 +234,11 @@ export function CardQrPanel({
 
   const modeSpec = getCardQrModeSpec(mode);
   const modeLabel = t(modeSpec.labelKey);
-  const showQr = phase === 'ready' && Boolean(dataUrl) && remain > 0;
-  const hasCode = (phase === 'ready' || phase === 'expired') && Boolean(dataUrl);
+  // 渲染期同步门控：二维码图片、特殊徽章、倒计时与保存链接只认签发时的 mode，
+  // 不依赖 useEffect 清理，彻底杜绝切模式瞬间的旧码 + 新徽章/下载名错配帧。
+  const activeIssued = issued?.mode === mode ? issued : null;
+  const showQr = phase === 'ready' && activeIssued !== null && remain > 0;
+  const hasCode = (phase === 'ready' || phase === 'expired') && activeIssued !== null;
 
   const placeholder =
     phase === 'loading'
@@ -241,10 +279,10 @@ export function CardQrPanel({
           className="bg-white flex items-center justify-center rounded-md qr-code-box"
           data-ba-fx="off"
         >
-          {showQr && dataUrl ? (
+          {showQr && activeIssued ? (
             <img
               className="qr-code-img"
-              src={dataUrl}
+              src={activeIssued.dataUrl}
               width={QR_SIZE}
               height={QR_SIZE}
               alt={t('PlayerQrPage.Title')}
@@ -255,13 +293,13 @@ export function CardQrPanel({
         </div>
       )}
 
-      {showQr && modeSpec.isSpecial && (
-        <div className="tag tag-warning mt-2">
+      {showQr && activeIssued && modeSpec.isSpecial && (
+        <div className="tag tone-warning mt-2">
           {t('PlayerQrPage.ActiveSpecialBadge', { mode: modeLabel })}
         </div>
       )}
 
-      {showQr && (
+      {showQr && activeIssued && (
         <div className="mt-2 font-mono">
           {t('PlayerQrPage.Remaining', { time: formatRemain(remain) })}
         </div>
@@ -286,8 +324,8 @@ export function CardQrPanel({
             'action action-outline-secondary action-compact' +
             (showQr ? '' : ' pointer-events-none opacity-60')
           }
-          href={showQr && dataUrl ? dataUrl : undefined}
-          download={fileName}
+          href={showQr && activeIssued ? activeIssued.dataUrl : undefined}
+          download={showQr && activeIssued ? fileName : undefined}
           aria-disabled={!showQr}
         >
           {t('PlayerQrPage.Save')}

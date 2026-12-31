@@ -13,7 +13,7 @@ import {
   SPECIAL_QR,
   useBotPermission,
 } from '@/lib/botPermission';
-import { findCardQrModeByKey, getCardQrModeSpec } from '@/lib/cardQrModes';
+import { findCardQrModeById, findCardQrModeByKey } from '@/lib/cardQrModes';
 import type {
   CabinetSummary,
   GrantItem,
@@ -120,16 +120,17 @@ export function Maimai2LocksPage() {
       };
       if (!parsed || typeof parsed !== 'object') return params;
       const modeSpec =
-        typeof parsed.modeName === 'string'
+        (typeof parsed.modeName === 'string'
           ? findCardQrModeByKey(parsed.modeName)
-          : typeof parsed.mode === 'number'
-            ? getCardQrModeSpec(parsed.mode)
-            : undefined;
+          : undefined) ??
+        (typeof parsed.mode === 'number' ? findCardQrModeById(parsed.mode) : undefined);
       const parts: string[] = [];
       if (modeSpec) {
         parts.push(`${t(modeSpec.labelKey)} (${modeSpec.key})`);
-      } else if (typeof parsed.modeName === 'string') {
+      } else if (typeof parsed.modeName === 'string' && parsed.modeName) {
         parts.push(parsed.modeName);
+      } else if (typeof parsed.mode === 'number') {
+        parts.push(`mode ${parsed.mode}`);
       }
       if (typeof parsed.cardId === 'string' && parsed.cardId) {
         parts.push(parsed.cardId);

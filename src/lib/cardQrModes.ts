@@ -69,3 +69,8 @@ export function findCardQrModeByKey(key: string | null | undefined): CardQrModeS
   if (!key) return undefined;
   return CARD_QR_MODES.find((item) => item.key === key);
 }
+
+/** 按模式 ID 查找（无兜底）；用于审计回放等需要区分未知历史值的场景。 */
+export function findCardQrModeById(mode: number): CardQrModeSpec | undefined {
+  return CARD_QR_MODES.find((item) => item.mode === mode);
+}

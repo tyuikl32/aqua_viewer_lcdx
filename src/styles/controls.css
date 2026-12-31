@@ -57,6 +57,15 @@
     --action-active: var(--ui-destructive-control-active-background);
     --action-active-line: var(--ui-destructive-control-active-border);
   }
+  .action-warning {
+    --action-ink: var(--ui-warning-control-foreground);
+    --action-fill: var(--ui-warning);
+    --action-line: color-mix(in srgb, var(--ui-warning) 82%, black);
+    --action-hover: color-mix(in srgb, var(--ui-warning) 88%, white);
+    --action-hover-line: color-mix(in srgb, var(--ui-warning) 78%, black);
+    --action-active: color-mix(in srgb, var(--ui-warning) 82%, black);
+    --action-active-line: color-mix(in srgb, var(--ui-warning) 72%, black);
+  }
   .action-secondary, .action-success, .action-light {
     --action-ink: white;
     --action-fill: var(--ui-secondary);

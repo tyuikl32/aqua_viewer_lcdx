@@ -45,10 +45,18 @@ export function PlayerQrPage() {
   const [selectedMode, setSelectedMode] = useState<CardQrModeId>(NORMAL_QR_MODE);
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [cooldownLeft, setCooldownLeft] = useState(0);
+  const username = user?.username ?? '';
 
   useEffect(() => {
     void loadUser().then(() => setLoaded(true));
   }, []);
+
+  // 同页切换账号时重置模式与冷却，避免残留上一账号的特殊模式或 10 秒窗口
+  useEffect(() => {
+    setSelectedMode(NORMAL_QR_MODE);
+    setCooldownUntil(0);
+    setCooldownLeft(0);
+  }, [username]);
 
   const canSpecial = permissionState.loaded && permissionState.permission >= SPECIAL_QR;
 
@@ -79,6 +87,7 @@ export function PlayerQrPage() {
 
   const startCooldown = useCallback(() => {
     setCooldownUntil(Date.now() + COOLDOWN_MS);
+    setCooldownLeft(Math.ceil(COOLDOWN_MS / 1000));
   }, []);
 
   const cards = user?.cards ?? [];
@@ -120,7 +129,7 @@ export function PlayerQrPage() {
             <code className="ms-1">({maskLuid(card.luid)})</code>
           </div>
           <CardQrPanel
-            userName={user?.username ?? ''}
+            userName={username}
             cardId={card.luid}
             mode={effectiveMode}
             cooldownLeft={cooldownLeft}
