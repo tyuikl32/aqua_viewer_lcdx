@@ -14,7 +14,7 @@ for (const family of ['legacy', 'liquefy', 'animal-island', 'ba']) {
       page.on('pageerror', error => errors.push(error.message));
       await page.route('**/lcdx/cabinet/controllable/**', route => route.fulfill({ json: ok([{ nickName: 'Very long cabinet nickname to exercise the closed select width', fullKeychip: 'A', locationName: 'Long location alias' }]) }));
       await page.route('**/lcdx/cabinet/modes/**', route => route.fulfill({ json: ok({ modes: [{ id: 4, name: 'Offline mode', level: 0 }] }) }));
-      await page.route('**/lcdx/cabinet/info/**', route => route.fulfill({ json: ok({ isSpecialMode: 4, isRebooting: false, level: 3, settings: [] }) }));
+      await page.route('**/lcdx/cabinet/info/**', route => route.fulfill({ json: ok({ isSpecialMode: 4, isRebooting: false, level: 3, settings: [], gameType: 1, modeName: 'Offline mode' }) }));
       await page.goto('/mai2/cabmode');
       await expect(page.locator('html')).toHaveAttribute('data-theme', family);
       await expect(page.locator('html')).toHaveAttribute('data-color-scheme', colorTheme);

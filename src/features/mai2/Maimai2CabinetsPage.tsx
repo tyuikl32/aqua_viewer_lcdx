@@ -227,7 +227,13 @@ export function Maimai2CabinetsPage() {
                           <strong>{t('Maimai2.Cabinets.Level')}:</strong> {info.level}
                         </li>
                         <li>
-                          <strong>{t('Maimai2.Cabinets.LCMode')}:</strong> {info.isSpecialMode}
+                          <strong>{t('Maimai2.Cabinets.LCMode')}:</strong>{' '}
+                          {info.modeName
+                            ? t('Maimai2.CabinetControl.ModeNameWithId', {
+                                id: info.isSpecialMode,
+                                name: info.modeName,
+                              })
+                            : info.isSpecialMode}
                         </li>
                         <li>
                           <strong>{t('Maimai2.Cabinets.Rebooting')}:</strong>{' '}

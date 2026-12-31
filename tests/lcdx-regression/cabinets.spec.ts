@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Route } from '@playwright/test';
 import { setup, ok, user } from './fixture';
 
 test('editing a lock filter does not reload all tables before Apply', async ({ page }) => {
@@ -70,7 +70,16 @@ test('late cabinet info cannot overwrite the newly selected cabinet', async ({ p
   await page.route('**/lcdx/cabinet/info/**', async route => {
     const isA = decodeURIComponent(route.request().url()).endsWith('/Cabinet A');
     if (isA) { requestsA++; await waiting; }
-    await route.fulfill({ json: ok({ isSpecialMode: isA ? 1 : 2, isRebooting: false, level: 3, settings: [] }) });
+    await route.fulfill({
+      json: ok({
+        isSpecialMode: isA ? 1 : 2,
+        isRebooting: false,
+        level: 3,
+        settings: [],
+        gameType: 1,
+        modeName: isA ? 'Mode A' : 'Mode B',
+      }),
+    });
   });
   await page.goto('/mai2/cabmode');
   await expect.poll(() => requestsA).toBeGreaterThan(0);
@@ -79,6 +88,178 @@ test('late cabinet info cannot overwrite the newly selected cabinet', async ({ p
   release();
   await page.waitForTimeout(200);
   await expect(page.locator('.cab-mode-current')).toContainText('Mode B');
+});
+
+test('cabmode isolates modes by gameType and ignores late mode responses', async ({ page }) => {
+  await setup(page);
+  let releaseMaimaiModes!: () => void;
+  const maimaiModesGate = new Promise<void>((resolve) => { releaseMaimaiModes = resolve; });
+  const modeRequests: string[] = [];
+  await page.route('**/lcdx/cabinet/controllable/**', route =>
+    route.fulfill({
+      json: ok([
+        { nickName: 'Cabinet Maimai', fullKeychip: 'M1', gameType: 1 },
+        { nickName: 'Cabinet Card', fullKeychip: 'M2', gameType: 2 },
+        { nickName: 'Cabinet Exp', fullKeychip: 'M3', gameType: 8 },
+      ]),
+    }),
+  );
+  await page.route('**/lcdx/cabinet/info/**', route => {
+    const url = decodeURIComponent(route.request().url());
+    if (url.endsWith('/Cabinet Maimai')) {
+      return route.fulfill({
+        json: ok({
+          isSpecialMode: 1,
+          isRebooting: false,
+          level: 3,
+          settings: [],
+          gameType: 1,
+          modeName: 'Maimai Only',
+        }),
+      });
+    }
+    if (url.endsWith('/Cabinet Card')) {
+      return route.fulfill({
+        json: ok({
+          isSpecialMode: 0,
+          isRebooting: false,
+          level: 3,
+          settings: [],
+          gameType: 2,
+          modeName: 'CardMaker',
+        }),
+      });
+    }
+    return route.fulfill({
+      json: ok({
+        isSpecialMode: 7,
+        isRebooting: false,
+        level: 3,
+        settings: [],
+        gameType: 8,
+        modeName: null,
+      }),
+    });
+  });
+  await page.route('**/lcdx/cabinet/modes/**', async route => {
+    const gameType = new URL(route.request().url()).searchParams.get('gameType') ?? '';
+    modeRequests.push(gameType);
+    if (gameType === '1') {
+      await maimaiModesGate;
+      return route.fulfill({
+        json: ok({ modes: [{ id: 10, name: 'Maimai Late Mode', level: 0 }] }),
+      });
+    }
+    return route.fulfill({ json: ok({ modes: [] }) });
+  });
+
+  await page.goto('/mai2/cabmode');
+  await expect.poll(() => modeRequests).toContain('1');
+  const select = page.locator('select.cabinet-select');
+  await expect(select.locator('option')).toHaveText([
+    'Cabinet Maimai',
+    'Cabinet Card [CardMaker]',
+    'Cabinet Exp [MaimaiExp]',
+  ]);
+
+  await select.selectOption('Cabinet Card');
+  const currentMode = page.locator('.cab-mode-current');
+  await expect(currentMode).toContainText('0 (CardMaker)');
+  await expect(currentMode).not.toContainText('Maimai Only');
+  await expect(page.getByText('No available modes for this cabinet', { exact: true })).toBeVisible();
+  await expect(page.locator('button.cab-mode-btn')).toHaveCount(0);
+  await expect(page.locator('button.cab-mode-submit')).toBeDisabled();
+
+  await select.selectOption('Cabinet Exp');
+  await expect(currentMode.locator('.cab-mode-current-name')).toHaveText('7');
+  await expect(currentMode).not.toContainText('Unknown');
+  await expect(currentMode).not.toContainText('未知');
+  await expect(currentMode).not.toContainText('Maimai');
+  await expect(page.getByText('No available modes for this cabinet', { exact: true })).toBeVisible();
+  await expect(page.locator('button.cab-mode-btn')).toHaveCount(0);
+  await expect(page.locator('button.cab-mode-submit')).toBeDisabled();
+
+  releaseMaimaiModes();
+  await page.waitForTimeout(200);
+  await expect(page.locator('button.cab-mode-btn')).toHaveCount(0);
+  await expect(page.getByText('Maimai Late Mode')).toHaveCount(0);
+  await expect(page.getByText('No available modes for this cabinet', { exact: true })).toBeVisible();
+  await expect(page.locator('button.cab-mode-submit')).toBeDisabled();
+  expect(modeRequests).toEqual(['1', '2', '8']);
+});
+
+const modeFailures: { name: string; handler: (route: Route) => Promise<void> }[] = [
+  {
+    name: 'HTTP 500',
+    handler: async route => {
+      await route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        body: JSON.stringify({ status: { code: 500, message: 'server error' }, data: null }),
+      });
+    },
+  },
+  {
+    name: 'non-92001',
+    handler: async route => {
+      await route.fulfill({ json: { status: { code: 92000, message: 'failed' }, data: null } });
+    },
+  },
+];
+
+for (const failure of modeFailures) {
+  test(`cabmode shows error without hardcoded mode fallback when modes API fails (${failure.name})`, async ({ page }) => {
+    await setup(page);
+    await page.route('**/lcdx/cabinet/info/**', route =>
+      route.fulfill({
+        json: ok({
+          isSpecialMode: 4,
+          isRebooting: false,
+          level: 3,
+          settings: [],
+          gameType: 1,
+          modeName: null,
+        }),
+      }),
+    );
+    await page.route('**/lcdx/cabinet/modes/**', failure.handler);
+    await page.goto('/mai2/cabmode');
+    await expect(page.getByText('Failed to load mode list, please retry', { exact: true })).toBeVisible();
+    await expect(page.locator('button.cab-mode-btn')).toHaveCount(0);
+    await expect(page.locator('button.cab-mode-submit')).toBeDisabled();
+    for (const stale of ['CN (2025)', '国服 (2025)', 'Splash PLUS', 'CiRCLE PLUS']) {
+      await expect(page.getByText(stale, { exact: false })).toHaveCount(0);
+    }
+  });
+}
+
+test('cabinets overview shows modeName with id and falls back to bare id', async ({ page }) => {
+  await setup(page);
+  await page.route('**/lcdx/cabinet/info/**', route => {
+    const isA = decodeURIComponent(route.request().url()).endsWith('/Cabinet A');
+    return route.fulfill({
+      json: ok({
+        locationName: isA ? 'Location A' : 'Location B',
+        level: 3,
+        isSpecialMode: isA ? 3 : 7,
+        gameType: isA ? 2 : 8,
+        modeName: isA ? 'CardMaker' : null,
+        isRebooting: false,
+        lastOnline: '2026-09-24T00:00:00Z',
+        currentMemoryUsage: 120,
+        currentSinmaiMemoryUsage: 80,
+        pagefileMessage: null,
+        settings: [],
+      }),
+    });
+  });
+  await page.goto('/mai2/cabinets');
+  const lcModeRow = page.locator('li').filter({ hasText: 'LC Mode:' });
+  await expect(lcModeRow).toHaveText('LC Mode: 3 (CardMaker)');
+  await page.locator('select').first().selectOption('Cabinet B');
+  await expect(lcModeRow).toHaveText('LC Mode: 7');
+  await expect(lcModeRow).not.toContainText('Unknown');
+  await expect(lcModeRow).not.toContainText('未知');
 });
 
 test('overview ignores stale cabinet responses and handles one failed card', async ({ page }) => {

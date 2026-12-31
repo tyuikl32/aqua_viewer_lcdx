@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { lcdx } from '@/lib/api/client';
 import { translate } from '@/lib/i18n';
@@ -16,7 +16,7 @@ import type {
   CabinetSummary,
   CabModeItem,
 } from './cabinet-models';
-import { CABINET_LEVELS, LC_MODES, LCSET_KEYS } from './cabinet-models';
+import { CABINET_LEVELS, getGameTypeLabel, LCSET_KEYS } from './cabinet-models';
 import './Maimai2CabmodePage.css';
 
 /** 显示宽度（CJK/全角计 2，等价旧版 displayWidth） */
@@ -66,7 +66,7 @@ export function formatModeButtonLabel(name: string): string {
  * LC 模式卡 + 传统重启卡：激活用户（P≥1 持授权行）均可用；
  * LC 功能卡（EP-10）：仅 P≥4（完整 9 项，P≤3 整卡隐藏）；
  * 管理区机台级别卡（EP-11）：P≥4 显示 —— P4-6 仅 2..5 档，P≥7 全档 -1..7。
- * LC 模式选项来自 CabmodeList（机台 level ≥ 目录最低档）；LC_MODES 仅作 API 失败回退。
+ * LC 模式选项按当前机台 GameType 来自 CabmodeList（机台 level ≥ 目录最低档）；失败不回退硬编码。
  */
 export function Maimai2CabmodePage() {
   const { t } = useTranslation();
@@ -80,11 +80,14 @@ export function Maimai2CabmodePage() {
     isRebooting: boolean;
     level: number;
     settings: { settingName: string; settingValue: string }[];
+    gameType?: number;
+    modeName?: string | null;
   } | null>(null);
   const [selectedMode, setSelectedMode] = useState(-1);
   const [rebooting, setRebooting] = useState(false);
-  /** CabmodeList 实时目录；空数组表示尚未加载或 API 失败（回退 LC_MODES） */
+  /** CabmodeList 实时目录（当前机台 gameType）；gameType 变化时立即清空，不回退硬编码 */
   const [cabModes, setCabModes] = useState<CabModeItem[]>([]);
+  const [modesStatus, setModesStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [lcsetKey, setLcsetKey] = useState('');
   const [lcsetVal, setLcsetVal] = useState('');
   const [selectedLevel, setSelectedLevel] = useState(3);
@@ -104,51 +107,36 @@ export function Maimai2CabmodePage() {
   const selectedNickRef = useRef(selectedNick);
   selectedNickRef.current = selectedNick;
   const infoGenerationRef = useRef(0);
+  const modesGenerationRef = useRef(0);
 
   const userName = () => getCurrentUser()?.username ?? '';
 
-  /** 可选模式：目录已滤 IsEnabled；此处再滤机台 level ≥ 目录最低档；无目录时回退 LC_MODES */
+  const selectedCab = cabinets.find((cab) => (cab.nickName ?? cab.fullKeychip) === selectedNick);
+  const selectedGameType = info?.gameType ?? selectedCab?.gameType ?? 1;
+
+  /** 可选模式：目录已滤 IsEnabled；此处再滤机台 level ≥ 目录最低档 */
   const visibleModes = useMemo(() => {
-    if (cabModes.length > 0) {
-      const cabLevel = info?.level;
-      return cabModes
-        .filter((m) => cabLevel === undefined || cabLevel >= m.level)
-        .map((m) => ({ mode: m.id, label: formatModeButtonLabel(m.name) }));
-    }
-    return LC_MODES.map((m) => ({ mode: m.mode, label: '' }));
+    const cabLevel = info?.level;
+    return cabModes
+      .filter((m) => cabLevel === undefined || cabLevel >= m.level)
+      .map((m) => ({ mode: m.id, label: formatModeButtonLabel(m.name) }));
   }, [cabModes, info?.level]);
 
-  /** 当前模式文案：查得到目录名时 `id（名称）`，否则回退 i18n Mode* */
+  /** 当前模式文案：仅取后端按 GameType 解析的 modeName；无名称时按裸数字显示 */
   const currentModeLabel = (() => {
     const id = info?.isSpecialMode;
     if (id === undefined || id === null) {
       return '';
     }
-    const fromDb = cabModes.find((m) => m.id === id)?.name;
-    return fromDb ? t('Maimai2.CabinetControl.ModeNameWithId', { id, name: fromDb }) : String(id);
+    return info?.modeName
+      ? t('Maimai2.CabinetControl.ModeNameWithId', { id, name: info.modeName })
+      : String(id);
   })();
-
-  const currentModeFallbackLabelKey =
-    LC_MODES.find((m) => m.mode === info?.isSpecialMode)?.labelKey ?? '';
-
-  const modeChanged = info != null && selectedMode !== info.isSpecialMode;
 
   const currentLcsetEntry = lcsetKeys.find((k) => k.key === lcsetKey);
   const currentLcsetDefault = currentLcsetEntry?.default;
   /** 输入格式提示（如 cc 的格式(0,1)）：仅作 placeholder/辅助说明，不锁定输入 */
   const currentLcsetNote = currentLcsetEntry?.noteKey ? t(currentLcsetEntry.noteKey) : undefined;
-
-  const loadCabModes = useCallback(async () => {
-    try {
-      await loadUser();
-      const resp = await lcdx.get(`lcdx/cabinet/modes/${encodeURIComponent(userName())}`);
-      if (isOk(resp) && resp.data?.modes) {
-        setCabModes(resp.data.modes as CabModeItem[]);
-      }
-    } catch {
-      /* 等价旧版：失败保持空目录，模式列表回退 LC_MODES */
-    }
-  }, []);
 
   const loadInfo = useCallback(async () => {
     try {
@@ -188,9 +176,8 @@ export function Maimai2CabmodePage() {
   }, []);
 
   useEffect(() => {
-    void loadCabModes();
     void loadCabinets();
-  }, [loadCabModes, loadCabinets]);
+  }, [loadCabinets]);
 
   /** 选中机台变化（含初次默认选中）→ 加载 info（等价旧版 onCabinetChange） */
   useEffect(() => {
@@ -200,6 +187,39 @@ export function Maimai2CabmodePage() {
     }
     return () => { infoGenerationRef.current++; };
   }, [selectedNick, loadInfo]);
+
+  /** 按当前机台 gameType 拉取模式目录；gameType 变化先清空旧目录，防旧按钮闪现与晚返回覆盖 */
+  useLayoutEffect(() => {
+    const generation = ++modesGenerationRef.current;
+    setCabModes([]);
+    if (cabinets.length === 0 || !selectedNick) {
+      setModesStatus('idle');
+      return () => { modesGenerationRef.current++; };
+    }
+    setModesStatus('loading');
+    void (async () => {
+      try {
+        await loadUser();
+        if (generation !== modesGenerationRef.current) return;
+        const resp = await lcdx.get(
+          `lcdx/cabinet/modes/${encodeURIComponent(userName())}?gameType=${selectedGameType}`,
+        );
+        if (generation !== modesGenerationRef.current) return;
+        if (isOk(resp) && Array.isArray(resp.data?.modes)) {
+          setCabModes(resp.data.modes as CabModeItem[]);
+          setModesStatus('ready');
+        } else {
+          setCabModes([]);
+          setModesStatus('error');
+        }
+      } catch {
+        if (generation !== modesGenerationRef.current) return;
+        setCabModes([]);
+        setModesStatus('error');
+      }
+    })();
+    return () => { modesGenerationRef.current++; };
+  }, [cabinets.length, selectedNick, selectedGameType]);
 
   const submitMode = async () => {
     try {
@@ -305,14 +325,19 @@ export function Maimai2CabmodePage() {
               <select
                 className="choice-field cabinet-select"
                 value={selectedNick}
-                onChange={(event) => setSelectedNick(event.target.value)}
+                onChange={(event) => {
+                  setInfo(null);
+                  setSelectedNick(event.target.value);
+                }}
               >
                 {cabinets.map((cab) => {
                   const value = cab.nickName ?? cab.fullKeychip;
+                  const gameTypeLabel = getGameTypeLabel(cab.gameType);
                   return (
                     <option key={cab.fullKeychip} value={value}>
                       {cab.nickName || cab.fullKeychip}
                       {cab.locationName ? ` (${cab.locationName})` : ''}
+                      {gameTypeLabel ? ` [${gameTypeLabel}]` : ''}
                     </option>
                   );
                 })}
@@ -331,32 +356,47 @@ export function Maimai2CabmodePage() {
                   <div className="cab-mode-block">
                     <div className="mb-3 text-muted-foreground fine-print cab-mode-current">
                       {t('Maimai2.CabinetControl.CurrentMode')}:{' '}
-                      {cabModes.length > 0 ? (
-                        <span className="cab-mode-current-name">{currentModeLabel}</span>
-                      ) : (
-                        <>
-                          {info?.isSpecialMode}
-                          {currentModeFallbackLabelKey
-                            ? t('Maimai2.CabinetControl.Parenthesized', { value: t(currentModeFallbackLabelKey) })
-                            : ''}
-                        </>
-                      )}
+                      <span className="cab-mode-current-name">{currentModeLabel}</span>
                     </div>
-                    <div className="cab-mode-grid">
-                      {visibleModes.map((m) => (
-                        <button
-                          type="button"
-                          key={m.mode}
-                          className={`action cab-mode-btn ${selectedMode === m.mode ? 'action-primary' : 'action-outline-primary'}`}
-                          onClick={() => setSelectedMode(m.mode)}
-                        >
-                          {m.label ? m.label : t(`Maimai2.Cabinets.Mode${m.mode}`)}
-                        </button>
-                      ))}
-                    </div>
+                    {modesStatus === 'loading' && (
+                      <div className="fine-print text-muted-foreground mb-2">
+                        {t('Maimai2.Cabinets.Loading')}
+                      </div>
+                    )}
+                    {modesStatus === 'error' && (
+                      <div className="notice notice-warning py-2 fine-print mb-2">
+                        {t('Maimai2.CabinetControl.ModesLoadFailed')}
+                      </div>
+                    )}
+                    {modesStatus === 'ready' && visibleModes.length === 0 && (
+                      <div className="fine-print text-muted-foreground mb-2">
+                        {t('Maimai2.CabinetControl.NoAvailableModes')}
+                      </div>
+                    )}
+                    {modesStatus === 'ready' && visibleModes.length > 0 && (
+                      <div className="cab-mode-grid">
+                        {visibleModes.map((m) => (
+                          <button
+                            type="button"
+                            key={m.mode}
+                            className={`action cab-mode-btn ${selectedMode === m.mode ? 'action-primary' : 'action-outline-primary'}`}
+                            onClick={() => setSelectedMode(m.mode)}
+                          >
+                            {m.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     <button
                       className="action action-success mt-3 cab-mode-submit"
-                      disabled={!modeChanged}
+                      disabled={
+                        !(
+                          info != null &&
+                          modesStatus === 'ready' &&
+                          visibleModes.some((m) => m.mode === selectedMode) &&
+                          selectedMode !== info.isSpecialMode
+                        )
+                      }
                       onClick={() => void submitMode()}
                     >
                       {t('Maimai2.CabinetControl.Submit')}

@@ -10,6 +10,7 @@ export interface CabinetSummary {
   level: number;
   isRebooting: boolean;
   lastOnline: string;
+  gameType?: number;
 }
 
 export interface CabinetSettingItem {
@@ -22,6 +23,8 @@ export interface CabinetInfo {
   locationName: string | null;
   level: number;
   isSpecialMode: number;
+  gameType?: number;
+  modeName?: string | null;
   isNoGui: boolean;
   isRebooting: boolean;
   lastOnline: string;
@@ -182,13 +185,36 @@ export interface MemberPermissionList {
   items: MemberPermissionItem[];
 }
 
-/** LC 模式文案映射（实体无 GameType，前端映射 0/4/5/10，设计 §8 展示规则） */
-export const LC_MODES: { mode: number; labelKey: string }[] = [
-  { mode: 0, labelKey: 'Maimai2.Cabinets.Mode0' },
-  { mode: 4, labelKey: 'Maimai2.Cabinets.Mode4' },
-  { mode: 5, labelKey: 'Maimai2.Cabinets.Mode5' },
-  { mode: 10, labelKey: 'Maimai2.Cabinets.Mode10' },
-];
+/** GameType 位掩码 → 展示名（1=MaimaiChn 为默认游戏类型，不追加标注） */
+const GAME_TYPE_LABELS: Record<number, string> = {
+  1: 'MaimaiChn',
+  2: 'CardMaker',
+  4: 'MaimaiJpn',
+  8: 'MaimaiExp',
+  16: 'ChusanChn',
+  32: 'ChusanExp',
+  64: 'ChusanJpn',
+  128: 'Ongeki',
+};
+
+/** 机台游戏类型标注：undefined / 1（MaimaiChn）不标注；未知位或 0 显示原始数值 */
+export function getGameTypeLabel(gameType?: number): string | null {
+  if (gameType === undefined || gameType === 1) {
+    return null;
+  }
+  const labels: string[] = [];
+  let knownBits = 0;
+  for (const [bitText, label] of Object.entries(GAME_TYPE_LABELS)) {
+    const bit = Number(bitText);
+    if ((gameType & bit) !== 0) {
+      labels.push(label);
+      knownBits |= bit;
+    }
+  }
+  return labels.length > 0 && knownBits === gameType
+    ? labels.join(' / ')
+    : `GameType ${gameType}`;
+}
 
 /** CabmodeList 目录项（后端 GET lcdx/cabinet/modes；level = 最低机台档） */
 export interface CabModeItem {
