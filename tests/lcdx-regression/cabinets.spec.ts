@@ -169,3 +169,105 @@ test('locks page filters and formats card-qr-special audit rows and shows P6 cau
     page.getByText(/Level 6 additionally unlocks special cabinet operation QR codes/),
   ).toBeVisible();
 });
+
+test('locks page formats card-qr, card-qr-denied, fallback mode ids, and unknown historical modes', async ({
+  page,
+}) => {
+  await setup(page, 10);
+  await page.route('**/lcdx/cabinet/locks/**', (route) =>
+    route.fulfill({
+      json: ok({
+        total: 5,
+        items: [
+          {
+            qqNumber: 777010,
+            fullKeychip: null,
+            action: 'card-qr',
+            params: JSON.stringify({
+              cardId: '24**4430************',
+              mode: 1,
+              modeName: 'normal',
+            }),
+            result: 'success',
+            detail: 'mode=1(normal)',
+            time: '2026-12-30T04:40:00Z',
+          },
+          {
+            qqNumber: 777011,
+            fullKeychip: null,
+            action: 'card-qr-denied',
+            params: JSON.stringify({
+              cardId: '24**4430************',
+              mode: 6,
+              modeName: 'test',
+            }),
+            result: 'failed',
+            detail: 'mode=6(test); reason=not-primary-card',
+            time: '2026-12-30T04:41:00Z',
+          },
+          {
+            qqNumber: 777012,
+            fullKeychip: null,
+            action: 'card-qr-special',
+            params: JSON.stringify({
+              cardId: '24**4430************',
+              mode: 6,
+              modeName: 'legacy-name',
+            }),
+            result: 'success',
+            detail: 'mode=6(test)',
+            time: '2026-12-30T04:42:00Z',
+          },
+          {
+            qqNumber: 777013,
+            fullKeychip: null,
+            action: 'card-qr',
+            params: JSON.stringify({ cardId: '24**4430************', mode: 9 }),
+            result: 'success',
+            detail: 'mode=9(fp)',
+            time: '2026-12-30T04:43:00Z',
+          },
+          {
+            qqNumber: 777014,
+            fullKeychip: null,
+            action: 'card-qr',
+            params: JSON.stringify({
+              cardId: '24**4430************',
+              mode: 9,
+              modeName: 'fp',
+            }),
+            result: 'success',
+            detail: 'mode=9(fp)',
+            time: '2026-12-30T04:44:00Z',
+          },
+        ],
+      }),
+    }),
+  );
+
+  await page.goto('/mai2/locks');
+
+  const rows = page.locator('table').first().locator('tbody tr');
+  await expect(rows).toHaveCount(5);
+
+  await expect(rows.nth(0)).toContainText('Player QR');
+  await expect(rows.nth(0)).toContainText('Player Sign-in (normal) · 24**4430************');
+
+  await expect(rows.nth(1)).toContainText('QR Denied');
+  await expect(rows.nth(1)).toContainText('Enter Test Mode (test) · 24**4430************');
+
+  // modeName 未知但 mode=6 在白名单内：按 ID 回退到标准模式名
+  await expect(rows.nth(2)).toContainText('Special Cabinet QR');
+  await expect(rows.nth(2)).toContainText('Enter Test Mode (test) · 24**4430************');
+  await expect(rows.nth(2)).not.toContainText('legacy-name');
+
+  // mode=9 是已剔除的历史值：不得被兜底成 normal / Player Sign-in
+  await expect(rows.nth(3)).toContainText('mode 9 · 24**4430************');
+  await expect(rows.nth(3)).not.toContainText('Player Sign-in');
+  await expect(rows.nth(3)).not.toContainText('(normal)');
+
+  // 未知 modeName 优先原样展示，同样不兜底成 normal
+  await expect(rows.nth(4)).toContainText('fp · 24**4430************');
+  await expect(rows.nth(4)).not.toContainText('Player Sign-in');
+  await expect(rows.nth(4)).not.toContainText('(normal)');
+});

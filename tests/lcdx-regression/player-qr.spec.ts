@@ -131,7 +131,7 @@ test('legacy CN card is accepted on click too', async ({ page }) => {
 test('physical card shows the unsupported hint and hides mode selector even for P>=6', async ({
   page,
 }) => {
-  await setup(page, 6, true, 'bound', false);
+  await setup(page, 6, true, true, false);
   let calls = 0;
   await page.route('**/lcdx/cardQr/**', (route) => {
     calls += 1;
@@ -160,14 +160,14 @@ test('account without a card shows the bind hint', async ({ page }) => {
 test('mode selector is hidden for P<6 and visible with 5 modes for P>=6 without hasManage', async ({
   page,
 }) => {
-  await setup(page, 5, true, 'bound', true);
+  await setup(page, 5, true, true, true);
   await stubPayload(page);
   await openPlayerQr(page, [CN_CARD]);
   await expect(page.getByText('No QR generated yet')).toBeVisible();
   await expect(page.getByTestId('qr-mode-selector')).toHaveCount(0);
 
   // P=6 且无任何机台管理授权行（hasManage = false）也应能切换并生成特殊码
-  await setup(page, 6, true, 'bound', false);
+  await setup(page, 6, true, true, false);
   const bodies: any[] = [];
   await stubPayload(page, { onBody: (body) => bodies.push(body) });
   await openPlayerQr(page, [CN_CARD]);
@@ -197,7 +197,7 @@ test('mode selector is hidden for P<6 and visible with 5 modes for P>=6 without 
 test('switching mode clears the displayed QR immediately and preserves the shared 10s cooldown', async ({
   page,
 }) => {
-  await setup(page, 6, true, 'bound', false);
+  await setup(page, 6, true, true, false);
   await stubPayload(page);
   await openPlayerQr(page, [CN_CARD]);
 
@@ -220,7 +220,7 @@ test('switching mode clears the displayed QR immediately and preserves the share
 test('rejects special QR when backend response omits or mismatches echoed mode', async ({
   page,
 }) => {
-  await setup(page, 6, true, 'bound', false);
+  await setup(page, 6, true, true, false);
   await stubPayload(page, { echoMode: 1 });
   await openPlayerQr(page, [CN_CARD]);
 
@@ -235,6 +235,108 @@ test('rejects special QR when backend response omits or mismatches echoed mode',
   ).toBeVisible();
 });
 
+test('rejects special QR when backend response omits mode and starts cooldown', async ({
+  page,
+}) => {
+  await setup(page, 6, true, true, false);
+  await stubPayload(page, { echoMode: null });
+  await openPlayerQr(page, [CN_CARD]);
+
+  await page.getByTestId('qr-mode-selector').locator('button[data-mode-key="test"]').click();
+  await page.getByRole('button', { name: 'Generate Enter Test Mode QR', exact: true }).click();
+
+  await expect(page.locator(`img[alt="${PAGE_TITLE}"]`)).toHaveCount(0);
+  await expect(
+    page.getByText(
+      'The server does not support this special QR mode yet. Please contact an administrator.',
+    ),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: /Generate in \d+s/ })).toBeDisabled();
+});
+
+test('discards an in-flight response from the previous mode after switching', async ({ page }) => {
+  await setup(page, 6, true, true, false);
+  let releaseNormal!: () => void;
+  const normalGate = new Promise<void>((resolve) => {
+    releaseNormal = resolve;
+  });
+  let normalRequested = false;
+  const payloads: Record<number, string> = {
+    1: 'NCBTCMDDA1C492FF43D14A47BCE8FFBB4EAD5CF5',
+    6: 'NCBTCMDD2C4894E2AD6913FE2899CBCE62C2F749',
+  };
+  await page.route('**/lcdx/cardQr/**', async (route) => {
+    const body = route.request().postDataJSON();
+    if (body?.mode === 1) {
+      normalRequested = true;
+      await normalGate;
+    }
+    return route.fulfill({
+      json: ok({
+        payload: payloads[body?.mode] ?? payloads[1],
+        mode: body?.mode ?? 1,
+        expiresInSeconds: 540,
+        resumed: false,
+      }),
+    });
+  });
+  await openPlayerQr(page, [CN_CARD]);
+
+  await page.getByRole('button', { name: 'Generate QR', exact: true }).click();
+  await expect.poll(() => normalRequested).toBe(true);
+
+  await page.getByTestId('qr-mode-selector').locator('button[data-mode-key="test"]').click();
+  await expect(page.locator(`img[alt="${PAGE_TITLE}"]`)).toHaveCount(0);
+
+  releaseNormal();
+  await page.waitForTimeout(200);
+  await expect(page.locator(`img[alt="${PAGE_TITLE}"]`)).toHaveCount(0);
+  await expect(page.getByText('Cabinet action QR: Enter Test Mode')).toHaveCount(0);
+  const saveLink = page.locator('a', { hasText: 'Save image' });
+  await expect(saveLink).toHaveAttribute('aria-disabled', 'true');
+  await expect(saveLink).not.toHaveAttribute('href', /.+/);
+  await expect(saveLink).not.toHaveAttribute('download', /.+/);
+});
+
+test('multiple cards share the page-level 10s cooldown', async ({ page }) => {
+  await setup(page, 0);
+  await stubPayload(page);
+  await openPlayerQr(page, [CN_CARD, LEGACY_CARD]);
+
+  const generateButtons = page.getByRole('button', { name: 'Generate QR', exact: true });
+  await expect(generateButtons).toHaveCount(2);
+  await generateButtons.first().click();
+  await expect(page.locator(`img[alt="${PAGE_TITLE}"]`)).toBeVisible();
+  await expect(page.getByRole('button', { name: /Refresh in \d+s/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Generate in \d+s/ })).toBeDisabled();
+});
+
+test('switching from normal to test immediately hides old QR and disables save link', async ({
+  page,
+}) => {
+  await setup(page, 6, true, true, false);
+  await stubPayload(page);
+  await openPlayerQr(page, [CN_CARD]);
+
+  await page.getByRole('button', { name: 'Generate QR', exact: true }).click();
+  await expect(page.locator(`img[alt="${PAGE_TITLE}"]`)).toBeVisible();
+  const saveLink = page.locator('a', { hasText: 'Save image' });
+  await expect(saveLink).toHaveAttribute('download', 'lcdx-qr-normal-1.png');
+  await expect(saveLink).toHaveAttribute('href', /.+/);
+
+  await page.getByTestId('qr-mode-selector').locator('button[data-mode-key="test"]').click();
+
+  await expect(page.locator(`img[alt="${PAGE_TITLE}"]`)).toHaveCount(0);
+  await expect(page.getByText('Cabinet action QR: Enter Test Mode')).toHaveCount(0);
+  await expect(
+    page.getByText('Switched to Enter Test Mode — click below to generate a new QR code'),
+  ).toBeVisible();
+  await expect(saveLink).toHaveAttribute('aria-disabled', 'true');
+  await expect(saveLink).not.toHaveAttribute('href', /.+/);
+  await expect(saveLink).not.toHaveAttribute('download', /.+/);
+  await expect(page.getByRole('button', { name: /Generate in \d+s/ })).toBeDisabled();
+});
+
 for (const [code, message] of [
   [94032, 'Too frequent, please try again later.'],
   [94001, 'This card cannot be used for a login QR.'],
@@ -243,7 +345,7 @@ for (const [code, message] of [
   [95001, 'Unable to verify card ownership, please retry.'],
 ] as const) {
   test(`${code} shows exactly one error message and no generic failure copy`, async ({ page }) => {
-    await setup(page, 6, true, 'bound', false);
+    await setup(page, 6, true, true, false);
     await page.route('**/lcdx/cardQr/**', (route) =>
       route.fulfill({ json: { status: { code, message: 'stubbed' } } }),
     );
@@ -253,6 +355,65 @@ for (const [code, message] of [
 
     await expect(page.getByText(message)).toHaveCount(1);
     await expect(page.getByText(GENERIC_FAILURE)).toHaveCount(0);
+  });
+}
+
+for (const colorTheme of ['light', 'dark'] as const) {
+  test(`legacy ${colorTheme} theme tone-warning badge has readable warning colors`, async ({
+    page,
+  }) => {
+    await setup(page, 6, true, true, false);
+    await page.addInitScript(
+      ({ colorTheme }) => {
+        localStorage.setItem('themeFamily', 'legacy');
+        localStorage.setItem('colorTheme', colorTheme);
+      },
+      { colorTheme },
+    );
+    await stubPayload(page);
+    await openPlayerQr(page, [CN_CARD]);
+
+    await expect(page.locator('html')).toHaveAttribute('data-color-scheme', colorTheme);
+    await page.getByTestId('qr-mode-selector').locator('button[data-mode-key="test"]').click();
+    await page.getByRole('button', { name: 'Generate Enter Test Mode QR', exact: true }).click();
+
+    const badge = page.locator('.tag.tone-warning');
+    await expect(badge).toBeVisible();
+    const colors = await badge.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { background: style.backgroundColor, foreground: style.color };
+    });
+    const parse = (value: string) => {
+      const match = value.match(/rgba?\(([^)]+)\)/);
+      if (!match) return null;
+      const parts = match[1]
+        .split(/[,\s/]+/)
+        .filter(Boolean)
+        .map(Number);
+      return {
+        r: parts[0],
+        g: parts[1],
+        b: parts[2],
+        a: parts.length > 3 ? parts[3] : 1,
+      };
+    };
+    const bg = parse(colors.background);
+    const fg = parse(colors.foreground);
+    expect(bg).not.toBeNull();
+    expect(fg).not.toBeNull();
+    expect(bg!.a).toBeGreaterThan(0);
+    expect(fg!.a).toBeGreaterThan(0);
+    const luminance = ({ r, g, b }: { r: number; g: number; b: number }) => {
+      const channel = (c: number) => {
+        const s = c / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+    };
+    const l1 = luminance(bg!);
+    const l2 = luminance(fg!);
+    const contrast = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
   });
 }
 
