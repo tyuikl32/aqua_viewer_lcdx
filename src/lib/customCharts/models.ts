@@ -97,6 +97,18 @@ export interface CustomChartDetail extends CustomChartSummary {
   suggestedMusicId: number | null;
 }
 
+export interface MajdataPreviewTicket {
+  majdataId: string;
+  expiresAt: string;
+  expiresAtUnix: number;
+  summaryUrl: string;
+  chartUrl: string;
+  trackUrl: string;
+  coverUrl: string;
+  coverThumbUrl: string;
+  videoUrl: string;
+}
+
 export interface CustomVersionOption {
   id: number;
   name: string;

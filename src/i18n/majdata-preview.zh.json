@@ -1,9 +1,9 @@
 {
   "Sidebar": {
-    "MajdataPreview": "谱面预览"
+    "MajdataPreview": "自制谱面预览"
   },
   "Page": {
-    "Title": "谱面预览",
+    "Title": "自制谱面预览",
     "Subtitle": "自制谱广场、Majdata.Net 链接直解与本地传谱三合一工作台，支持 maidata.txt 在线微调实时热预览",
     "FreeAccessHint": "所有登录用户均可使用，无需投稿或审核权限"
   },

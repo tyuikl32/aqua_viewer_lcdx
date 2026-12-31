@@ -1,13 +1,11 @@
 import type {
   MajdataChartSource,
   MajdataLevelIndex,
-  MajdataPreviewRouteParams,
 } from './types';
 
 /** MajdataNet 谱面 ID 格式（与后端 MajdataClient 校验规则保持一致） */
 export const MAJDATA_ID_REGEX = /^[A-Za-z0-9_-]{8,64}$/;
 
-const MAJDATA_PREVIEW_ROUTE = '/mai2/majdata-preview';
 const MAJDATA_URL_HOSTS = new Set(['majdata.net', 'www.majdata.net']);
 const DEFAULT_LEVEL_PRIORITY: ReadonlyArray<MajdataLevelIndex> = [6, 5, 4, 3, 2, 1, 0];
 
@@ -115,32 +113,6 @@ export function pickDefaultMajdataLevel(
     if (levels[index]?.trim()) return index;
   }
   return undefined;
-}
-
-/** 构造跨页跳转到统一谱面预览器的 URL */
-export function buildMajdataPreviewUrl(params: MajdataPreviewRouteParams): string {
-  const searchParams = new URLSearchParams();
-  if (
-    params.chartId !== undefined &&
-    Number.isInteger(params.chartId) &&
-    params.chartId > 0
-  ) {
-    searchParams.set('chartId', String(params.chartId));
-  }
-  const majdataId = params.majdataId?.trim();
-  if (majdataId) searchParams.set('majdataId', majdataId);
-  const url = params.url?.trim();
-  if (url) searchParams.set('url', url);
-  if (
-    params.level !== undefined &&
-    Number.isInteger(params.level) &&
-    params.level >= 0 &&
-    params.level <= 6
-  ) {
-    searchParams.set('level', String(params.level));
-  }
-  const query = searchParams.toString();
-  return query ? `${MAJDATA_PREVIEW_ROUTE}?${query}` : MAJDATA_PREVIEW_ROUTE;
 }
 
 /** 从预览器路由 query 中解析统一谱面来源与难度 */

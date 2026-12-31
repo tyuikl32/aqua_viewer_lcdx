@@ -1,13 +1,19 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Play, Clipboard } from 'lucide-react';
+import { ChevronDown, ChevronUp, Clipboard, Play } from 'lucide-react';
 import { customChartsApi, resolveLcdxAssetUrl } from '@/lib/customCharts/api';
 import { handleMai2JacketError, resolveMai2Jacket } from '@/lib/customCharts/customMusic';
-import {
-  buildMajdataPreviewUrl,
-  mapLcdxBadgeIndexToMajdataLevel,
-} from '@/lib/majdataPreview/navigation';
+import { mapLcdxBadgeIndexToMajdataLevel } from '@/lib/majdataPreview/navigation';
+import type { MajdataLevelIndex } from '@/lib/majdataPreview/types';
 import {
   CHART_REVIEW_STATUS,
   formatDuration,
@@ -28,7 +34,16 @@ import { ReviewerEditChartModal } from './ReviewerEditChartModal';
 import { SubmitChartModal } from './SubmitChartModal';
 import './custom-charts.css';
 
+const LazyMajdataInlineWorkbench = lazy(
+  () => import('@/features/mai2/majdata-preview/MajdataInlineWorkbench'),
+);
+
 export function CustomChartDetailPage() {
+  const { id, musicId } = useParams();
+  return <CustomChartDetailPageContent key={`${id ?? ''}:${musicId ?? ''}`} />;
+}
+
+function CustomChartDetailPageContent() {
   const { t } = useTranslation();
   const { id, musicId: musicIdParam } = useParams();
   const isMusicRoute = musicIdParam != null;
@@ -52,6 +67,11 @@ export function CustomChartDetailPage() {
   const [targetStatus, setTargetStatus] = useState<string>('');
   const [reviewComment, setReviewComment] = useState('');
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
+
+  const [previewEverOpened, setPreviewEverOpened] = useState(false);
+  const [previewExpanded, setPreviewExpanded] = useState(false);
+  const [previewLevel, setPreviewLevel] = useState<MajdataLevelIndex | undefined>(undefined);
+  const previewPanelRef = useRef<HTMLDivElement>(null);
 
   const loadAll = useCallback(async () => {
     if (isMusicRoute) {
@@ -219,6 +239,22 @@ export function CustomChartDetailPage() {
     } finally {
       setLoadingSongForEdit(false);
     }
+  }
+
+  function openInlinePreview(targetLevel?: MajdataLevelIndex) {
+    setPreviewEverOpened(true);
+    setPreviewExpanded(true);
+    if (targetLevel !== undefined) {
+      setPreviewLevel(targetLevel);
+    }
+    window.requestAnimationFrame(() => {
+      previewPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  }
+
+  function togglePreviewPanel() {
+    setPreviewEverOpened(true);
+    setPreviewExpanded((expanded) => !expanded);
   }
 
   if (loading) {
@@ -474,17 +510,19 @@ export function CustomChartDetailPage() {
                 <strong className="fine-print me-1">{t('customCharts:DetailPage.Levels')}:</strong>
                 {detail.levels.map((lv, idx) =>
                   lv && lv.trim() !== '-' ? (
-                    <Link
+                    <button
                       key={`${idx}-${lv}`}
-                      to={buildMajdataPreviewUrl({
-                        chartId: detail.id,
-                        level: mapLcdxBadgeIndexToMajdataLevel(detail.levels.length, idx),
-                      })}
-                      title={t('customCharts:DetailPage.PreviewLevelHint')}
-                      className="tag bg-[var(--ui-muted-surface)] text-[var(--ui-foreground)] custom-chart-level-pill hover:opacity-85 transition-opacity no-underline"
+                      type="button"
+                      onClick={() =>
+                        openInlinePreview(
+                          mapLcdxBadgeIndexToMajdataLevel(detail.levels.length, idx),
+                        )
+                      }
+                      title={t('customCharts:DetailPage.PreviewLevelInlineHint')}
+                      className="tag bg-[var(--ui-muted-surface)] text-[var(--ui-foreground)] custom-chart-level-pill hover:opacity-85 transition-opacity cursor-pointer border-0"
                     >
                       {lv}
-                    </Link>
+                    </button>
                   ) : null,
                 )}
               </div>
@@ -505,13 +543,20 @@ export function CustomChartDetailPage() {
             )}
 
             <div className="flex flex-wrap gap-2">
-              <Link
-                to={buildMajdataPreviewUrl({ chartId: detail.id })}
+              <button
+                type="button"
+                onClick={() => openInlinePreview()}
                 className="action action-primary action-compact inline-flex items-center gap-1"
               >
-                <Play size={13} />
-                <span>{t('customCharts:DetailPage.OpenInPreview')}</span>
-              </Link>
+                {previewExpanded ? <ChevronDown size={13} /> : <Play size={13} />}
+                <span>
+                  {t(
+                    previewExpanded
+                      ? 'customCharts:DetailPage.ScrollToInlinePreview'
+                      : 'customCharts:DetailPage.ExpandInlinePreview',
+                  )}
+                </span>
+              </button>
               <button
                 type="button"
                 className="action action-outline-secondary action-compact inline-flex items-center gap-1"
@@ -668,6 +713,65 @@ export function CustomChartDetailPage() {
             </div>
           )}
         </div>
+      </div>
+
+      {/* 谱面预览（审核员支持 maidata.txt 微调；默认折叠，首次展开时按需加载） */}
+      <div ref={previewPanelRef} id="custom-chart-inline-preview" className="panel mb-3">
+        <div
+          className={`panel-header flex flex-wrap items-center justify-between gap-2${previewExpanded ? '' : ' border-b-0'}`}
+        >
+          <button
+            type="button"
+            aria-expanded={previewExpanded}
+            onClick={togglePreviewPanel}
+            className="inline-flex items-center gap-2 cursor-pointer border-0 bg-transparent p-0 text-left font-semibold text-inherit"
+          >
+            <Play size={15} />
+            <span>
+              {t(
+                detail.canReview
+                  ? 'customCharts:DetailPage.InlinePreviewCardTitle'
+                  : 'customCharts:DetailPage.InlinePreviewCardTitleReadOnly',
+              )}
+            </span>
+          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              aria-expanded={previewExpanded}
+              onClick={togglePreviewPanel}
+              className={`${previewExpanded ? 'action action-outline-secondary' : 'action action-primary'} action-compact inline-flex items-center gap-1`}
+            >
+              {previewExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+              <span>
+                {t(
+                  previewExpanded
+                    ? 'customCharts:DetailPage.CollapsePreview'
+                    : 'customCharts:DetailPage.ExpandPreview',
+                )}
+              </span>
+            </button>
+          </div>
+        </div>
+        {previewEverOpened && (
+          <div hidden={!previewExpanded} className="p-3">
+            <Suspense
+              fallback={
+                <div className="py-4 text-center text-muted-foreground fine-print">
+                  {t('customCharts:DetailPage.LoadingInlinePreview')}
+                </div>
+              }
+            >
+              <LazyMajdataInlineWorkbench
+                detail={detail}
+                level={previewLevel}
+                onLevelChange={setPreviewLevel}
+                active={previewExpanded}
+                allowEdit={detail.canReview}
+              />
+            </Suspense>
+          </div>
+        )}
       </div>
 
       {/* 玩家评论区 */}

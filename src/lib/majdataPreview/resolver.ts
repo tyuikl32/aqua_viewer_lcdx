@@ -1,8 +1,8 @@
 import { readMaidata } from '@majdata/majview/simai';
 import { customChartsApi, resolveLcdxAssetUrl } from '@/lib/customCharts/api';
-import { isOk } from '@/lib/models';
+import type { CustomChartDetail, MajdataPreviewTicket } from '@/lib/customCharts/models';
+import { isOk, type ApiResponse } from '@/lib/models';
 import {
-  MAJDATA_ID_REGEX,
   normalizeToSevenLevels,
   parseMajdataIdOrUrl,
   pickDefaultMajdataLevel,
@@ -36,20 +36,18 @@ export interface ExtractedMaidataMetadata {
 }
 
 type LcdxChartSource = Extract<MajdataChartSource, { kind: 'lcdx-chart' }>;
-type MajdataIdSource = Extract<MajdataChartSource, { kind: 'majdata-id' }>;
 type RemoteUrlsSource = Extract<MajdataChartSource, { kind: 'remote-urls' }>;
 type LocalRawSource = Extract<MajdataChartSource, { kind: 'local-raw' }>;
 
-/** 构造同源反代地址（summary/chart/track/image/video） */
-export function buildMajdataProxyUrls(majdataId: string): MajdataProxyUrls {
-  const encodedId = encodeURIComponent(majdataId.trim());
+/** 将预览门票签发的 6 个相对路径包装为完整可访问地址 */
+export function resolveTicketUrls(ticket: MajdataPreviewTicket): MajdataProxyUrls {
   return {
-    summaryUrl: resolveLcdxAssetUrl(`lcdx/majdata/${encodedId}/summary`),
-    chartUrl: resolveLcdxAssetUrl(`lcdx/majdata/${encodedId}/chart`),
-    trackUrl: resolveLcdxAssetUrl(`lcdx/majdata/${encodedId}/track`),
-    coverUrl: resolveLcdxAssetUrl(`lcdx/majdata/${encodedId}/image?full=1`),
-    coverThumbUrl: resolveLcdxAssetUrl(`lcdx/majdata/${encodedId}/image`),
-    videoUrl: resolveLcdxAssetUrl(`lcdx/majdata/${encodedId}/video`),
+    summaryUrl: resolveLcdxAssetUrl(ticket.summaryUrl),
+    chartUrl: resolveLcdxAssetUrl(ticket.chartUrl),
+    trackUrl: resolveLcdxAssetUrl(ticket.trackUrl),
+    coverUrl: resolveLcdxAssetUrl(ticket.coverUrl),
+    coverThumbUrl: resolveLcdxAssetUrl(ticket.coverThumbUrl),
+    videoUrl: resolveLcdxAssetUrl(ticket.videoUrl),
   };
 }
 
@@ -189,33 +187,6 @@ async function fetchOptionalSummary(
   }
 }
 
-async function fetchRequiredSummary(
-  summaryUrl: string,
-  majdataId: string,
-  signal?: AbortSignal,
-): Promise<UnknownRecord> {
-  let response: Response;
-  try {
-    response = await fetch(summaryUrl, { signal });
-  } catch (error) {
-    if (isAbortError(error) || signal?.aborted) throw error;
-    throw withContext(`获取 Majdata 谱面摘要失败（${majdataId}）`, error);
-  }
-  if (!response.ok) {
-    throw new Error(`获取 Majdata 谱面摘要失败（${majdataId}）：HTTP ${response.status}`);
-  }
-  let payload: unknown;
-  try {
-    payload = await response.json();
-  } catch (error) {
-    if (isAbortError(error) || signal?.aborted) throw error;
-    throw withContext(`解析 Majdata 谱面摘要失败（${majdataId}）`, error);
-  }
-  const record = asRecord(payload);
-  if (!record) throw new Error(`Majdata 谱面摘要格式无效（${majdataId}）`);
-  return record;
-}
-
 function resolveTextMetadata(options: {
   baseTitle?: string;
   baseArtist?: string;
@@ -239,6 +210,109 @@ function resolveTextMetadata(options: {
   };
 }
 
+interface DetailChartContext {
+  majdataId: string;
+  majdataUrl: string;
+  proxy: MajdataProxyUrls;
+  ticketExpiresAtUnix?: number;
+}
+
+function extractDetailMajdataIdentity(detail: CustomChartDetail): {
+  majdataId: string;
+  majdataUrl: string;
+} {
+  const majdataUrl = trimmedString(detail.majdataUrl);
+  const majdataId =
+    trimmedString(detail.majdataId) ||
+    parseMajdataIdOrUrl(majdataUrl)?.majdataId ||
+    '';
+  if (!majdataId) {
+    throw new Error(`LCDX 谱面 #${detail.id} 缺少关联的 Majdata ID`);
+  }
+  return { majdataId, majdataUrl };
+}
+
+function buildChartFromDetail(
+  detail: CustomChartDetail,
+  preferredLevel: number | undefined,
+  summary: UnknownRecord | null,
+  context: DetailChartContext,
+): ResolvedMajdataChart {
+  const { majdataId, majdataUrl, proxy, ticketExpiresAtUnix } = context;
+
+  const detailLevels = normalizeToSevenLevels(detail.levels ?? []);
+  const summaryLevels = summary ? readSummaryLevels(summary) : null;
+  const levels =
+    summaryLevels !== null && summaryLevels.some((level) => level.trim().length > 0)
+      ? summaryLevels
+      : detailLevels;
+
+  // MajdataNet /summary 不含视频字段；仅当上游明确声明 hasVideo === false 时关闭视频，否则与 SongPage 一致传 /video（preload=none，无 PV 时自动静默隐藏并命中 404 负缓存）
+  const summaryHasVideo = summary !== null ? readSummaryHasVideo(summary) : undefined;
+  const hasVideo = Boolean(detail.hasVideo) || summaryHasVideo !== false;
+  const coverUrl = detail.coverUrl ? resolveLcdxAssetUrl(detail.coverUrl) : proxy.coverUrl;
+
+  return {
+    sourceKind: 'lcdx-chart',
+    lcdxChartId: detail.id,
+    majdataId,
+    majdataSongUrl: majdataUrl || buildMajdataSongUrl(majdataId),
+    title: trimmedString(detail.title) || (summary ? readString(summary, ['title', 'Title']) : ''),
+    artist: trimmedString(detail.artist) || (summary ? readString(summary, ['artist', 'Artist']) : ''),
+    designer: trimmedString(detail.designer) || (summary ? readDesigner(summary) : ''),
+    levels,
+    defaultLevel: pickDefaultMajdataLevel(levels, preferredLevel),
+    chartUrl: proxy.chartUrl,
+    trackUrl: proxy.trackUrl,
+    coverUrl,
+    videoUrl: hasVideo ? proxy.videoUrl : undefined,
+    hasVideo,
+    ticketExpiresAtUnix,
+  };
+}
+
+/**
+ * 直接从 CustomChartDetail 解析标准谱面数据：先领取带签名预览门票，
+ * 再用门票签发的 summaryUrl 请求上游 /summary 补齐 7 槽位等级（失败则优雅回退 detail.levels）。
+ * 绝不回退到未签名的 lcdx/majdata/{id}/* 代理地址。
+ */
+export async function resolveFromCustomChartDetail(
+  detail: CustomChartDetail,
+  preferredLevel?: number,
+  signal?: AbortSignal,
+): Promise<ResolvedMajdataChart> {
+  throwIfAborted(signal);
+  const { majdataId, majdataUrl } = extractDetailMajdataIdentity(detail);
+  let resp: ApiResponse<MajdataPreviewTicket>;
+  try {
+    resp = await customChartsApi.getPreviewTicket(detail.id);
+  } catch (error) {
+    if (isAbortError(error) || signal?.aborted) {
+      throwIfAborted(signal);
+      throw error;
+    }
+    throw withContext('获取谱面预览授权失败', error);
+  }
+  throwIfAborted(signal);
+  if (!isOk(resp) || !resp.data) {
+    const reason = trimmedString(resp?.status?.message) || '响应无效';
+    throw new Error(`获取谱面预览授权失败：${reason}`);
+  }
+  const ticket = resp.data;
+  const proxy = resolveTicketUrls(ticket);
+  if (!proxy.summaryUrl || !proxy.chartUrl || !proxy.trackUrl) {
+    throw new Error('获取谱面预览授权失败：门票未返回有效的带签名预览地址');
+  }
+  const summary = await fetchOptionalSummary(proxy.summaryUrl, signal);
+  throwIfAborted(signal);
+  return buildChartFromDetail(detail, preferredLevel, summary, {
+    majdataId,
+    majdataUrl,
+    proxy,
+    ticketExpiresAtUnix: ticket.expiresAtUnix,
+  });
+}
+
 async function resolveLcdxChartSource(
   source: LcdxChartSource,
   signal?: AbortSignal,
@@ -252,79 +326,7 @@ async function resolveLcdxChartSource(
     const reason = trimmedString(resp?.status?.message) || '响应无效';
     throw new Error(`加载 LCDX 谱面 #${source.chartId} 失败：${reason}`);
   }
-  const detail = resp.data;
-
-  const detailMajdataUrl = trimmedString(detail.majdataUrl);
-  const majdataId =
-    trimmedString(detail.majdataId) ||
-    parseMajdataIdOrUrl(detailMajdataUrl)?.majdataId ||
-    '';
-  if (!majdataId) {
-    throw new Error(`LCDX 谱面 #${source.chartId} 缺少关联的 Majdata ID`);
-  }
-  const proxy = buildMajdataProxyUrls(majdataId);
-  const summary = await fetchOptionalSummary(proxy.summaryUrl, signal);
-
-  const detailLevels = normalizeToSevenLevels(detail.levels ?? []);
-  const summaryLevels = summary ? readSummaryLevels(summary) : null;
-  const levels =
-    summaryLevels !== null && summaryLevels.some((level) => level.trim().length > 0)
-      ? summaryLevels
-      : detailLevels;
-
-  // MajdataNet /summary 不含视频字段；仅当上游明确声明 hasVideo === false 时关闭视频，否则与 SongPage 一致传 /video（preload=none，无 PV 时自动静默隐藏并命中 404 负缓存）
-  const summaryHasVideo = summary !== null ? readSummaryHasVideo(summary) : undefined;
-  const hasVideo = Boolean(detail.hasVideo) || summaryHasVideo !== false;
-  const detailCover = trimmedString(detail.coverUrl);
-  const coverUrl = detailCover ? resolveLcdxAssetUrl(detailCover) : proxy.coverUrl;
-
-  return {
-    sourceKind: 'lcdx-chart',
-    lcdxChartId: source.chartId,
-    majdataId,
-    majdataSongUrl: detailMajdataUrl || buildMajdataSongUrl(majdataId),
-    title: trimmedString(detail.title) || (summary ? readString(summary, ['title', 'Title']) : ''),
-    artist: trimmedString(detail.artist) || (summary ? readString(summary, ['artist', 'Artist']) : ''),
-    designer:
-      trimmedString(detail.designer) || (summary ? readDesigner(summary) : ''),
-    levels,
-    defaultLevel: pickDefaultMajdataLevel(levels, source.level),
-    chartUrl: proxy.chartUrl,
-    trackUrl: proxy.trackUrl,
-    coverUrl,
-    videoUrl: hasVideo ? proxy.videoUrl : undefined,
-    hasVideo,
-  };
-}
-
-async function resolveMajdataIdSource(
-  source: MajdataIdSource,
-  signal?: AbortSignal,
-): Promise<ResolvedMajdataChart> {
-  const majdataId = source.majdataId.trim();
-  if (!MAJDATA_ID_REGEX.test(majdataId)) {
-    throw new Error(`无效的 Majdata 谱面 ID：${source.majdataId}`);
-  }
-  const proxy = buildMajdataProxyUrls(majdataId);
-  throwIfAborted(signal);
-  const summary = await fetchRequiredSummary(proxy.summaryUrl, majdataId, signal);
-  const levels = readSummaryLevels(summary) ?? normalizeToSevenLevels([]);
-  const hasVideo = readSummaryHasVideo(summary) !== false;
-  return {
-    sourceKind: 'majdata-id',
-    majdataId,
-    majdataSongUrl: buildMajdataSongUrl(majdataId),
-    title: readString(summary, ['title', 'Title']),
-    artist: readString(summary, ['artist', 'Artist']),
-    designer: readDesigner(summary),
-    levels,
-    defaultLevel: pickDefaultMajdataLevel(levels, source.level),
-    chartUrl: proxy.chartUrl,
-    trackUrl: proxy.trackUrl,
-    coverUrl: proxy.coverUrl,
-    videoUrl: hasVideo ? proxy.videoUrl : undefined,
-    hasVideo,
-  };
+  return resolveFromCustomChartDetail(resp.data, source.level, signal);
 }
 
 function resolveRemoteUrlsSource(source: RemoteUrlsSource): ResolvedMajdataChart {
@@ -399,7 +401,7 @@ export async function resolveMajdataChartSource(
     case 'lcdx-chart':
       return resolveLcdxChartSource(source, signal);
     case 'majdata-id':
-      return resolveMajdataIdSource(source, signal);
+      throw new Error('已停用无门票直连 Majdata ID 预览，请通过自制谱详情页领取预览授权');
     case 'remote-urls':
       return resolveRemoteUrlsSource(source);
     case 'local-raw':

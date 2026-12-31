@@ -10,6 +10,7 @@ import type {
   CustomMusicListResponse,
   CustomSongDetail,
   CustomVersionOption,
+  MajdataPreviewTicket,
   PagedResult,
   ReviewerUpdateChartRequest,
   UpdateCustomSongRequest,
@@ -38,6 +39,9 @@ export const customChartsApi = {
 
   getDetail: (id: number): Promise<ApiResponse<CustomChartDetail>> =>
     lcdx.get(`lcdx/custom-charts/${id}`, undefined, callerHeader()),
+
+  getPreviewTicket: (id: number): Promise<ApiResponse<MajdataPreviewTicket>> =>
+    lcdx.get(`lcdx/custom-charts/${id}/preview-ticket`, undefined, callerHeader()),
 
   create: (body: {
     majdataUrl: string;

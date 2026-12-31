@@ -1,4 +1,5 @@
 import type { ChartMark, MarkRange } from '@majdata/majview';
+import type { CustomChartDetail } from '@/lib/customCharts/models';
 
 /**
  * Majdata / Simai 标准 7 难度槽位（0-based，与 @majdata/majview 的 level prop 及 maidata.txt 的 lv_1..lv_7 一一对应）：
@@ -98,6 +99,8 @@ export interface ResolvedMajdataChart {
   /** 仅当确认存在 PV 或提供本地视频时才赋值；无 PV 时严格为 undefined 以避免无效 <video> 请求 */
   videoUrl?: string;
   hasVideo: boolean;
+  /** 详情页预览门票的过期 Unix 时间戳（秒）；仅详情页门票解析结果携带，用于临期无感续签 */
+  ticketExpiresAtUnix?: number;
 }
 
 /**
@@ -159,5 +162,36 @@ export interface LcdxMajdataPlayerProps {
   showDifficultyBar?: boolean;
   /** 是否显示底部 GNU 开源协议与原作者署名栏（默认 true） */
   showAttribution?: boolean;
+  className?: string;
+}
+
+/**
+ * 纯净内嵌版「谱面预览 + maidata.txt 在线微调」双栏工作台组件契约（无顶部三合一选谱栏）。
+ * 供自制谱详情页折叠卡片（传 detail）复用；`allowEdit` 为 true 时才开放 maidata.txt 在线微调与下载。
+ */
+export interface MajdataInlineWorkbenchProps {
+  /** 已解析好的谱面数据（外部传入模式） */
+  chart?: ResolvedMajdataChart | null;
+  /** 自制谱详情页已加载的详情对象（详情页内嵌模式：免重复请求 getDetail，直接构造同源代理） */
+  detail?: CustomChartDetail | null;
+  /** 受控难度（0..6）；不传或为 undefined 时自动回退至当前谱面 defaultLevel */
+  level?: MajdataLevelIndex;
+  onLevelChange?: (level: MajdataLevelIndex) => void;
+  /** 外部加载态（外部传入；detail 模式由组件内部管理） */
+  loading?: boolean;
+  /** 外部错误提示（外部传入；detail 模式由组件内部管理） */
+  errorMessage?: string | null;
+  /** 外层容器是否处于展开活跃态（默认 true；外层折叠收起时传 false 可立即暂停播放，同时保留已修改的 maidata.txt 草稿） */
+  active?: boolean;
+  /** 是否允许展开 `maidata.txt` 在线微调与下载，默认 `false` */
+  allowEdit?: boolean;
+  /** 点开「maidata.txt 在线微调」时，若尚未载入源码是否自动拉取当前远程谱面文本（默认 true） */
+  autoLoadRemoteTextOnExpand?: boolean;
+  /** 注入初始编辑器文本（需 allowEdit 为 true 才生效） */
+  initialEditorText?: string | null;
+  /** 注入编辑器初始展开态（需 allowEdit 为 true 才生效） */
+  initialEditorOpen?: boolean;
+  /** 外部谱面源唯一标识（变化时清空旧的在线微调草稿） */
+  sourceResetKey?: string | null;
   className?: string;
 }

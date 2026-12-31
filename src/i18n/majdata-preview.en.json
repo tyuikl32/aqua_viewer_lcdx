@@ -1,9 +1,9 @@
 {
   "Sidebar": {
-    "MajdataPreview": "Chart Preview"
+    "MajdataPreview": "Custom Chart Preview"
   },
   "Page": {
-    "Title": "Chart Preview",
+    "Title": "Custom Chart Preview",
     "Subtitle": "A three-in-one workbench for LCDX chart plaza, Majdata.Net links and local chart bundles, with live maidata.txt hot-editing",
     "FreeAccessHint": "Available to all signed-in users — no submission or review role required"
   },
