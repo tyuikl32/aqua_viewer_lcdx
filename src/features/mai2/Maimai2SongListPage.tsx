@@ -105,7 +105,12 @@ export function Maimai2SongListPage() {
   const filteredSongs = useMemo(() => {
     const genreIds = GENRES.filter((_, index) => genreChecked[index]).map((item) => item.id);
     const officialVersionIds = VERSIONS.map((_, index) => index).filter((index) => versionChecked[index]);
-    const versionIds = [...officialVersionIds, ...customVersionIds]; // LCDX custom-charts
+    const versionIds =
+      scope === 'official'
+        ? officialVersionIds
+        : scope === 'custom'
+          ? customVersionIds
+          : [...officialVersionIds, ...customVersionIds]; // LCDX custom-charts
     const query = searchTerm.toLowerCase();
     const result = songs.filter(
       (song) =>
@@ -127,7 +132,7 @@ export function Maimai2SongListPage() {
         ? (right.romVersion ?? 0) - (left.romVersion ?? 0)
         : (left.romVersion ?? 0) - (right.romVersion ?? 0),
     );
-  }, [customVersionIds, descending, genreChecked, searchTerm, songs, sortOption, versionChecked]); // LCDX custom-charts
+  }, [customVersionIds, descending, genreChecked, scope, searchTerm, songs, sortOption, versionChecked]); // LCDX custom-charts
 
   useEffect(() => {
     const pages = Math.max(1, Math.ceil(filteredSongs.length / PAGE_SIZE));
@@ -159,7 +164,15 @@ export function Maimai2SongListPage() {
         onPageChange={setCurrentPage}
       />
 
-      <CustomChartScopeTabs value={scope} onChange={(next) => { setScope(next); setCurrentPage(1); if (next === 'official') setCustomVersionIds([]); }} /> {/* LCDX custom-charts */}
+      <CustomChartScopeTabs
+        value={scope}
+        onChange={(next) => {
+          setScope(next);
+          setCurrentPage(1);
+          if (next === 'official') setCustomVersionIds([]);
+          if (next === 'custom') setVersionChecked(VERSIONS.map(() => false));
+        }}
+      /> {/* LCDX custom-charts */}
 
       <div className="panel mb-2" id="Filter">
         <div className="border-b border-[var(--ui-border)]">
@@ -217,28 +230,30 @@ export function Maimai2SongListPage() {
           {versionOpen && (
             <div id="collapseTwo" className="px-4 pb-3">
               <div className="flow-row justify-start mb-2 [--gutter:0.5rem]">
-                {VERSIONS.map((version, index) => (
-                  <div className="w-auto" key={version}>
-                    <input
-                      type="checkbox"
-                      className="sr-only checkbox-btn"
-                      id={`version${index}`}
-                      checked={versionChecked[index]}
-                      onChange={() =>
-                        setVersionChecked((values) =>
-                          values.map((value, current) => (current === index ? !value : value)),
-                        )
-                      }
-                    />
-                    <label className="checkbox-label" htmlFor={`version${index}`}>
-                      {version}
-                    </label>
-                  </div>
-                ))}
+                {scope !== 'custom' &&
+                  VERSIONS.map((version, index) => (
+                    <div className="w-auto" key={version}>
+                      <input
+                        type="checkbox"
+                        className="sr-only checkbox-btn"
+                        id={`version${index}`}
+                        checked={versionChecked[index]}
+                        onChange={() =>
+                          setVersionChecked((values) =>
+                            values.map((value, current) => (current === index ? !value : value)),
+                          )
+                        }
+                      />
+                      <label className="checkbox-label" htmlFor={`version${index}`}>
+                        {version}
+                      </label>
+                    </div>
+                  ))}
                 {/* LCDX custom-charts */}
                 {scope !== 'official' && (
                   <CustomChartVersionFilter
                     selectedIds={customVersionIds}
+                    standalone={scope === 'custom'}
                     onToggle={(id) =>
                       setCustomVersionIds((prev) =>
                         prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
